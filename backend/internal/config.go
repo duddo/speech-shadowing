@@ -24,11 +24,7 @@ func NewConfiguration() *Configuration {
 		host = "localhost"
 	}
 
-	rootPath := "./" // TODO per ora sempre in dev
-	isDev := os.Getenv("DEVENV")
-	if isDev == "true" {
-		rootPath = "./"
-	}
+	rootPath := "./"
 
 	return &Configuration{
 		Host:             host,

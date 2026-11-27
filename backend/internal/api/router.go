@@ -2,6 +2,7 @@ package api
 
 import (
 	"log"
+	"os"
 	"speech-shadowing/internal"
 	"speech-shadowing/internal/database"
 
@@ -28,12 +29,14 @@ func StartServer(config *internal.Configuration, db *database.Db) {
 
 	router.POST("/api/bulk", postBulk(db))
 
-	// static audio files
-	router.Static("/audio", config.AudioPath)
-
-	// serve frontend
+	// serve frontend and static assets
 	router.NoRoute(func(c *gin.Context) {
-		c.File(config.StaticPath + "/index.html")
+		filePath := config.StaticPath + c.Request.RequestURI
+		if _, err := os.Stat(filePath); err == nil {
+			c.File(filePath)
+		} else {
+			c.File(config.StaticPath + "/index.html")
+		}
 	})
 
 	err := router.Run(config.Addr())

@@ -1,5 +1,5 @@
 # Stage 1: Build frontend
-FROM node:20-alpine AS frontend-builder
+FROM node:20-bookworm AS frontend-builder
 WORKDIR /build/frontend
 
 COPY frontend/package*.json ./
@@ -9,32 +9,31 @@ COPY frontend .
 RUN npm run generate
 
 # Stage 2: Build backend
-FROM golang:1.24-alpine AS backend-builder
+FROM golang:1.24-bookworm AS backend-builder
 WORKDIR /build/backend
 
-RUN apk add --no-cache git
+ENV GIN_MODE=release
 
 COPY backend/go.mod backend/go.sum ./
 RUN go mod download
 
 COPY backend .
-RUN CGO_ENABLED=0 go build -o server ./cmd/main.go
+RUN go build -o server ./cmd/main.go
 
 # Stage 3: Build whisper
 FROM python:3.12-slim AS whisper-builder
 RUN pip install --user --no-cache-dir openai-whisper
 
 # Stage 4: Production image
-FROM alpine:latest
+FROM debian:bookworm-slim
 WORKDIR /app
 
 # Install runtime dependencies
-RUN apk add --no-cache \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     ffmpeg \
-    sqlite \
-    libc6-compat \
-    python3
+    python3 \
+    && rm -rf /var/lib/apt/lists/*
 
 # Copy whisper from Python builder
 COPY --from=whisper-builder /root/.local /root/.local
@@ -54,8 +53,7 @@ EXPOSE 8080
 
 # Set environment variables
 ENV PORT=8080 \
-    HOST=0.0.0.0 \
-    DEVENV=false
+    HOST=0.0.0.0
 
 # Run server
 CMD ["./server"]
