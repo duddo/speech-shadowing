@@ -9,7 +9,7 @@ One file per section; this index tracks structure and progress.
 |----|---------------------------------|-------------------------------|--------|
 | 01 | Vision and scope                | `01-vision-scope.md`          | review |
 | 02 | Core concepts and glossary      | `02-concepts.md`              | review |
-| 03 | User journeys                   | `03-user-journeys.md`         | todo   |
+| 03 | User journeys                   | `03-user-journeys.md`         | review |
 | 04 | Functional requirements         | `04-functional/`              | todo   |
 | 05 | Architecture                    | `05-architecture.md`          | todo   |
 | 06 | Detailed contracts              | `06-contracts/`               | todo   |
@@ -87,6 +87,14 @@ Decisions made during spec writing, with a short rationale.
 | D20 | 2026-11-29 | Authors manage only their own exercises. The admin can manage every exercise. | Simple ownership. |
 | D21 | 2026-11-29 | Draft exercises and their segments can be deleted. Learners' past scores on deleted content stay in their history, marked "no longer available". | Simplest option that keeps learner history intact. |
 | D22 | 2026-11-29 | A learner can "forget me": this deletes their nickname, token and all their scores. | Privacy (see O1). Cheap to build. |
+| D23 | 2026-11-29 | v1 practice mode is "repeat after": listen, then record. Speaking along with the reference audio is reserved for later. | Simpler; no headphones needed; cleaner transcript. |
+| D24 | 2026-11-29 | Practice flow: learners can jump to any segment; mismatched words are highlighted in the transcript; a summary appears at the end of the exercise. | Useful feedback at low cost. |
+| D25 | 2026-11-29 | Authors join by admin invitation only. Author and admin sessions last 30 days. | Controlled set of authors. |
+| D26 | 2026-11-29 | Admin bootstrap: on first install a setup page asks for the admin email. Then the admin signs in by magic link like everyone else. No passwords anywhere. | Consistent with D12; no manual DB setup. |
+| D27 | 2026-11-29 | Catalogue: a plain list or carousel of published exercises, with a simple search. | Enough for v1. |
+| D28 | 2026-11-29 | The starting UI language comes from the browser: Italian if the browser is Italian, English otherwise. The learner can switch at any time. | Sensible default. |
+| D29 | 2026-11-29 | Nicknames are checked against offensive-word lists in English and Italian. Assigned nicknames are made from harmless word pairs (e.g. "BlueOtter"). | Learners are minors. Nicknames are not public in v1 (D10), but may become so later. |
+| D30 | 2026-11-29 | Setup protection: on first start the server logs a setup URL containing a random secret. Only that URL accepts the admin email. Every other page is disabled until setup is finished. | Only the operator, who can read the logs, can claim admin. |
 
 ## Open issues
 
