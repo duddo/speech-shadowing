@@ -8,7 +8,7 @@ One file per section; this index tracks structure and progress.
 | #  | Section                         | File                          | Status |
 |----|---------------------------------|-------------------------------|--------|
 | 01 | Vision and scope                | `01-vision-scope.md`          | review |
-| 02 | Core concepts and glossary      | `02-concepts.md`              | todo   |
+| 02 | Core concepts and glossary      | `02-concepts.md`              | review |
 | 03 | User journeys                   | `03-user-journeys.md`         | todo   |
 | 04 | Functional requirements         | `04-functional/`              | todo   |
 | 05 | Architecture                    | `05-architecture.md`          | todo   |
@@ -78,6 +78,15 @@ Decisions made during spec writing, with a short rationale.
 | D11 | 2026-11-29 | A lost token (cleared browser, new device) means lost progress. Accepted for v1; no recovery mechanism. | Simplicity. |
 | D12 | 2026-11-29 | Authors and the admin sign in with email + magic link (passwordless). No third-party identity provider. | Avoid lock-in to Google; no passwords to manage. Requires an email-sending service (05). |
 | D13 | 2026-11-29 | No hard targets on latency, cost or scale. Success = reaching tens of users. | Focus is on learning and exploring. |
+| D14 | 2026-11-29 | Authors create exercises segment by segment: they type the reference text and the server generates the reference audio with a server-side TTS of good enough quality. The author can replace it with their own recording. | Content from text alone; a human fallback when the TTS output is not good enough. |
+| D15 | 2026-11-29 | The transcript is shown to the learner next to the score, then discarded. Only the score and the timestamp are stored. | Useful feedback with minimal stored data (extends D3). |
+| D16 | 2026-11-29 | Exercise lifecycle: draft and published only. A draft is visible only to its author; a published exercise is visible to everyone. Retiring = unpublishing back to draft. Learners' past scores on it stay visible in their history. | Prepare content before showing it; withdraw it later; keep it simple. |
+| D17 | 2026-11-29 | No translations, notes, levels or tags on content in v1. | Reserved for later. |
+| D18 | 2026-11-29 | An exercise can be edited only in draft. To change a published one, the author unpublishes it, edits it, and publishes it again. Earlier scores stay as they are, with no versioning. | Simplicity. |
+| D19 | 2026-11-29 | The author's own reference audio is recorded in the browser only. No file upload. | Avoid copyrighted material. |
+| D20 | 2026-11-29 | Authors manage only their own exercises. The admin can manage every exercise. | Simple ownership. |
+| D21 | 2026-11-29 | Draft exercises and their segments can be deleted. Learners' past scores on deleted content stay in their history, marked "no longer available". | Simplest option that keeps learner history intact. |
+| D22 | 2026-11-29 | A learner can "forget me": this deletes their nickname, token and all their scores. | Privacy (see O1). Cheap to build. |
 
 ## Open issues
 
