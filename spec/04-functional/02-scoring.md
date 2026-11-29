@@ -1,0 +1,57 @@
+# 04.02 — Scoring (SCO)
+
+Status: draft
+
+Covers how an attempt is turned into a score (D6, D15).
+
+## Pipeline
+
+- **FR-SCO-01**: The server receives the recording, converts it to the format
+  the speech-to-text engine needs, transcribes it in the exercise's language,
+  scores it, stores the attempt (score + timestamp), returns score, transcript
+  and word diff, and deletes the recording (D3, D15).
+- **FR-SCO-02**: The recording and any converted copies must be deleted in
+  every case, including on errors.
+- **FR-SCO-03**: The reference text must not be given to the speech-to-text
+  engine as a hint or prompt. Otherwise it biases the transcript towards the
+  expected words and inflates scores.
+- **FR-SCO-04**: The scorer must sit behind an interface (input: reference
+  text, transcript, language; output: score and word diff), so that a
+  pronunciation scorer can replace it later (D6).
+
+## Normalisation
+
+Applied to both the reference text and the transcript before comparing.
+
+- **FR-SCO-05**: Lowercase; remove punctuation; collapse whitespace.
+- **FR-SCO-06**: Treat equivalent forms as equal (D35):
+  - numbers: "5" = "five", "1990" = "nineteen ninety";
+  - contractions: "don't" = "do not", "I'm" = "I am";
+  - British and US spelling: "colour" = "color";
+  - hyphens: "well-known" = "well known".
+- **FR-SCO-07**: Normalisation is language-specific: v1 implements English
+  only (D2).
+
+## Score
+
+- **FR-SCO-08**: Compare at word level (D36). Align the reference words with
+  the transcript words (word-level edit distance) and compute
+  `score = max(0, 1 − (substitutions + deletions + insertions) / reference word count)`.
+- **FR-SCO-09**: The score is shown as a whole percentage, coloured by range
+  (D37):
+  - 0–33 %: red;
+  - 34–66 %: yellow;
+  - 67–100 %: green.
+
+  At 100 % the word "Perfect" is shown, in the UI language.
+
+## Word diff
+
+- **FR-SCO-10**: The result returns the alignment, so the UI can show the
+  reference text with each word marked as matched, wrong (with what was heard)
+  or missed, plus any extra words that were heard.
+
+## Errors
+
+- **FR-SCO-11**: If the transcript is empty (nothing recognised), no attempt is
+  stored, and the learner sees "Nothing recognised, try again" (D38).

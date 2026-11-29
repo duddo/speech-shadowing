@@ -22,8 +22,8 @@ Items marked *(proposal)* are not decided yet.
 3. They pick an exercise.
 
 ### L3 — Practise an exercise
-1. The exercise opens on its first segment. The learner can jump to any
-   segment (D24).
+1. The exercise opens on its first segment. The learner moves with previous
+   and next (D24).
 2. The learner listens to the reference audio, as many times as they like.
 3. After listening, they record their repetition, then stop. "Repeat after"
    mode only (D23).

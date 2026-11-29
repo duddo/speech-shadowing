@@ -10,7 +10,7 @@ One file per section; this index tracks structure and progress.
 | 01 | Vision and scope                | `01-vision-scope.md`          | review |
 | 02 | Core concepts and glossary      | `02-concepts.md`              | review |
 | 03 | User journeys                   | `03-user-journeys.md`         | review |
-| 04 | Functional requirements         | `04-functional/`              | todo   |
+| 04 | Functional requirements         | `04-functional/`              | draft  |
 | 05 | Architecture                    | `05-architecture.md`          | todo   |
 | 06 | Detailed contracts              | `06-contracts/`               | todo   |
 | 07 | Non-functional requirements     | `07-non-functional.md`        | todo   |
@@ -88,13 +88,21 @@ Decisions made during spec writing, with a short rationale.
 | D21 | 2026-11-29 | Draft exercises and their segments can be deleted. Learners' past scores on deleted content stay in their history, marked "no longer available". | Simplest option that keeps learner history intact. |
 | D22 | 2026-11-29 | A learner can "forget me": this deletes their nickname, token and all their scores. | Privacy (see O1). Cheap to build. |
 | D23 | 2026-11-29 | v1 practice mode is "repeat after": listen, then record. Speaking along with the reference audio is reserved for later. | Simpler; no headphones needed; cleaner transcript. |
-| D24 | 2026-11-29 | Practice flow: learners can jump to any segment; mismatched words are highlighted in the transcript; a summary appears at the end of the exercise. | Useful feedback at low cost. |
+| D24 | 2026-11-29 | Practice flow: segments in order, previous/next navigation only (no jumping). Mismatched words are highlighted in the transcript. Moving past the last segment shows a summary with the best score per segment. | Simple UI, useful feedback. Revised 2026-11-29: jumping dropped. |
 | D25 | 2026-11-29 | Authors join by admin invitation only. Author and admin sessions last 30 days. | Controlled set of authors. |
 | D26 | 2026-11-29 | Admin bootstrap: on first install a setup page asks for the admin email. Then the admin signs in by magic link like everyone else. No passwords anywhere. | Consistent with D12; no manual DB setup. |
 | D27 | 2026-11-29 | Catalogue: a plain list or carousel of published exercises, with a simple search. | Enough for v1. |
 | D28 | 2026-11-29 | The starting UI language comes from the browser: Italian if the browser is Italian, English otherwise. The learner can switch at any time. | Sensible default. |
 | D29 | 2026-11-29 | Nicknames are checked against offensive-word lists in English and Italian. Assigned nicknames are made from harmless word pairs (e.g. "BlueOtter"). | Learners are minors. Nicknames are not public in v1 (D10), but may become so later. |
 | D30 | 2026-11-29 | Setup protection: on first start the server logs a setup URL containing a random secret. Only that URL accepts the admin email. Every other page is disabled until setup is finished. | Only the operator, who can read the logs, can claim admin. |
+| D31 | 2026-11-29 | The reference text is always shown during practice. | Simplicity. |
+| D32 | 2026-11-29 | The learner can play the reference audio at 0.75× speed. It doesn't affect the score and isn't recorded. | Helps beginners; nothing worth tracking. |
+| D33 | 2026-11-29 | A recording stops automatically at 3× the reference audio length. | Bounded uploads and processing. |
+| D34 | 2026-11-29 | If microphone permission is denied, the app shows a short note saying it is disabled and a button to request it again. No repeated prompts. | Don't bother the user. |
+| D35 | 2026-11-29 | Scoring treats equivalent forms as the same word: numbers, contractions, British and US spelling, hyphens. | Learners shouldn't lose points for how speech-to-text writes things. |
+| D36 | 2026-11-29 | Scoring compares words, not characters: score = 1 − word error rate, floored at 0. The prototype algorithm is dropped. | Fair, and matches the word highlighting. |
+| D37 | 2026-11-29 | The score is shown as a percentage only, coloured red (0–33 %), yellow (34–66 %) or green (67–100 %). At 100 % the word "Perfect" is shown. | Simple, non-competitive feedback. |
+| D38 | 2026-11-29 | When nothing is recognised, no attempt is stored; the learner is asked to try again. | It's not a real attempt. |
 
 ## Open issues
 
