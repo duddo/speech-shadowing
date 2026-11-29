@@ -7,12 +7,14 @@ Items marked *(proposal)* are not decided yet.
 ## Learner
 
 ### L1 — First visit
-1. The learner opens the app.
-2. The app creates a learner with a random nickname and stores the token in the
-   browser (D8).
-3. The UI language comes from the browser: Italian if the browser is Italian,
+1. The visitor opens the home page, or a link to an exercise shared by a
+   teacher. The home page shows a short intro and the catalogue. No cookie
+   yet (D46).
+2. The UI language comes from the browser: Italian if the browser is Italian,
    English otherwise. The switch is always visible (D4, D28).
-4. The learner lands on the catalogue.
+3. They open an exercise and press "Start exercise". The app creates a learner
+   with a random nickname and stores the token in a cookie (D8, D43, D46).
+4. Practice begins (L3).
 
 ### L2 — Browse the catalogue
 1. The learner sees the published exercises as a plain list or carousel
@@ -22,7 +24,8 @@ Items marked *(proposal)* are not decided yet.
 3. They pick an exercise.
 
 ### L3 — Practise an exercise
-1. The exercise opens on its first segment. The learner moves with previous
+1. The exercise page shows title, description and "Start exercise" (D46).
+   Pressing it opens the first segment. The learner moves with previous
    and next (D24).
 2. The learner listens to the reference audio, as many times as they like.
 3. After listening, they record their repetition, then stop. "Repeat after"

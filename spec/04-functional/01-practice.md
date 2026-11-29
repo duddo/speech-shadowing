@@ -6,8 +6,11 @@ Covers journey L3.
 
 ## Exercise view
 
-- **FR-PRA-01**: Opening a published exercise must show its first segment and
-  the position, e.g. "3 / 8".
+- **FR-PRA-00**: Opening a published exercise shows its title, description and
+  a "Start exercise" button. For a new visitor, Start also creates the
+  learner (D46, FR-LRN-02).
+- **FR-PRA-01**: After Start, the exercise shows its first segment and the
+  position, e.g. "3 / 8".
 - **FR-PRA-02**: The learner moves through the segments with previous and next
   only (D24). Next is always enabled: attempting a segment is not required.
 - **FR-PRA-03**: A segment must always show its reference text (D31).

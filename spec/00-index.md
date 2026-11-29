@@ -103,9 +103,17 @@ Decisions made during spec writing, with a short rationale.
 | D36 | 2026-11-29 | Scoring compares words, not characters: score = 1 − word error rate, floored at 0. The prototype algorithm is dropped. | Fair, and matches the word highlighting. |
 | D37 | 2026-11-29 | The score is shown as a percentage only, coloured red (0–33 %), yellow (34–66 %) or green (67–100 %). At 100 % the word "Perfect" is shown. | Simple, non-competitive feedback. |
 | D38 | 2026-11-29 | When nothing is recognised, no attempt is stored; the learner is asked to try again. | It's not a real attempt. |
+| D39 | 2026-11-29 | The catalogue is a list, not a carousel. | Works better on phones and with search. |
+| D40 | 2026-11-29 | Exercise score = mean of the learner's best score per segment, with unattempted segments counting 0, shown as e.g. "72 % · 5 / 8 attempted". | One simple number per exercise. |
+| D41 | 2026-11-29 | No pagination in v1. | Tens of exercises at most (D13). |
+| D42 | 2026-11-29 | A learner with no activity for 12 months is deleted automatically, the same as "forget me". | Data minimisation (O1). |
+| D43 | 2026-11-29 | The learner token is kept in an HTTP-only, secure, same-site cookie. The server stores only its hash. | Page scripts can't read it. |
+| D44 | 2026-11-29 | Nicknames are unique, ignoring case: 3–20 characters, letters, digits, spaces, `_` and `-`. They are checked against EN and IT offensive-word lists, including letter swaps. Assigned nicknames get a numeric suffix on collision. | Keeps the door open for a future global leaderboard. |
+| D45 | 2026-11-29 | The UI language choice is remembered in the browser. Emails are sent in the language of whoever asks for them (the admin's language for invitations). | Simple; same behaviour for learners and accounts. |
+| D46 | 2026-11-29 | The home page shows a short intro and the catalogue; browsing needs no cookie. Opening an exercise shows its title, description and a "Start exercise" button. For a new visitor, pressing it creates the learner (nickname + cookie). No cookie is set before that. Direct links to an exercise work for everyone. | Start is the explicit request for the service, so the cookie is strictly necessary (see O1). Teachers can share exercise links. |
 
 ## Open issues
 
 | #  | Issue | Owner | Notes |
 |----|-------|-------|-------|
-| O1 | Privacy and legal compliance (GDPR, minors, voice processing, nicknames). | Project owner | Waiting for professional advice. The spec assumes D3 + D8 as the baseline. |
+| O1 | Privacy and legal compliance (GDPR, ePrivacy/cookies, minors, voice processing, nicknames). | Project owner | Waiting for professional advice. The spec assumes D3 + D8 as the baseline. To ask: is the learner cookie (D43) strictly necessary, so that no consent banner is needed? |

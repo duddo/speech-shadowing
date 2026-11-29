@@ -2,7 +2,7 @@
 
 Status: draft
 
-Covers journey L4 (D10, D21). Items marked *(proposal)* are not decided yet.
+Covers journey L4 (D10, D21).
 
 - **FR-PRG-01**: "My progress" lists the exercises the learner has attempted,
   most recently practised first.
@@ -17,4 +17,4 @@ Covers journey L4 (D10, D21). Items marked *(proposal)* are not decided yet.
 - **FR-PRG-06**: Deleted exercises and segments stay in the list under their
   last known title or text, marked "no longer available" (D21).
 - **FR-PRG-07**: A learner with no activity for 12 months is deleted
-  automatically, the same as "forget me". *(proposal; relates to O1)*
+  automatically, the same as "forget me" (D42).
