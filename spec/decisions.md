@@ -89,6 +89,9 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D80 | 2026-11-30 | Rate-limit counters are kept in memory and reset on restart. | Single instance; less data stored. |
 | D81 | 2026-11-30 | An exercise's language is a code (e.g. `en`), not a table. | Adding a language needs code anyway (normalisation). |
 | D82 | 2026-11-30 | Code in the spec (e.g. the SQL schema) is a v1 baseline. Implementers copy it as the starting point (e.g. the first migration). After that, the code is the source of truth; later changes are recorded as decisions, not by editing the spec's code. Binding: tables, columns, constraints, delete behaviour. Free: indexes, exact syntax, how migrations are split. | Precise contracts for agents, without two sources of truth. |
+| D83 | 2026-11-30 | Route conventions: a URL returns the full page, or only the changing fragment when htmx asks (`HX-Request`); pages work without JavaScript except recording. Only GET and POST, with actions in the path. CSRF: `SameSite=Lax` cookies plus an `Origin`/`Sec-Fetch-Site` check on every POST, no tokens. | Progressive enhancement; simple forms; modern CSRF defence. |
+| D84 | 2026-11-30 | Practice URLs address segments by position (`/exercises/{id}/segments/{n}`). | Stable for learners (published exercises can't change, D18); readable. |
+| D85 | 2026-11-30 | While TTS audio is pending, the author's page polls a status fragment every 2 s until ready or failed. | Simple; only authors, only briefly. |
 
 ## Open issues
 

@@ -2,10 +2,10 @@
 
 Status: draft
 
-Server-rendered HTML with htmx (D58, ADR 004). Items marked *(proposal)* are
-not decided yet. Like the schema, this is a v1 baseline (D82).
+Server-rendered HTML with htmx (D58, ADR 004). Like the schema, this is a v1
+baseline (D82).
 
-## Conventions *(proposal)*
+## Conventions (D83)
 
 - **Pages and fragments**: a `GET` returns a full page. When htmx makes the
   request (header `HX-Request: true`), the same URL returns only the part of
@@ -34,7 +34,7 @@ not decided yet. Like the schema, this is a v1 baseline (D82).
 | GET | `/` | — | Home: intro + catalogue (FR-CAT). `?q=` filters; htmx sends it as the user types. |
 | GET | `/exercises/{id}` | — | Exercise page: title, description, "Start exercise" (FR-PRA-00). Drafts: only for their author and the admin (preview, D49). |
 | POST | `/exercises/{id}/start` | — | Creates the learner and sets the `learner` cookie if missing (FR-LRN-02). Redirects to segment 1. |
-| GET | `/exercises/{id}/segments/{n}` | L | Practice view of segment at position `n` (FR-PRA). Without a learner: redirect to the exercise page. |
+| GET | `/exercises/{id}/segments/{n}` | L | Practice view of segment at position `n` (FR-PRA, D84). Without a learner: redirect to the exercise page. |
 | POST | `/exercises/{id}/segments/{n}/attempts` | L | Multipart upload, field `audio`. Returns the result fragment: score, transcript, word diff (FR-SCO). `422` if nothing recognised (D38). |
 | GET | `/exercises/{id}/summary` | L | Summary: best score per segment (FR-PRA-15). |
 | GET | `/progress` | L | My progress (FR-PRG). Expand and collapse with `<details>`, no extra requests. |
@@ -79,7 +79,7 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | POST | `/author/exercises/{id}/segments/{sid}/recording` | Multipart, field `audio`: the author's recording (FR-AUT-11). |
 | POST | `/author/exercises/{id}/segments/{sid}/use-tts` | Back to TTS audio (FR-AUT-12). |
 | POST | `/author/exercises/{id}/segments/{sid}/retry-tts` | Re-queues a failed TTS job (FR-AUT-08). |
-| GET | `/author/exercises/{id}/segments/{sid}/status` | Segment fragment. While audio is `pending`, htmx asks again every 2 s; the response stops this when the audio is ready or failed. *(proposal)* |
+| GET | `/author/exercises/{id}/segments/{sid}/status` | Segment fragment. While audio is `pending`, htmx asks again every 2 s; the response stops this when the audio is ready or failed (D85). |
 
 ## Admin
 
