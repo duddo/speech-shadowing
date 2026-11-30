@@ -16,8 +16,9 @@ erDiagram
 
 ## Entities
 
-- **Language**: a target language. v1 has only `en` (D2). Exists so that adding
-  another language is data, not code.
+- **Language**: a target language, identified by a code. v1 has only `en`
+  (D2). Adding a language needs language-specific code (normalisation, FR-SCO)
+  and configuration, but no redesign (D81).
 - **Exercise**: a titled, ordered set of segments in one language, made by one
   author. E.g. a dialogue, a song, a short story. Has a status (D16):
   - `draft`: visible only to its author (and the admin). Editable (D18).

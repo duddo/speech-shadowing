@@ -83,6 +83,12 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D74 | 2026-11-30 | Setup needs no email: the operator opens the setup URL from the logs, enters the admin email and is signed in directly. SMTP is configured afterwards in the admin panel, with a "send test email" button. Until email works, invitations and magic-link sign-in are disabled with a clear message. | The setup URL already proves the operator; setup works before an email provider is chosen. Lockout recovery: D76. |
 | D75 | 2026-11-30 | Startup settings are two command-line flags with defaults: listen address and data directory. No config file. | Two values don't justify a file format. |
 | D76 | 2026-11-30 | Admin lockout recovery: a command-line command (e.g. `speech-shadowing admin-login`) prints a single-use admin sign-in link to the terminal, valid 15 minutes. It works while the server is running. | Only someone with shell access can use it, the same trust as reading the setup URL in the logs. Avoids losing data if email breaks. |
+| D77 | 2026-11-30 | Attempts keep a copy of the exercise title and segment text. Deleting content clears the attempt's reference; history shows the copy next to "no longer available". | Simpler than soft deletion; no deleted data kept around. |
+| D78 | 2026-11-30 | Schema conventions: integer IDs, Unix-seconds UTC timestamps, secrets stored as SHA-256 hashes, schema version in `PRAGMA user_version`. | Simple and standard for SQLite. |
+| D79 | 2026-11-30 | No TTS jobs table: the worker picks segments whose audio is `pending`. | Survives restarts for free. |
+| D80 | 2026-11-30 | Rate-limit counters are kept in memory and reset on restart. | Single instance; less data stored. |
+| D81 | 2026-11-30 | An exercise's language is a code (e.g. `en`), not a table. | Adding a language needs code anyway (normalisation). |
+| D82 | 2026-11-30 | Code in the spec (e.g. the SQL schema) is a v1 baseline. Implementers copy it as the starting point (e.g. the first migration). After that, the code is the source of truth; later changes are recorded as decisions, not by editing the spec's code. Binding: tables, columns, constraints, delete behaviour. Free: indexes, exact syntax, how migrations are split. | Precise contracts for agents, without two sources of truth. |
 
 ## Open issues
 

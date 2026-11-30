@@ -2,9 +2,15 @@
 
 Status: draft
 
-SQLite (D71). Items marked *(proposal)* are not decided yet.
+SQLite (D71).
 
-## Conventions *(proposal)*
+**Status of this SQL (D82)**: it is the v1 baseline. The implementer copies it
+as the first migration. After that, the migrations in the code are the source
+of truth, and this file is not updated. Binding: tables, columns, constraints
+and delete behaviour. Free for the implementer: indexes, exact syntax, and how
+migrations are split into files.
+
+## Conventions (D78)
 
 - IDs: `INTEGER PRIMARY KEY` (SQLite rowid). Exercise IDs appear in shared
   links, e.g. `/exercises/12`.
@@ -66,7 +72,7 @@ CREATE TABLE exercises (
   author_id     INTEGER NOT NULL REFERENCES accounts(id),
   title         TEXT NOT NULL,
   description   TEXT NOT NULL DEFAULT '',
-  language      TEXT NOT NULL DEFAULT 'en',  -- (proposal) a code, not a table; see Q83
+  language      TEXT NOT NULL DEFAULT 'en',  -- a code, not a table (D81)
   voice         TEXT NOT NULL CHECK (voice IN ('en-GB-f','en-GB-m','en-US-f','en-US-m')),
   status        TEXT NOT NULL CHECK (status IN ('draft','published')),
   created_at    INTEGER NOT NULL,
@@ -102,13 +108,13 @@ CREATE INDEX attempts_by_learner ON attempts (learner_id, exercise_id, segment_i
 
 ## Notes
 
-- **Deleted content (D21)** *(proposal)*: deleting an exercise or segment sets
-  the attempt's reference to NULL; the snapshot columns keep a title and text
-  to show next to "no longer available". See Q79.
-- **TTS queue** *(proposal)*: no jobs table. The background worker picks
-  segments with `audio_status = 'pending'`. This survives restarts. See Q81.
-- **Rate limits** (FR-ACC-05) *(proposal)*: kept in memory, not in the
-  database; they reset on restart. See Q82.
+- **Deleted content (D21, D77)**: deleting an exercise or segment sets the
+  attempt's reference to NULL; the snapshot columns keep a title and text to
+  show next to "no longer available".
+- **TTS queue (D79)**: no jobs table. The background worker picks segments
+  with `audio_status = 'pending'`. This survives restarts.
+- **Rate limits (FR-ACC-05, D80)**: kept in memory, not in the database; they
+  reset on restart.
 - **Not stored**: recordings (D3), transcripts (D15), preview attempts (D49),
   the setup secret (D57), UI language preference of learners (a cookie,
   D45).

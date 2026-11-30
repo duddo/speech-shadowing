@@ -25,6 +25,7 @@ them. v1 should not make them harder to add later.
 | More than one admin | Grant and revoke the admin role. | D56 |
 | Robot voice | A deliberately robotic, old-style voice, a nod to "Fitter Happier" (1997), e.g. eSpeak NG behind an OpenAI-compatible wrapper. | D47 |
 | Lossless reference audio | Keep a FLAC copy next to the MP3, for speak-along and timing-based scoring; higher quality in general. | D72 |
+| Usage statistics | Record requests to build dashboards: usage, most practised exercises, etc. Privacy: request logs with IPs or learner IDs are personal data (O1); prefer aggregated, anonymous counters. | — |
 | More engine adapters | Protocols other than the OpenAI-compatible API, e.g. Kyutai TTS. | D63 |
 | GPU engines | Larger models (e.g. Kyutai TTS) on a GPU host. | D67 |
 | Reassign exercises | The admin assigns an exercise to another author, revoked ones included. | D55 |
