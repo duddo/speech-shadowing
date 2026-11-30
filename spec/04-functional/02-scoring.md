@@ -1,6 +1,6 @@
 # 04.02 — Scoring (SCO)
 
-Status: draft
+Status: review
 
 Covers how an attempt is turned into a score (D6, D15).
 

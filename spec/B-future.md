@@ -21,3 +21,6 @@ them. v1 should not make them harder to add later.
 | Hide reference text | Listening-only practice. | D31 |
 | Jump to any segment | Free navigation instead of previous/next. | D24 |
 | Third-party sign-in | E.g. Google. Rejected for now to avoid lock-in. | D12 |
+| Stricter magic link | B: the link signs in only the browser that requested it. C: the link approves the waiting browser from any device (needs polling and a matching code). | D54 |
+| More than one admin | Grant and revoke the admin role. | D56 |
+| Reassign exercises | The admin assigns an exercise to another author, revoked ones included. | D55 |

@@ -10,7 +10,7 @@ One file per section; this index tracks structure and progress.
 | 01 | Vision and scope                | `01-vision-scope.md`          | review |
 | 02 | Core concepts and glossary      | `02-concepts.md`              | review |
 | 03 | User journeys                   | `03-user-journeys.md`         | review |
-| 04 | Functional requirements         | `04-functional/`              | draft  |
+| 04 | Functional requirements         | `04-functional/`              | review |
 | 05 | Architecture                    | `05-architecture.md`          | todo   |
 | 06 | Detailed contracts              | `06-contracts/`               | todo   |
 | 07 | Non-functional requirements     | `07-non-functional.md`        | todo   |
@@ -119,6 +119,11 @@ Decisions made during spec writing, with a short rationale.
 | D50 | 2026-11-30 | Every limit and threshold in the spec is a configurable parameter, listed in appendix A with its default. | Tune without code changes. |
 | D51 | 2026-11-30 | Features left out of v1 are collected in appendix B (future expansions). Pasting a whole text and splitting it into segments is one of them. | Keep v1 small without losing ideas. |
 | D52 | 2026-11-30 | All reference audio (author recordings and TTS output) has leading and trailing silence trimmed and loudness normalised on the server. | Consistent playback level; recording limit (D33) not inflated by silence. |
+| D53 | 2026-11-30 | Magic link: single-use, valid 15 minutes; invitation link valid 7 days; sign-in requests limited to 5 per hour per email and per IP. All configurable. | Reasonable defaults (D50). |
+| D54 | 2026-11-30 | A magic link works in any browser (option A). Opening it shows a page with a "Sign in" button; only pressing it uses the link. Same-browser (B) or approve-from-email (C) may come later. | Simplest. The button stops mailbox link scanners from using up the link. |
+| D55 | 2026-11-30 | When an author is revoked, their exercises stay as they are; only the admin can manage them from then on. | Learners keep the content. |
+| D56 | 2026-11-30 | Exactly one admin in v1. | Simplicity. |
+| D57 | 2026-11-30 | The setup secret is created in memory on every start until setup finishes, and logged. Nothing is persisted. | No state to store or clean up. |
 
 ## Open issues
 

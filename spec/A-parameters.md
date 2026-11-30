@@ -21,4 +21,6 @@ is the default. How parameters are set (env vars, config file) is defined in
 | Segment text max length | 200 characters | FR-AUT-06 |
 | Segments per exercise | 50 | FR-AUT-06 |
 | Author recording max length | 30 s | FR-AUT-11 |
-| Magic link validity | TBD (ACC) | — |
+| Magic link validity | 15 minutes, single use | D53, FR-ACC-04 |
+| Invitation link validity | 7 days | D53, FR-ACC-11 |
+| Sign-in request rate limit | 5 per hour, per email and per IP | D53, FR-ACC-05 |

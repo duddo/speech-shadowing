@@ -1,6 +1,6 @@
 # 04.06 — Authoring (AUT)
 
-Status: draft
+Status: review
 
 Covers journeys A2–A4 and AD2 (D14, D16, D18–D21, D47–D49). Limits are
 configurable; defaults in appendix A (D50).

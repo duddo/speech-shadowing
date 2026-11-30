@@ -1,0 +1,73 @@
+# 04.07 — Accounts (ACC)
+
+Status: review
+
+Covers journeys A1, AD1, AD3 (D5, D12, D25, D26, D30, D53–D57). Limits are
+configurable; defaults in appendix A (D50).
+
+## Account
+
+- **FR-ACC-01**: An account has an email (unique, ignoring case), a role
+  (`author` or `admin`), a status (`invited`, `active` or `revoked`) and the
+  time of the last sign-in.
+- **FR-ACC-02**: Accounts are separate from learners (D5). An author who
+  practises does so as a learner, with the learner cookie.
+
+## Sign-in by magic link
+
+- **FR-ACC-03**: The sign-in page asks for an email. The response is always
+  "If this email belongs to an account, we've sent a link", so nobody can
+  find out which emails have accounts.
+- **FR-ACC-04**: A link is sent only to `invited` or `active` accounts. It
+  carries a random token of at least 128 bits; the server stores only its
+  hash. It is single-use and valid for 15 minutes (D53).
+- **FR-ACC-05**: Requests are limited to 5 per hour per email and per IP
+  address (D53).
+- **FR-ACC-06**: The link works in any browser, not only the one that asked
+  for it (D54).
+- **FR-ACC-07**: Opening the link shows a page with a "Sign in" button. Loading
+  the page doesn't use the link; only pressing the button does. This way,
+  mailbox scanners that open links automatically don't use it up (D54).
+- **FR-ACC-08**: Pressing "Sign in" with a valid link signs that browser in and
+  marks an `invited` account `active`. An expired or used link shows an error
+  with a "send a new link" action.
+
+## Session
+
+- **FR-ACC-09**: The session is an HTTP-only, secure, same-site cookie,
+  separate from the learner cookie. It lasts 30 days (D25). The server stores
+  only its hash.
+- **FR-ACC-10**: The account can sign out, which ends the session.
+
+## Invitations and roles
+
+- **FR-ACC-11**: The admin invites an author by email (D25). This creates an
+  `invited` account and sends an invitation email with a magic link valid for
+  7 days (D53). The admin can resend it.
+- **FR-ACC-12**: The admin sees all accounts with role, status and last
+  sign-in.
+- **FR-ACC-13**: The admin can revoke an author: the account becomes `revoked`
+  and its sessions end. Its exercises stay as they are; only the admin can
+  manage them from then on (D55).
+- **FR-ACC-14**: There is exactly one admin (D56). The admin role can't be
+  granted or revoked from the UI.
+
+## First-install setup
+
+- **FR-ACC-15**: Until setup is finished, every page except the setup URL
+  shows "setup in progress" (D30).
+- **FR-ACC-16**: On every start while setup isn't finished, the server creates
+  a new random secret of at least 128 bits in memory and logs the setup URL
+  containing it. Nothing is persisted; after a restart only the newest URL
+  works (D57).
+- **FR-ACC-17**: At the setup URL the operator enters the admin email. This
+  creates the admin account as `invited` and sends a magic link (D26). The
+  operator can resubmit, e.g. after a typo or if the email doesn't arrive.
+  Resubmitting replaces the email.
+- **FR-ACC-18**: Setup is finished when the admin first signs in. The setup URL
+  then stops working.
+
+## Email
+
+- **FR-ACC-19**: If an email can't be sent, the person who asked for it sees an
+  error and can retry. The failure is logged.

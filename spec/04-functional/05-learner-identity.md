@@ -1,6 +1,6 @@
 # 04.05 — Learner identity (LRN)
 
-Status: draft
+Status: review
 
 Covers journeys L1, L5, L6 (D8, D11, D22, D29, D42, D46).
 
