@@ -2,7 +2,7 @@
 
 Status: review
 
-Covers journeys A1, AD1, AD3 (D5, D12, D25, D26, D30, D53–D57, D74). Limits are
+Covers journeys A1, AD1, AD3 (D5, D12, D25, D26, D30, D53–D57, D74, D76). Limits are
 configurable; defaults in appendix A (D50).
 
 ## Account
@@ -68,9 +68,11 @@ configurable; defaults in appendix A (D50).
 - **FR-ACC-19**: The settings panel has a "send test email" button that sends
   to the admin email. Until a test email succeeds, inviting authors and
   signing in by magic link are disabled with a clear message (D74).
-- **FR-ACC-20**: There is no recovery command. If the admin is locked out
-  (session expired and email not working), the operator starts over with an
-  empty database (D74).
+- **FR-ACC-20**: Recovery: a command-line command (e.g.
+  `speech-shadowing admin-login --data-dir <dir>`) creates a single-use admin
+  sign-in link valid for 15 minutes and prints it to the terminal (D76). It
+  works while the server is running. Its use is logged. The link behaves like
+  a magic link (FR-ACC-07, 08).
 
 ## Email
 

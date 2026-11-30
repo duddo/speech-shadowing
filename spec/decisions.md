@@ -80,8 +80,9 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D71 | 2026-11-30 | SQLite driver: pure Go (`modernc.org/sqlite`), no CGO. | Static executable, simple builds. See `adr/002-sqlite-pure-go-driver.md`. |
 | D72 | 2026-11-30 | Reference audio is stored as MP3; processing uses ffmpeg, which is a runtime dependency. Lossless copies are a future expansion. | Plays everywhere. See `adr/003-audio-mp3-and-ffmpeg.md`. |
 | D73 | 2026-11-30 | At most 2 transcriptions run at once; others wait up to 30 s. Configurable. | Protects a small CPU. |
-| D74 | 2026-11-30 | Setup needs no email: the operator opens the setup URL from the logs, enters the admin email and is signed in directly. SMTP is configured afterwards in the admin panel, with a "send test email" button. Until email works, invitations and magic-link sign-in are disabled with a clear message. No recovery command: if the admin is locked out, the operator starts over with an empty database. | The setup URL already proves the operator; setup works before an email provider is chosen. |
+| D74 | 2026-11-30 | Setup needs no email: the operator opens the setup URL from the logs, enters the admin email and is signed in directly. SMTP is configured afterwards in the admin panel, with a "send test email" button. Until email works, invitations and magic-link sign-in are disabled with a clear message. | The setup URL already proves the operator; setup works before an email provider is chosen. Lockout recovery: D76. |
 | D75 | 2026-11-30 | Startup settings are two command-line flags with defaults: listen address and data directory. No config file. | Two values don't justify a file format. |
+| D76 | 2026-11-30 | Admin lockout recovery: a command-line command (e.g. `speech-shadowing admin-login`) prints a single-use admin sign-in link to the terminal, valid 15 minutes. It works while the server is running. | Only someone with shell access can use it, the same trust as reading the setup URL in the logs. Avoids losing data if email breaks. |
 
 ## Open issues
 
