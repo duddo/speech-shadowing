@@ -36,10 +36,8 @@ configurable; defaults in appendix A (D50).
   generates TTS audio for it (D14). Until it's ready the segment shows
   "generating"; on failure it shows an error and a "retry" action.
 - **FR-AUT-09**: The author can play the reference audio of each segment.
-- **FR-AUT-10**: The author chooses one voice per exercise (D47):
-  - British female, British male, American female, American male;
-  - "Robot": a deliberately robotic, old-style synthetic voice, a nod to
-    "Fitter Happier" (1997). It's for fun only.
+- **FR-AUT-10**: The author chooses one voice per exercise (D47): British
+  female, British male, American female, American male.
 
   Changing the voice of a draft regenerates the TTS audio of every segment
   that doesn't have an author recording.

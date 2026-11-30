@@ -23,4 +23,8 @@ them. v1 should not make them harder to add later.
 | Third-party sign-in | E.g. Google. Rejected for now to avoid lock-in. | D12 |
 | Stricter magic link | B: the link signs in only the browser that requested it. C: the link approves the waiting browser from any device (needs polling and a matching code). | D54 |
 | More than one admin | Grant and revoke the admin role. | D56 |
+| Robot voice | A deliberately robotic, old-style voice, a nod to "Fitter Happier" (1997), e.g. eSpeak NG behind an OpenAI-compatible wrapper. | D47 |
+| Lossless reference audio | Keep a FLAC copy next to the MP3, for speak-along and timing-based scoring; higher quality in general. | D72 |
+| More engine adapters | Protocols other than the OpenAI-compatible API, e.g. Kyutai TTS. | D63 |
+| GPU engines | Larger models (e.g. Kyutai TTS) on a GPU host. | D67 |
 | Reassign exercises | The admin assigns an exercise to another author, revoked ones included. | D55 |

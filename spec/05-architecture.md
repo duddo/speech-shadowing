@@ -1,0 +1,118 @@
+# 05 — Architecture
+
+Status: review
+
+Reasoning behind the main technical choices is in `adr/`. Choices are driven by: tens of
+users (D13), no learner voice sent to third parties where avoidable (D3, O1),
+low cost, simplicity, and the freedom to try different speech engines.
+
+## Components
+
+```mermaid
+flowchart LR
+    B[Browser<br/>HTML + htmx] -->|HTTPS| E[Edge<br/>Cloudflare Tunnel]
+    E --> A[App server<br/>Go executable]
+    A --> DB[(SQLite)]
+    A --> FS[(Audio files)]
+    A -->|engine adapter| STT[STT engine<br/>e.g. whisper.cpp]
+    A -->|engine adapter| TTS[TTS engines<br/>e.g. Kokoro]
+    A -->|SMTP| M[Email provider]
+```
+
+- **Browser**: pages rendered by the server, made interactive with htmx (D58).
+  Audio recording, playback, slow speed and waveform need a small amount of
+  plain JavaScript; no SPA framework.
+- **Edge**: in v1, Cloudflare Tunnel in front of the owner's hardware (D61). It
+  provides TLS and hides the home network. Later, an EU VPS with a reverse
+  proxy (e.g. Caddy) can replace it.
+- **App server (Go)**: one executable built on the standard library (`net/http`
+  routing, `html/template`) (D58). It contains the HTTP handlers, pages, auth,
+  business rules, scoring (FR-SCO), background jobs and the engine adapters.
+  Templates, static files and translations are embedded in the executable.
+  Audio is converted and processed with ffmpeg.
+- **STT engine**: pluggable, chosen by the admin (D59). Default: a
+  whisper-based server with `small.en`.
+- **TTS engines**: pluggable, chosen by the admin (D60). v1 candidate: Kokoro.
+- **Hardware target**: CPU only (D67). The v1 host is an Intel N100 with
+  integrated graphics. Engine and model choices must be tested on it for
+  speed.
+- **Email provider**: any SMTP service, configured by host, port and
+  credentials. No lock-in.
+
+## Speech engines
+
+- **Adapters**: the app talks to engines through two interfaces, `STT`
+  (audio → text) and `TTS` (text + voice → audio). v1 has a single adapter
+  for each: the **OpenAI-compatible HTTP API** (`/v1/audio/transcriptions`,
+  `/v1/audio/speech`) (D63). Many self-hosted servers expose it, e.g.
+  Speaches, Kokoro-FastAPI. Other protocols (e.g. Kyutai) are future
+  expansions.
+- Every engine must sit behind an OpenAI-compatible server.
+- **Admin settings panel**: the admin configures the engines at runtime,
+  stored in the database (D59, D60):
+  - STT: adapter, endpoint or command, model, language.
+  - TTS: a mapping from each of the four voices (D47) to an endpoint + voice
+    id, e.g. all four on Kokoro (D64).
+  - Changing the mapping doesn't touch existing audio. A "regenerate all TTS"
+    action regenerates every segment without an author recording (D64).
+  - A "test" button for each: transcribe a sample, or speak a sample sentence.
+- **Privacy note**: an adapter can point to a cloud service. For STT that sends
+  learner voices to a third party (O1). The panel shows a warning next to the
+  STT endpoint.
+
+## Key flows
+
+- **Attempt (synchronous)**: browser uploads the recording → app converts it
+  with ffmpeg → STT → scoring → store attempt → respond → delete files
+  (FR-SCO-01, 02). At most N transcriptions run at once; extra requests wait
+  in a queue with a timeout: N = 2, timeout 30 s, both configurable (D73).
+- **TTS (asynchronous)**: saving a segment queues a TTS job; the segment shows
+  "generating" until it's done (FR-AUT-08). Jobs are stored in the database,
+  so they survive a restart.
+- **Cleanup (scheduled)**: a daily job deletes inactive learners (FR-LRN-11),
+  expired magic links and sessions, and stray temporary audio files.
+
+## Storage
+
+- **Database**: SQLite, one file. Enough for the expected load (D13). Schema in
+  06. Driver: pure Go, `modernc.org/sqlite`, so the executable builds without
+  a C toolchain (D71, ADR 002).
+- **Reference audio**: files in a data directory, served by the app server.
+  Stored as MP3, which plays in every browser. ffmpeg does all audio
+  conversion and processing (D72, ADR 003).
+- **Learner recordings**: temporary files only, deleted after scoring (D3).
+- **Backups**: out of scope for this spec (D66).
+
+## Configuration
+
+- **Config file**: only what's needed to start, before an admin exists —
+  listen address, public URL, data directory, SMTP settings (needed to send
+  the admin's first magic link). Its path is given on the command line. No
+  environment variables (D65). Format: TOML (D70, ADR 001).
+- **Admin settings panel** (database): everything else — engines (above) and
+  every appendix A parameter (D65).
+
+## Deployment (D62)
+
+- The app must not depend on containers. Two supported ways:
+  - **Native**: the Go executable as a system service (e.g. systemd), with
+    ffmpeg installed; engines installed as their own services or commands.
+  - **Containers**: an OCI image for the app (executable + ffmpeg), engines in
+    their own containers; run with Podman or Docker.
+- The executable is self-contained except for ffmpeg and the engines, which it
+  reaches by URL or command path.
+- v1 hosting: the owner's hardware (Proxmox) behind Cloudflare Tunnel (D61).
+  Cloudflare decrypts traffic at its edge; accepted for v1. Later: dynamic DNS
+  or a VPS, with TLS ending on our server (D69).
+- Behind Cloudflare, the client IP comes from the `CF-Connecting-IP` header.
+  The app trusts it only when configured to (needed for rate limits,
+  FR-ACC-05).
+- Environments: local development and production. No staging in v1.
+
+## Known limits
+
+- Whisper-style models tend to "correct" mispronounced words into the right
+  ones, which makes scores generous. Acceptable for v1, which checks words
+  only (D6). Better scoring is a future expansion.
+- With Cloudflare Tunnel, Cloudflare decrypts all traffic at its edge,
+  including learner recordings on their way to the server (D69, O1).

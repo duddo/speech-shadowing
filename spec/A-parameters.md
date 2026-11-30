@@ -2,9 +2,8 @@
 
 Status: draft
 
-Every limit and threshold in the spec is configurable (D50). The value below
-is the default. How parameters are set (env vars, config file) is defined in
-05.
+Every limit and threshold in the spec is configurable (D50) from the admin
+settings panel (D65). The value below is the default.
 
 | Parameter | Default | Source |
 |-----------|---------|--------|
@@ -24,3 +23,5 @@ is the default. How parameters are set (env vars, config file) is defined in
 | Magic link validity | 15 minutes, single use | D53, FR-ACC-04 |
 | Invitation link validity | 7 days | D53, FR-ACC-11 |
 | Sign-in request rate limit | 5 per hour, per email and per IP | D53, FR-ACC-05 |
+| Concurrent transcriptions | 2 | D73 |
+| Transcription queue timeout | 30 s | D73 |
