@@ -1,9 +1,8 @@
 # 06.04 — Command line
 
-Status: draft
+Status: review
 
-One executable, `speech-shadowing` (D62, D75). Items marked *(proposal)* are
-not decided yet.
+One executable, `speech-shadowing` (D62, D75).
 
 ## Commands
 
@@ -24,7 +23,7 @@ speech-shadowing help
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--addr` | `127.0.0.1:8080` *(proposal)* | Address to listen on. Local only by default; containers pass `0.0.0.0:8080`. |
+| `--addr` | `127.0.0.1:8080` (D88) | Address to listen on. Local only by default; containers pass `0.0.0.0:8080`. |
 | `--data-dir` | `./data` | Database, audio and temporary files (06.01). Created if missing. |
 
 Nothing else is configured at start (D75); everything else is in the admin
@@ -44,12 +43,12 @@ panel.
 
 On `SIGINT` or `SIGTERM`: stop accepting new requests, let running requests
 finish (e.g. an attempt being scored) for up to 30 s, stop the workers,
-close the database. *(proposal)*
+close the database (D89).
 
 ## Output
 
 - Logs go to standard output (works with systemd, Podman and Docker).
-  *(proposal: Go `log/slog`, text format, level info)*
+  Go `log/slog`, text format, level info (D89).
 - Logs never contain secrets except the setup path (FR-ACC-16) and the
   `admin-login` link, which is printed only to the terminal that ran the
   command.

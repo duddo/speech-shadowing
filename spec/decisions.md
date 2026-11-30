@@ -92,6 +92,12 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D83 | 2026-11-30 | Route conventions: a URL returns the full page, or only the changing fragment when htmx asks (`HX-Request`); pages work without JavaScript except recording. Only GET and POST, with actions in the path. CSRF: `SameSite=Lax` cookies plus an `Origin`/`Sec-Fetch-Site` check on every POST, no tokens. | Progressive enhancement; simple forms; modern CSRF defence. |
 | D84 | 2026-11-30 | Practice URLs address segments by position (`/exercises/{id}/segments/{n}`). | Stable for learners (published exercises can't change, D18); readable. |
 | D85 | 2026-11-30 | While TTS audio is pending, the author's page polls a status fragment every 2 s until ready or failed. | Simple; only authors, only briefly. |
+| D86 | 2026-11-30 | An "About" page (`/about`), linked from the footer: privacy notes, contacts, a note about the author. | One place for the information users and parents need (O1). |
+| D87 | 2026-11-30 | Word diff: wrong words underlined in red with what was heard next to them; missed words struck through in grey; extra words in italics. Never colour alone. | Readable and accessible. |
+| D88 | 2026-11-30 | The server listens on `127.0.0.1:8080` by default; containers pass `0.0.0.0:8080`. | Nothing exposed by accident; works with a local Cloudflare Tunnel. |
+| D89 | 2026-11-30 | Graceful shutdown: running requests get up to 30 s. Logs: Go `log/slog`, text format, standard output. | Standard and simple. |
+| D90 | 2026-11-30 | Style: a classless stylesheet (Pico.css to start) plus one small stylesheet of our own. Templates use semantic HTML and only our own classes, never the framework's classes or special attributes, so the classless sheet can be swapped by replacing one file. | Clean templates, no build step, not tied to one framework. |
+| D91 | 2026-11-30 | The About page content is static, part of the app. Changing it means a new release. | Simplicity. |
 
 ## Open issues
 

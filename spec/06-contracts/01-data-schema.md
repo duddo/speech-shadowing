@@ -1,6 +1,6 @@
 # 06.01 — Data schema
 
-Status: draft
+Status: review
 
 SQLite (D71).
 

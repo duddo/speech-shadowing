@@ -1,6 +1,6 @@
 # 06.02 — Routes
 
-Status: draft
+Status: review
 
 Server-rendered HTML with htmx (D58, ADR 004). Like the schema, this is a v1
 baseline (D82).
@@ -43,6 +43,7 @@ baseline (D82).
 | GET | `/me/forget` | L | Confirmation page for "forget me". |
 | POST | `/me/forget` | L | Deletes the learner (FR-LRN-10), clears the cookie, redirects to `/`. |
 | POST | `/lang` | — | Field `lang` = `it` or `en`. Sets the `lang` cookie, redirects back to the same page. |
+| GET | `/about` | — | About page: privacy notes, contacts, author (D86). |
 | GET | `/audio/{file}` | — | Reference audio (MP3). Cached forever: file names change when audio changes. |
 | GET | `/static/{path}` | — | CSS, JavaScript, images, embedded in the executable. |
 | GET | `/healthz` | — | `200 OK` when the app and the database work. For monitoring. |

@@ -14,7 +14,7 @@ them. v1 should not make them harder to add later.
 | Global leaderboard | Nicknames are already unique for this (D44). Must respect D9 (no push to competition). | D10 |
 | Progress across devices | E.g. a recovery code to restore a learner on another browser. | D11 |
 | Translations and notes on segments | E.g. an Italian translation, pronunciation tips. | D17 |
-| Levels and tags | E.g. A1–B1, topics; filters in the catalogue. | D17 |
+| Levels and tags | E.g. A1–B1, "easy" / "advanced", topics; filters in the catalogue. | D17 |
 | Paste and split | The author pastes a whole text; the app splits it into segments by sentence for review. | D51 |
 | Audio file upload for authors | Excluded for copyright concerns; would need a policy and checks. | D19 |
 | Exercise versioning | Link scores to the version of a segment they were earned on. | D18 |
@@ -26,6 +26,9 @@ them. v1 should not make them harder to add later.
 | Robot voice | A deliberately robotic, old-style voice, a nod to "Fitter Happier" (1997), e.g. eSpeak NG behind an OpenAI-compatible wrapper. | D47 |
 | Lossless reference audio | Keep a FLAC copy next to the MP3, for speak-along and timing-based scoring; higher quality in general. | D72 |
 | Usage statistics | Record requests to build dashboards: usage, most practised exercises, etc. Privacy: request logs with IPs or learner IDs are personal data (O1); prefer aggregated, anonymous counters. | — |
+| Colour-blind-friendly colours | Score and word-diff colours chosen for colour-blind users. | D37 |
+| Avatar images | A picture for each learner. Must stay safe for minors (no free uploads, or moderation). | — |
+| Images for exercises and segments | Uploaded by authors. Copyright and moderation concerns, as for audio (D19). | — |
 | More engine adapters | Protocols other than the OpenAI-compatible API, e.g. Kyutai TTS. | D63 |
 | GPU engines | Larger models (e.g. Kyutai TTS) on a GPU host. | D67 |
 | Reassign exercises | The admin assigns an exercise to another author, revoked ones included. | D55 |

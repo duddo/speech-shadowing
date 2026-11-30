@@ -1,20 +1,22 @@
 # 06.03 — Screens
 
-Status: draft
+Status: review
 
-What each screen shows and which states it has. Not a visual design. Items
-marked *(proposal)* are not decided yet. Every text is translated (FR-I18N).
+What each screen shows and which states it has. Not a visual design. Every
+text is translated (FR-I18N).
 
 ## Common layout
 
 - **Header**: app name (link to home); "My progress" and the nickname (link to
   profile) once a learner exists; "My exercises" and "Sign out" for a signed-in
   account, plus "Admin" for the admin; the language switch (IT / EN).
-- **Footer**: link to the privacy notice (`/privacy`, content from O1)
-  *(proposal: a new route and page; see Q89)*.
+- **Footer**: link to the About page (`/about`, D86).
 - Mobile first: every screen works at phone width (about 400 px).
-- Style: *(proposal: plain, readable CSS with a classless stylesheet, e.g.
-  Pico.css, no build step; see Q90)*.
+- Style (D90): a classless stylesheet (Pico.css to start), plus one small
+  stylesheet of our own for the custom pieces (score, word diff, waveform,
+  record button). Templates use semantic HTML and only our own classes, never
+  the framework's classes or special attributes, so the classless sheet can be
+  swapped by replacing one file.
 - Colour is never the only signal: scores show the number, and word-diff marks
   also use underline or strike-through.
 
@@ -50,7 +52,7 @@ Bottom: the recording area, with these states:
 | Busy | "The server is busy, try again in a moment" (`503`) | Retry |
 | Error | Short error message (FR-PRA-16) | Retry |
 
-**Word diff** (FR-SCO-10): the reference text, word by word.
+**Word diff** (FR-SCO-10, D87): the reference text, word by word.
 - Matched: plain.
 - Wrong: underlined in red; what was heard shown next to it, smaller.
 - Missed: struck through in grey.
@@ -137,4 +139,5 @@ One form per group (D65), each with Save:
 - **S16 — Setup in progress**: shown on every other page until setup is done.
 - **S17 — Errors**: not found (404), not allowed (403), something went wrong
   (500). Each with a link home.
-- **S18 — Privacy notice**: static text, content to come from O1.
+- **S18 — About** (D86, D91): privacy notes (content from O1), contacts, a note
+  about the author. Static content, in Italian and English, part of the app.
