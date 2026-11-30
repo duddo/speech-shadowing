@@ -87,6 +87,8 @@ The admin can do A2–A4 on any exercise (D20).
 ### AD3 — Bootstrap
 1. On first start, the server logs a setup URL containing a random secret
    (D30). Until setup is finished, every other page is disabled.
-2. The operator opens that URL and enters the admin email (D26).
-3. The app sends a magic link to that email. Opening it signs the admin in.
-4. From then on the admin signs in like an author (A1). The setup page is gone.
+2. The operator opens that URL and enters the admin email. They are signed in
+   directly; no email is sent (D26, D74). The setup page is gone.
+3. The admin configures email (SMTP) in the settings panel and sends a test
+   email. Until it works, invitations and magic-link sign-in are disabled.
+4. From then on the admin signs in like an author (A1).

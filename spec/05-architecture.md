@@ -36,8 +36,8 @@ flowchart LR
 - **Hardware target**: CPU only (D67). The v1 host is an Intel N100 with
   integrated graphics. Engine and model choices must be tested on it for
   speed.
-- **Email provider**: any SMTP service, configured by host, port and
-  credentials. No lock-in.
+- **Email provider**: any SMTP service, configured in the admin panel by
+  host, port and credentials. No lock-in. Not needed for setup (D74).
 
 ## Speech engines
 
@@ -85,12 +85,11 @@ flowchart LR
 
 ## Configuration
 
-- **Config file**: only what's needed to start, before an admin exists —
-  listen address, public URL, data directory, SMTP settings (needed to send
-  the admin's first magic link). Its path is given on the command line. No
-  environment variables (D65). Format: TOML (D70, ADR 001).
-- **Admin settings panel** (database): everything else — engines (above) and
-  every appendix A parameter (D65).
+- **Command-line flags**, with defaults: listen address and data directory.
+  Nothing else is needed to start. No config file, no environment variables
+  (D65, D75).
+- **Admin settings panel** (database): everything else — public URL, SMTP
+  settings, engines (above) and every appendix A parameter (D65, D74).
 
 ## Deployment (D62)
 

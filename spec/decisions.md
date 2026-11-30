@@ -32,7 +32,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D23 | 2026-11-29 | v1 practice mode is "repeat after": listen, then record. Speaking along with the reference audio is reserved for later. | Simpler; no headphones needed; cleaner transcript. |
 | D24 | 2026-11-29 | Practice flow: segments in order, previous/next navigation only (no jumping). Mismatched words are highlighted in the transcript. Moving past the last segment shows a summary with the best score per segment. | Simple UI, useful feedback. Revised 2026-11-29: jumping dropped. |
 | D25 | 2026-11-29 | Authors join by admin invitation only. Author and admin sessions last 30 days. | Controlled set of authors. |
-| D26 | 2026-11-29 | Admin bootstrap: on first install a setup page asks for the admin email. Then the admin signs in by magic link like everyone else. No passwords anywhere. | Consistent with D12; no manual DB setup. |
+| D26 | 2026-11-29 | Admin bootstrap: on first install a setup page asks for the admin email and signs the admin in directly. No passwords anywhere. | No manual DB setup. Revised 2026-11-30 by D74: no email at setup. |
 | D27 | 2026-11-29 | Catalogue: a plain list or carousel of published exercises, with a simple search. | Enough for v1. |
 | D28 | 2026-11-29 | The starting UI language comes from the browser: Italian if the browser is Italian, English otherwise. The learner can switch at any time. | Sensible default. |
 | D29 | 2026-11-29 | Nicknames are checked against offensive-word lists in English and Italian. Assigned nicknames are made from harmless word pairs (e.g. "BlueOtter"). | Learners are minors. Nicknames are not public in v1 (D10), but may become so later. |
@@ -71,15 +71,17 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D62 | 2026-11-30 | Deployment must work both natively (the Go executable as a system service) and in containers (Podman or Docker). Nothing in the app may assume containers. | Freedom of deployment; Go builds a single executable. |
 | D63 | 2026-11-30 | v1 has one engine adapter: the OpenAI-compatible HTTP API, for both STT and TTS. Kyutai and other protocols are future expansions. | One adapter covers many engines. See `adr/005-engine-adapter-openai-api.md`. |
 | D64 | 2026-11-30 | The admin maps each of the four voices to a TTS endpoint + voice id. Changing it leaves existing audio alone; a "regenerate all TTS" action is available. | Test engines per voice. |
-| D65 | 2026-11-30 | The admin panel controls every runtime setting: engines and all appendix A parameters. A config file holds only what is needed to start (address, public URL, data directory, SMTP). No environment variables. | One place to tune the running app. |
+| D65 | 2026-11-30 | The admin panel controls every runtime setting: engines, SMTP, public URL and all appendix A parameters. Only the listen address and the data directory are given at start, as command-line flags with defaults. No config file, no environment variables. | One place to tune the running app. Revised 2026-11-30 by D75. |
 | D66 | 2026-11-30 | Backups are out of scope for this spec. | The owner handles them at the infrastructure level (Proxmox). |
 | D67 | 2026-11-30 | Target hardware is CPU-only (Intel N100 for v1). GPU-only engines are future expansions. | Owner's hardware; GPU servers are costly. |
 | D68 | 2026-11-30 | No staging environment in v1. | Tens of users; local development is enough. |
 | D69 | 2026-11-30 | v1 edge: Cloudflare Tunnel, accepting that Cloudflare decrypts traffic at its edge. Later: dynamic DNS or a VPS, with TLS ending on our own server. | Easiest start; revisit before wider rollout. See `adr/007-edge-cloudflare-tunnel.md`. |
-| D70 | 2026-11-30 | The config file is TOML. | Real spec, typed values, comments. See `adr/001-config-format-toml.md`. |
+| D70 | 2026-11-30 | ~~The config file is TOML.~~ Superseded by D75: there is no config file. | See `adr/001-config-format-toml.md` (superseded). |
 | D71 | 2026-11-30 | SQLite driver: pure Go (`modernc.org/sqlite`), no CGO. | Static executable, simple builds. See `adr/002-sqlite-pure-go-driver.md`. |
 | D72 | 2026-11-30 | Reference audio is stored as MP3; processing uses ffmpeg, which is a runtime dependency. Lossless copies are a future expansion. | Plays everywhere. See `adr/003-audio-mp3-and-ffmpeg.md`. |
 | D73 | 2026-11-30 | At most 2 transcriptions run at once; others wait up to 30 s. Configurable. | Protects a small CPU. |
+| D74 | 2026-11-30 | Setup needs no email: the operator opens the setup URL from the logs, enters the admin email and is signed in directly. SMTP is configured afterwards in the admin panel, with a "send test email" button. Until email works, invitations and magic-link sign-in are disabled with a clear message. No recovery command: if the admin is locked out, the operator starts over with an empty database. | The setup URL already proves the operator; setup works before an email provider is chosen. |
+| D75 | 2026-11-30 | Startup settings are two command-line flags with defaults: listen address and data directory. No config file. | Two values don't justify a file format. |
 
 ## Open issues
 

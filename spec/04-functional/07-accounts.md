@@ -2,7 +2,7 @@
 
 Status: review
 
-Covers journeys A1, AD1, AD3 (D5, D12, D25, D26, D30, D53–D57). Limits are
+Covers journeys A1, AD1, AD3 (D5, D12, D25, D26, D30, D53–D57, D74). Limits are
 configurable; defaults in appendix A (D50).
 
 ## Account
@@ -61,13 +61,18 @@ configurable; defaults in appendix A (D50).
   containing it. Nothing is persisted; after a restart only the newest URL
   works (D57).
 - **FR-ACC-17**: At the setup URL the operator enters the admin email. This
-  creates the admin account as `invited` and sends a magic link (D26). The
-  operator can resubmit, e.g. after a typo or if the email doesn't arrive.
-  Resubmitting replaces the email.
-- **FR-ACC-18**: Setup is finished when the admin first signs in. The setup URL
-  then stops working.
+  creates the admin account as `active` and signs the admin in directly. No
+  email is sent (D74).
+- **FR-ACC-18**: Setup is then finished: the setup URL stops working and the
+  admin lands on the settings panel, asked to configure email.
+- **FR-ACC-19**: The settings panel has a "send test email" button that sends
+  to the admin email. Until a test email succeeds, inviting authors and
+  signing in by magic link are disabled with a clear message (D74).
+- **FR-ACC-20**: There is no recovery command. If the admin is locked out
+  (session expired and email not working), the operator starts over with an
+  empty database (D74).
 
 ## Email
 
-- **FR-ACC-19**: If an email can't be sent, the person who asked for it sees an
+- **FR-ACC-21**: If an email can't be sent, the person who asked for it sees an
   error and can retry. The failure is logged.

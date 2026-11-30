@@ -1,6 +1,8 @@
 # ADR 001 — Config file format: TOML
 
-Date: 2026-11-30 · Status: accepted · Decision: D70
+Date: 2026-11-30 · Status: superseded by D75 (no config file) · Decision: D70
+
+Kept for reference: if a config file is needed again, this reasoning still applies.
 
 ## Context
 
