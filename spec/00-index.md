@@ -12,7 +12,7 @@ One file per section; this index tracks structure and progress.
 | 03 | User journeys                   | `03-user-journeys.md`         | review |
 | 04 | Functional requirements         | `04-functional/`              | review |
 | 05 | Architecture                    | `05-architecture.md`          | review |
-| 06 | Detailed contracts              | `06-contracts/`               | todo   |
+| 06 | Detailed contracts              | `06-contracts/`               | draft  |
 | 07 | Non-functional requirements     | `07-non-functional.md`        | todo   |
 | 08 | Delivery plan                   | `08-delivery-plan.md`         | todo   |
 | A  | Appendix: configurable parameters | `A-parameters.md`           | draft  |
