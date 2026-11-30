@@ -1,0 +1,23 @@
+# Appendix B — Future expansions
+
+Status: draft
+
+Features discussed and left out of v1 (D51), with the decision that deferred
+them. v1 should not make them harder to add later.
+
+| Feature | Notes | Deferred by |
+|---------|-------|-------------|
+| Other target languages | Language is already data (Language entity, language-specific normalisation). | D2 |
+| Pronunciation and prosody scoring | Phonemes, rhythm, intonation vs the reference audio. The scorer is behind an interface (FR-SCO-04). | D6 |
+| Speak-along shadowing | Speak while the reference plays; needs headphones. | D23 |
+| Class features | Classes, assignments, teacher view of student progress. | D7 |
+| Global leaderboard | Nicknames are already unique for this (D44). Must respect D9 (no push to competition). | D10 |
+| Progress across devices | E.g. a recovery code to restore a learner on another browser. | D11 |
+| Translations and notes on segments | E.g. an Italian translation, pronunciation tips. | D17 |
+| Levels and tags | E.g. A1–B1, topics; filters in the catalogue. | D17 |
+| Paste and split | The author pastes a whole text; the app splits it into segments by sentence for review. | D51 |
+| Audio file upload for authors | Excluded for copyright concerns; would need a policy and checks. | D19 |
+| Exercise versioning | Link scores to the version of a segment they were earned on. | D18 |
+| Hide reference text | Listening-only practice. | D31 |
+| Jump to any segment | Free navigation instead of previous/next. | D24 |
+| Third-party sign-in | E.g. Google. Rejected for now to avoid lock-in. | D12 |

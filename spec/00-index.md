@@ -15,6 +15,8 @@ One file per section; this index tracks structure and progress.
 | 06 | Detailed contracts              | `06-contracts/`               | todo   |
 | 07 | Non-functional requirements     | `07-non-functional.md`        | todo   |
 | 08 | Delivery plan                   | `08-delivery-plan.md`         | todo   |
+| A  | Appendix: configurable parameters | `A-parameters.md`           | draft  |
+| B  | Appendix: future expansions     | `B-future.md`                 | draft  |
 
 ## Section outlines
 
@@ -111,6 +113,12 @@ Decisions made during spec writing, with a short rationale.
 | D44 | 2026-11-29 | Nicknames are unique, ignoring case: 3–20 characters, letters, digits, spaces, `_` and `-`. They are checked against EN and IT offensive-word lists, including letter swaps. Assigned nicknames get a numeric suffix on collision. | Keeps the door open for a future global leaderboard. |
 | D45 | 2026-11-29 | The UI language choice is remembered in the browser. Emails are sent in the language of whoever asks for them (the admin's language for invitations). | Simple; same behaviour for learners and accounts. |
 | D46 | 2026-11-29 | The home page shows a short intro and the catalogue; browsing needs no cookie. Opening an exercise shows its title, description and a "Start exercise" button. For a new visitor, pressing it creates the learner (nickname + cookie). No cookie is set before that. Direct links to an exercise work for everyone. | Start is the explicit request for the service, so the cookie is strictly necessary (see O1). Teachers can share exercise links. |
+| D47 | 2026-11-30 | The author chooses a TTS voice per exercise: British or American, male or female. Plus one deliberately robotic voice, for fun (a nod to "Fitter Happier", 1997). | Variety of accents; a bit of humour. |
+| D48 | 2026-11-30 | Changing a segment's text discards its author recording and regenerates TTS. The author is warned before editing. | The audio must match the text. |
+| D49 | 2026-11-30 | Drafts can be practised (preview) by their author and the admin. Preview attempts are scored but not stored. | Check content before publishing. |
+| D50 | 2026-11-30 | Every limit and threshold in the spec is a configurable parameter, listed in appendix A with its default. | Tune without code changes. |
+| D51 | 2026-11-30 | Features left out of v1 are collected in appendix B (future expansions). Pasting a whole text and splitting it into segments is one of them. | Keep v1 small without losing ideas. |
+| D52 | 2026-11-30 | All reference audio (author recordings and TTS output) has leading and trailing silence trimmed and loudness normalised on the server. | Consistent playback level; recording limit (D33) not inflated by silence. |
 
 ## Open issues
 

@@ -1,0 +1,24 @@
+# Appendix A — Configurable parameters
+
+Status: draft
+
+Every limit and threshold in the spec is configurable (D50). The value below
+is the default. How parameters are set (env vars, config file) is defined in
+05.
+
+| Parameter | Default | Source |
+|-----------|---------|--------|
+| Learner recording: max length | 3× reference audio length | D33, FR-PRA-08 |
+| Learner recording: min length | 0.5 s | FR-PRA-09 |
+| Slow playback speed | 0.75× | D32, FR-PRA-05 |
+| Score colour thresholds | red ≤ 33 %, yellow ≤ 66 %, green above | D37, FR-SCO-09 |
+| Learner inactivity before deletion | 12 months | D42, FR-LRN-11 |
+| Learner cookie lifetime | 12 months, renewed on each visit | FR-LRN-04 |
+| Nickname length | 3–20 characters | D44, FR-LRN-07 |
+| Author/admin session lifetime | 30 days | D25 |
+| Exercise title max length | 100 characters | FR-AUT-03 |
+| Exercise description max length | 500 characters | FR-AUT-03 |
+| Segment text max length | 200 characters | FR-AUT-06 |
+| Segments per exercise | 50 | FR-AUT-06 |
+| Author recording max length | 30 s | FR-AUT-11 |
+| Magic link validity | TBD (ACC) | — |
