@@ -140,4 +140,5 @@ One form per group (D65), each with Save:
 - **S17 — Errors**: not found (404), not allowed (403), something went wrong
   (500). Each with a link home.
 - **S18 — About** (D86, D91): privacy notes (content from O1), contacts, a note
-  about the author. Static content, in Italian and English, part of the app.
+  about the author, and the accessibility goal (WCAG 2.1 AA, not audited,
+  D97). Static content, in Italian and English, part of the app.

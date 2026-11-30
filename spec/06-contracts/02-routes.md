@@ -42,7 +42,7 @@ baseline (D82).
 | POST | `/me/nickname` | L | Change nickname (FR-LRN). Returns the nickname fragment, or errors. |
 | GET | `/me/forget` | L | Confirmation page for "forget me". |
 | POST | `/me/forget` | L | Deletes the learner (FR-LRN-10), clears the cookie, redirects to `/`. |
-| POST | `/lang` | — | Field `lang` = `it` or `en`. Sets the `lang` cookie, redirects back to the same page. |
+| POST | `/lang` | — | Fields `lang` = `it` or `en`, and `return` = the current path (D99). Sets the `lang` cookie, redirects to `return` (only same-site paths are accepted). |
 | GET | `/about` | — | About page: privacy notes, contacts, author (D86). |
 | GET | `/audio/{file}` | — | Reference audio (MP3). Cached forever: file names change when audio changes. |
 | GET | `/static/{path}` | — | CSS, JavaScript, images, embedded in the executable. |

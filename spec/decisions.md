@@ -98,6 +98,14 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D89 | 2026-11-30 | Graceful shutdown: running requests get up to 30 s. Logs: Go `log/slog`, text format, standard output. | Standard and simple. |
 | D90 | 2026-11-30 | Style: a classless stylesheet (Pico.css to start) plus one small stylesheet of our own. Templates use semantic HTML and only our own classes, never the framework's classes or special attributes, so the classless sheet can be swapped by replacing one file. | Clean templates, no build step, not tied to one framework. |
 | D91 | 2026-11-30 | The About page content is static, part of the app. Changing it means a new release. | Simplicity. |
+| D92 | 2026-11-30 | Soft performance goals: pages under 300 ms; score within 10 s for up to 10 s of speech; TTS within 30 s per segment. Checked on the v1 hardware. | Guides the choice of model size. |
+| D93 | 2026-11-30 | Logs contain no IP addresses, nicknames or emails. | Keeps logs out of the privacy question. |
+| D94 | 2026-11-30 | Recordings are limited to 5 MB per upload. A failed TTS job is retried once automatically. | Safety margin; transient engine errors. |
+| D95 | 2026-11-30 | Tests are lean: few, readable, covering the core and where they're worth it. No coverage targets. | Tests should earn their keep. |
+| D96 | 2026-11-30 | Performance is measured with the admin "Test" buttons, which show elapsed time, and by logging the duration and audio length of every transcription and TTS job. No separate benchmark tool. | Measures real use at no extra cost. |
+| D97 | 2026-11-30 | Accessibility: aim for WCAG 2.1 AA, without a formal audit. The About page mentions it. | Usual target; honest about not being certified. |
+| D98 | 2026-11-30 | Browser testing: a manual checklist, sent to testers, who report device and browser with their feedback. Automated browser tests are a future expansion. | Lean testing (D95); real devices. |
+| D99 | 2026-11-30 | `Referrer-Policy: no-referrer` on every page. The language switch form carries the current page in a hidden field to return to it. | Sign-in tokens are in URLs; the Referer header can't be relied on. |
 
 ## Open issues
 
