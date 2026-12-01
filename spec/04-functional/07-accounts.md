@@ -38,8 +38,8 @@ configurable; defaults in appendix A (D50).
 ## Session
 
 - **FR-ACC-09**: The session is an HTTP-only, secure, same-site cookie,
-  separate from the learner cookie. It lasts 30 days (D25). The server stores
-  only its hash.
+  separate from the learner cookie. It lasts 30 days (D25) and is renewed on
+  use, like the learner cookie (D141). The server stores only its hash.
 - **FR-ACC-10**: The account can sign out, which ends the session.
 
 ## Invitations and roles

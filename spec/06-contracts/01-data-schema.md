@@ -76,7 +76,7 @@ CREATE TABLE exercises (
   status        TEXT NOT NULL CHECK (status IN ('draft','published')),
   created_at    INTEGER NOT NULL,
   updated_at    INTEGER NOT NULL,
-  published_at  INTEGER                      -- catalogue order (FR-CAT-01)
+  published_at  INTEGER                      -- last publish; catalogue order (FR-CAT-01, D142)
 );
 
 CREATE TABLE segments (

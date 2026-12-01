@@ -145,6 +145,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D136 | 2026-12-01 | Migrations and web files live under `internal/`, each folder with its own embed file. | Go can't embed files from parent folders. |
 | D137 | 2026-12-01 | When the microphone is blocked, the note explains how to allow it in the browser's site settings and reload. No "ask again" button. | Browsers don't prompt again after a denial. |
 | D138 | 2026-12-01 | The spec warns implementers about three traps: htmx hides error replies unless configured; the CSP must allow `blob:` media and forbid injected styles; distribution ffmpeg builds may lack MP3 encoding or AAC decoding. | Obvious implementations fail silently here. |
+| D139 | 2026-12-01 | Appendix A gains the recovery link validity, TTS automatic retries and the TTS status polling interval. | D50: every limit is configurable. |
+| D140 | 2026-12-01 | `NOTICE` lists every third-party part bundled in the executable or the container image, with its licence text. Each new bundled dependency adds its entry. | MIT and BSD licences require their notices in binary distributions. Extends D105. |
+| D141 | 2026-12-01 | The account session (30 days) is renewed on use. The language cookie lasts 12 months. | An active author isn't signed out mid-term. |
+| D142 | 2026-12-01 | Every publish, including a republish, sets `published_at`, so a republished exercise moves to the top of the catalogue. | Shows learners that the content changed. |
 
 ## Open issues
 

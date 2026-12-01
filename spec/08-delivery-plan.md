@@ -42,7 +42,9 @@ embeds their contents (D136).
 - **R4**: Code in the spec is a v1 baseline (D82); after the task, the code is
   the source of truth.
 - **R5**: Tests are lean (D95): the core, and where they're worth it.
-- **R6**: A new dependency needs a reason in the pull request (NFR-SEC-09).
+- **R6**: A new dependency needs a reason in the pull request (NFR-SEC-09),
+  and an entry in `NOTICE` if it is bundled in the executable or the image
+  (D140).
 - **R7**: One task = one branch = one pull request, reviewed by the owner
   (D104).
 
@@ -76,7 +78,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T01 Skeleton**: new layout; `serve`, `version`, `help`; flags (06.04);
   slog logging; graceful shutdown (D89); embedded static files; base layout
   and the classless stylesheet (D90); security headers (NFR-SEC-05); CSRF
-  check (D83); `/healthz`.
+  check (D83); `/healthz`; a `NOTICE` file listing every bundled third-party
+  part with its licence text (D140).
   AC: the server starts with defaults, serves an empty home page, passes the
   header checks, stops cleanly on `SIGTERM`.
 - **T02 Database**: SQLite with `modernc.org/sqlite` (ADR 002), WAL, foreign
@@ -177,7 +180,7 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T18 Progress and profile**: My progress, deleted/unavailable labels,
   nickname change with checks and uniqueness, forget me (FR-PRG, FR-LRN-06…10,
   D44, D77). Offensive-word lists: if their licence requires credit (e.g.
-  CC-BY), add it to a `NOTICE` file (D105).
+  CC-BY), add it to `NOTICE` (D105, D140).
   AC: forget me leaves no row of that learner; offensive nicknames in both
   languages are rejected.
 - **T19 About page and tester checklist**: About page (D86, D91, D97) with
