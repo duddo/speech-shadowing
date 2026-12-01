@@ -39,7 +39,7 @@ baseline (D82).
 | GET | `/exercises/{id}` | — | Exercise page: title, description, "Start exercise" (FR-PRA-00). Drafts: only for their author and the admin (preview, D49). |
 | POST | `/exercises/{id}/start` | — | Creates the learner and sets the `learner` cookie if missing (FR-LRN-02). Redirects to segment 1. |
 | GET | `/exercises/{id}/segments/{n}` | L/A | Practice view of segment at position `n` (FR-PRA, D84). Without a learner: redirect to the exercise page. |
-| POST | `/exercises/{id}/segments/{n}/attempts` | L/A | Multipart upload, field `audio`. Returns the result fragment: score, transcript, word diff (FR-SCO). `422` if nothing recognised (D38). |
+| POST | `/exercises/{id}/segments/{n}/attempts` | L/A | Multipart upload, field `audio`. Returns the result fragment: score and word diff (FR-SCO, D106). `422` if too short or silent (FR-PRA-09, D132) or nothing recognised (D38). |
 | GET | `/exercises/{id}/summary` | L/A | Summary: best score per segment (FR-PRA-15). |
 | GET | `/progress` | L | My progress (FR-PRG). Expand and collapse with `<details>`, no extra requests. |
 | GET | `/me` | L | Profile: nickname, "forget me". |

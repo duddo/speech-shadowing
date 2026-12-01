@@ -137,6 +137,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D128 | 2026-12-01 | The admin can delete a revoked account that has no exercises, with its sessions and links. | Authors' emails needn't be kept forever. |
 | D129 | 2026-12-01 | A new sign-in, invitation or recovery link deletes the account's older unused links. A failed invitation email keeps the invited account for a resend. | Only one live link per account; simple retries. |
 | D130 | 2026-12-01 | Preview uses the normal Start, which creates a learner if missing. Preview attempts aren't stored, so the summary doesn't show them. On a published exercise, "Preview" is normal practice. | One practice flow; no special cases. |
+| D131 | 2026-12-01 | Dates are shown in the Europe/Rome time zone for everyone. Per-learner time zones are a future expansion. | Main audience; no JavaScript needed. |
+| D132 | 2026-12-01 | The server rechecks a learner recording after conversion: longer than the limit plus 1 s, or shorter than 0.5 s once silence is trimmed, is rejected as "too short". | Browser checks can be bypassed; one silence rule. |
+| D133 | 2026-12-01 | A learner recording may last 3× the reference length, but at least 5 s. Configurable. | Children need time to start speaking after short references. |
+| D134 | 2026-12-01 | No limits on learners or attempts per client in v1. | Tens of users; the transcription queue bounds CPU use. |
 
 ## Open issues
 

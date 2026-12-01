@@ -8,6 +8,7 @@ settings panel (D65). The value below is the default.
 | Parameter | Default | Source |
 |-----------|---------|--------|
 | Learner recording: max length | 3× reference audio length | D33, FR-PRA-08 |
+| Learner recording: floor of the max length | 5 s | D133, FR-PRA-08 |
 | Learner recording: min length | 0.5 s | FR-PRA-09 |
 | Slow playback speed | 0.75× | D32, FR-PRA-05 |
 | Score colour thresholds | red ≤ 33 %, yellow ≤ 66 %, green above | D37, FR-SCO-09 |

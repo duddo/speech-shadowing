@@ -30,9 +30,12 @@ Covers journey L3.
   it is denied, the app shows a short note saying the microphone is disabled
   and a button to request it again. No other prompts (D34).
 - **FR-PRA-08**: A recording must stop automatically at 3× the reference audio
-  length (D33).
+  length, but never before 5 s (D33, D133).
 - **FR-PRA-09**: A recording shorter than 0.5 s, or silent, must not be
-  submitted; the learner is told to try again.
+  submitted; the learner is told to try again. The server checks the same
+  limits after converting the recording: it rejects one longer than the limit
+  plus 1 s, or shorter than 0.5 s once silence is trimmed, with the same
+  "too short" message (D132).
 - **FR-PRA-10**: When the recording stops, it is submitted automatically.
 
 ## Feedback

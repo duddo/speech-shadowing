@@ -127,3 +127,5 @@ flowchart LR
   only (D6). Better scoring is a future expansion.
 - With Cloudflare Tunnel, Cloudflare decrypts all traffic at its edge,
   including learner recordings on their way to the server (D69, O1).
+- Nothing limits how many learners or attempts one client creates; the
+  transcription queue bounds CPU use. Accepted for tens of users (D134).
