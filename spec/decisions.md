@@ -144,6 +144,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D135 | 2026-12-01 | Nicknames use ASCII letters only (plus digits, spaces, `_`, `-`); spaces are trimmed and collapsed. | SQLite `NOCASE` ignores case only for ASCII. |
 | D136 | 2026-12-01 | Migrations and web files live under `internal/`, each folder with its own embed file. | Go can't embed files from parent folders. |
 | D137 | 2026-12-01 | When the microphone is blocked, the note explains how to allow it in the browser's site settings and reload. No "ask again" button. | Browsers don't prompt again after a denial. |
+| D138 | 2026-12-01 | The spec warns implementers about three traps: htmx hides error replies unless configured; the CSP must allow `blob:` media and forbid injected styles; distribution ffmpeg builds may lack MP3 encoding or AAC decoding. | Obvious implementations fail silently here. |
 
 ## Open issues
 

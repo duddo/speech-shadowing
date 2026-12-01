@@ -24,6 +24,10 @@ baseline (D82).
   `403` not allowed, `404` not found or not visible, `503` busy (e.g. the
   transcription queue timed out, D73). Error pages and fragments are
   translated.
+- **htmx and errors (D138)**: by default htmx doesn't show replies with an
+  error status. It must be configured (`responseHandling`) to swap the
+  fragments of `400`, `422`, `429` and `503`, or the learner is stuck on
+  "Scoring…" and forms never show their errors.
 - **Setup mode**: until setup is finished, every route except the setup URL
   and static files returns the "setup in progress" page (FR-ACC-15).
 - In the tables: **L** = needs a learner cookie, **A** = needs an author or

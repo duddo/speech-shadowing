@@ -104,6 +104,9 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   - installs the executable to `/usr/local/bin`;
   - installs ffmpeg with the system package manager (apt, dnf, pacman,
     zypper), or stops with a clear message;
+  - checks that this ffmpeg can encode MP3 (LAME) and decode AAC (Safari
+    recordings), and stops with a clear message if not. Some distributions
+    ship a reduced build, e.g. Fedora's `ffmpeg-free` (D138);
   - creates a `speech-shadowing` system user and `/var/lib/speech-shadowing`
     (readable only by that user, NFR-SEC-08);
   - installs and enables its own systemd unit, `deploy/speech-shadowing.service`;

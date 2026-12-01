@@ -64,6 +64,11 @@ the v1 hardware (Intel N100, D67).
   and styles only from the site itself (no inline scripts);
   `Referrer-Policy: no-referrer` (sign-in links carry tokens in the URL, D99);
   `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`.
+  Watch out (D138): the policy must allow `media-src 'self' blob:`, or the
+  learner can't play back their own recording (FR-PRA-13); and htmx and the
+  waveform code must not inject styles at run time (turn off htmx's
+  `includeIndicatorStyles`; pick or configure the waveform code
+  accordingly).
 - **NFR-SEC-06**: Every route checks permissions on the server: role, and
   ownership for exercises (D20). Hidden buttons are not a protection.
 - **NFR-SEC-07**: Uploads: size limit (NFR-CAP-03); audio is decoded only by
