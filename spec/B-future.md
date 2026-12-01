@@ -7,7 +7,7 @@ them. v1 should not make them harder to add later.
 
 | Feature | Notes | Deferred by |
 |---------|-------|-------------|
-| Other target languages | Language is already data (Language entity, language-specific normalisation). | D2 |
+| Other target languages | Language is already data (Language entity, language-specific normalisation); STT already receives the exercise's language (D126). Needs a language choice in the exercise form. | D2 |
 | Pronunciation and prosody scoring | Phonemes, rhythm, intonation vs the reference audio. The scorer is behind an interface (FR-SCO-04). | D6 |
 | Speak-along shadowing | Speak while the reference plays; needs headphones. | D23 |
 | Class features | Classes, assignments, teacher view of student progress. | D7 |

@@ -129,7 +129,7 @@ One form per group (D65), each with Save:
 - **Email (SMTP)**: host, port, user, password, sender address; "Send test
   email". A banner on every admin page until the test succeeds and the
   public URL is set (FR-ACC-19).
-- **Speech-to-text**: endpoint, model, language, API key (optional); warning
+- **Speech-to-text**: endpoint, model, API key (optional); warning
   about cloud endpoints (ADR 005); "Test" with a recording.
 - **Voices**: for each of the four voices, endpoint + model + voice id + API
   key (optional) (D119); "Test" with a sample sentence; "Regenerate all TTS".

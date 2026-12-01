@@ -50,7 +50,8 @@ flowchart LR
 - Every engine must sit behind an OpenAI-compatible server.
 - **Admin settings panel**: the admin configures the engines at runtime,
   stored in the database (D59, D60):
-  - STT: endpoint, model, language, optional API key.
+  - STT: endpoint, model, optional API key. No language setting: the adapter
+    sends the exercise's language with each request (D126).
   - TTS: a mapping from each of the four voices (D47) to an endpoint + model
     + voice id + optional API key, e.g. all four on Kokoro (D64, D119).
   - API keys are sent as a Bearer token, for endpoints that need one.

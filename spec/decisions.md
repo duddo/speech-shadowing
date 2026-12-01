@@ -132,6 +132,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D123 | 2026-12-01 | The "test email succeeded" flag is stored in the settings and cleared when the SMTP settings are saved. | Survives restarts; a changed configuration must be tested again. |
 | D124 | 2026-12-01 | Email features need the public URL as well as a successful test email. `admin-login` prints only the path when the public URL isn't set. The CSRF check compares `Origin` with the request's `Host`. | Emailed links need an absolute URL; the CSRF check works from the first request. |
 | D125 | 2026-12-01 | `CF-Connecting-IP` is always trusted for the client IP. The operator guide says not to expose the app's port directly. | Faking it only gets around the per-IP sign-in limit; no setting needed. |
+| D126 | 2026-12-01 | STT has no language setting: the adapter sends the exercise's language (`en` in v1, not shown in the UI). Choosing an exercise's language is a future expansion. | One source of truth for language; ready for more languages. |
 
 ## Open issues
 
