@@ -75,5 +75,7 @@ configurable; defaults in appendix A (D50).
 ## Preview
 
 - **FR-AUT-17**: A draft can be practised by its author and the admin, through
-  the normal practice flow. Attempts are scored and shown but not stored
-  (D49).
+  the normal practice flow, including Start, which creates a learner if
+  missing (D130). Attempts are scored and shown but not stored (D49), so the
+  summary doesn't include them. On a published exercise, "Preview" is normal
+  practice as a learner, and attempts are stored.

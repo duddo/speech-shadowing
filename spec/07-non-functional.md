@@ -37,7 +37,7 @@ the v1 hardware (Intel N100, D67).
   | Attempts (score, time, title/text copies) | With the learner | With the learner |
   | Learner recordings | Never stored (D3) | Right after scoring, also on errors (FR-SCO-02) |
   | Transcripts | Never stored (D15) | After the response |
-  | Account email, role, sessions, sign-in links | While the account exists | Sessions and links when expired |
+  | Account email, role, sessions, sign-in links | While the account exists | Sessions and links when expired; everything when the admin deletes a revoked account (D128) |
   | Reference audio by authors | With the segment | With the segment |
 
 - **NFR-PRIV-02**: No analytics, tracking or advertising of any kind.

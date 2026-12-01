@@ -60,7 +60,8 @@ Bottom: the recording area, with these states:
 
 ### S4 — Summary
 Each segment with its best score, or "not attempted" (FR-PRA-15). Exercise
-score (FR-CAT-04). Actions: "Practise again", "Back to exercises".
+score (FR-CAT-04). Actions: "Practise again", "Back to exercises". In preview
+only stored scores appear, so preview attempts are not shown (D130).
 
 ### S5 — My progress
 List of exercises practised (FR-PRG-01), each with exercise score; expanding
@@ -121,7 +122,8 @@ Read-only: fields and segments with players. Actions: "Unpublish to edit"
 ### S13 — Accounts
 Table: email, role, status, last sign-in. Invite form (email). Per author:
 "Resend invitation" (invited), "Revoke" (active, with confirmation),
-"Reinstate" (revoked).
+"Reinstate" and "Delete" (revoked; Delete only without exercises, with
+confirmation).
 
 ### S14 — Settings
 One form per group (D65), each with Save:

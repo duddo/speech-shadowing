@@ -133,6 +133,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D124 | 2026-12-01 | Email features need the public URL as well as a successful test email. `admin-login` prints only the path when the public URL isn't set. The CSRF check compares `Origin` with the request's `Host`. | Emailed links need an absolute URL; the CSRF check works from the first request. |
 | D125 | 2026-12-01 | `CF-Connecting-IP` is always trusted for the client IP. The operator guide says not to expose the app's port directly. | Faking it only gets around the per-IP sign-in limit; no setting needed. |
 | D126 | 2026-12-01 | STT has no language setting: the adapter sends the exercise's language (`en` in v1, not shown in the UI). Choosing an exercise's language is a future expansion. | One source of truth for language; ready for more languages. |
+| D127 | 2026-12-01 | Setup is finished when an admin account exists. | No extra flag to keep in sync. |
+| D128 | 2026-12-01 | The admin can delete a revoked account that has no exercises, with its sessions and links. | Authors' emails needn't be kept forever. |
+| D129 | 2026-12-01 | A new sign-in, invitation or recovery link deletes the account's older unused links. A failed invitation email keeps the invited account for a resend. | Only one live link per account; simple retries. |
+| D130 | 2026-12-01 | Preview uses the normal Start, which creates a learner if missing. Preview attempts aren't stored, so the summary doesn't show them. On a published exercise, "Preview" is normal practice. | One practice flow; no special cases. |
 
 ## Open issues
 

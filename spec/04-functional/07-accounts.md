@@ -20,7 +20,9 @@ configurable; defaults in appendix A (D50).
   find out which emails have accounts.
 - **FR-ACC-04**: A link is sent only to `invited` or `active` accounts. It
   carries a random token of at least 128 bits; the server stores only its
-  hash. It is single-use and valid for 15 minutes (D53).
+  hash. It is single-use and valid for 15 minutes (D53). A new link for an
+  account (sign-in, invitation, recovery) deletes its older unused links
+  (D129).
 - **FR-ACC-05**: Requests are limited to 5 per hour per email and per IP
   address (D53).
 - **FR-ACC-06**: The link works in any browser, not only the one that asked
@@ -51,14 +53,17 @@ configurable; defaults in appendix A (D50).
   its sessions end and its unused links are deleted. Its exercises stay as
   they are; only the admin can manage them from then on (D55). The admin can
   reinstate a revoked author: the account becomes `active` again and manages
-  its exercises again, signing in with a magic link as usual (D122).
+  its exercises again, signing in with a magic link as usual (D122). The
+  admin can delete a revoked account that has no exercises, with its
+  sessions and links (D128).
 - **FR-ACC-14**: There is exactly one admin (D56). The admin role can't be
   granted or revoked from the UI.
 
 ## First-install setup
 
 - **FR-ACC-15**: Until setup is finished, every page except the setup URL
-  shows "setup in progress" (D30).
+  shows "setup in progress" (D30). Setup is finished when an admin account
+  exists (D127).
 - **FR-ACC-16**: On every start while setup isn't finished, the server creates
   a new random secret of at least 128 bits in memory and logs the setup path
   containing it, e.g. `/setup/<secret>` (the public URL isn't known yet). Nothing is persisted; after a restart only the newest URL
@@ -84,4 +89,5 @@ configurable; defaults in appendix A (D50).
 ## Email
 
 - **FR-ACC-21**: If an email can't be sent, the person who asked for it sees an
-  error and can retry. The failure is logged.
+  error and can retry. The failure is logged. A failed invitation keeps the
+  `invited` account, so the admin can resend it (D129).

@@ -27,9 +27,9 @@ baseline (D82).
 - **Setup mode**: until setup is finished, every route except the setup URL
   and static files returns the "setup in progress" page (FR-ACC-15).
 - In the tables: **L** = needs a learner cookie, **A** = needs an author or
-  admin session, **AD** = admin only, **—** = public. **L/A**: a learner, or
-  the author or admin previewing a draft (D49); preview attempts are scored
-  but not stored.
+  admin session, **AD** = admin only, **—** = public. **L/A**: a learner; on a
+  draft, also the author or admin session (preview, D49, D130). Preview
+  attempts are scored but not stored.
 
 ## Learner and public
 
@@ -96,6 +96,7 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | POST | `/admin/accounts/{aid}/resend` | Resends the invitation. |
 | POST | `/admin/accounts/{aid}/revoke` | Revokes an author (FR-ACC-13). |
 | POST | `/admin/accounts/{aid}/reinstate` | Reinstates a revoked author (FR-ACC-13). |
+| POST | `/admin/accounts/{aid}/delete` | Deletes a revoked author with no exercises (FR-ACC-13, D128). Confirmation is a step in the page. |
 | GET | `/admin/settings` | Settings panel: public URL, SMTP, STT, TTS voices, parameters (D65). |
 | POST | `/admin/settings/{group}` | Saves one group: `general`, `smtp`, `stt`, `tts`, `parameters`. |
 | POST | `/admin/settings/smtp/test` | Sends a test email to the admin (FR-ACC-19). |
