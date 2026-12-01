@@ -22,6 +22,16 @@ Instructions for coding agents working on this repository.
 - Any deviation from the spec needs the owner's approval first, and a new row
   in `spec/decisions.md`.
 
+## Implementing a task
+
+When asked to "implement Tnn" (e.g. "implement T02"):
+
+1. Read task Tnn in `spec/08-delivery-plan.md` and every spec section it
+   references.
+2. Create a branch for the task from an up-to-date `main`.
+3. Implement it until the definition of done is met.
+4. Open a pull request listing the spec references and any open points.
+
 ## Git
 
 - Never add `Co-Authored-By` trailers, "Generated with ..." lines or any other
