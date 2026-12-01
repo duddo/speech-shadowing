@@ -26,7 +26,9 @@ configurable; defaults in appendix A (D50).
 
 - **FR-AUT-06**: The author adds segments one at a time by typing the
   reference text: at most 200 characters, about one or two sentences; at most
-  50 segments per exercise.
+  50 segments per exercise. A text with no words after normalisation (FR-SCO,
+  e.g. "…") is rejected on save with a "no words" error, like silent audio
+  (FR-AUT-13, D110).
 - **FR-AUT-07**: The author can edit a segment's text, delete a segment, and
   reorder segments (move up and down).
 
@@ -51,7 +53,9 @@ configurable; defaults in appendix A (D50).
   recording.
 - **FR-AUT-13**: All reference audio, both kept author recordings and TTS
   output, is processed on the server: leading and trailing silence are
-  trimmed, and loudness is normalised (D52).
+  trimmed, and loudness is normalised (D52). If nothing is left after
+  trimming, the audio is rejected: an author recording is not kept and shows
+  a "no speech" error; TTS output marks the segment `failed` (D110).
 - **FR-AUT-14**: Before the author edits the text of a segment that has an
   author recording, the app warns that the recording will be discarded. On
   save, TTS is generated again (D48).

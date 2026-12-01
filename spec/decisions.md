@@ -116,6 +116,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D107 | 2026-12-01 | Scoring and alignment work on normalised words; each keeps a link to the original word it came from. The diff marks original words: a word is matched only if all its normalised words match. | The score is fair to equivalent forms; the diff looks like the text the learner read. |
 | D108 | 2026-12-01 | An ambiguous contraction ("he's", "I'd") matches any of its expansions. | The learner shouldn't lose points for a valid reading. |
 | D109 | 2026-12-01 | The score percentage is rounded down; the colour comes from the percentage shown; "Perfect" (100 %) appears only for a perfect score. | What the learner sees is consistent. |
+| D110 | 2026-12-01 | A segment text with no words after normalisation is rejected on save. Reference audio that is empty after trimming silence is rejected too: an author recording is not kept; TTS output marks the segment failed. | Avoids a score divided by zero and silent reference audio. |
+| D111 | 2026-12-01 | History groups deleted content by the copied title and text. Deleted exercises with the same title merge; they show best scores per segment, no exercise score. | No schema change; rare case. |
+| D112 | 2026-12-01 | My progress shows the current title and text of content that still exists; the copies are used only for deleted content. | Matches what the learner will practise next. |
+| D113 | 2026-12-01 | Reference audio files no segment refers to are deleted by the daily cleanup job. | One simple place; pages already open keep working until then. |
 
 ## Open issues
 

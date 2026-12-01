@@ -70,7 +70,8 @@ flowchart LR
   "generating" until it's done (FR-AUT-08). The queue is the set of segments
   whose audio is `pending` (D79), so it survives a restart.
 - **Cleanup (scheduled)**: a daily job deletes inactive learners (FR-LRN-11),
-  expired magic links and sessions, and stray temporary audio files.
+  expired magic links and sessions, stray temporary audio files, and
+  reference audio files that no segment refers to (D113).
 
 ## Storage
 

@@ -183,7 +183,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   AC: an author can't see or change another author's drafts, by UI or by
   URL.
 - **T21 Cleanup job**: daily deletion of inactive learners, expired links and
-  sessions, stray files (FR-LRN-11; the cleanup flow in 05).
+  sessions, stray temporary files, unreferenced reference audio (FR-LRN-11;
+  the cleanup flow in 05; D113).
   AC: with the parameter set to a short value, the job deletes what it should
   and nothing else.
 

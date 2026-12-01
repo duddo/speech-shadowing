@@ -110,7 +110,8 @@ CREATE INDEX attempts_by_learner ON attempts (learner_id, exercise_id, segment_i
 
 - **Deleted content (D21, D77)**: deleting an exercise or segment sets the
   attempt's reference to NULL; the snapshot columns keep a title and text to
-  show next to "no longer available".
+  show next to "no longer available". History groups deleted content by these
+  copies (D111).
 - **TTS queue (D79)**: no jobs table. The background worker picks segments
   with `audio_status = 'pending'`. This survives restarts.
 - **Rate limits (FR-ACC-05, D80)**: kept in memory, not in the database; they
@@ -126,7 +127,9 @@ CREATE INDEX attempts_by_learner ON attempts (learner_id, exercise_id, segment_i
   speech-shadowing.db    SQLite database (+ -wal, -shm files)
   audio/                 reference audio, MP3 (D72)
     <random>.mp3         a new random name each time audio changes,
-                         so browsers never play a stale cached file
+                         so browsers never play a stale cached file;
+                         files no segment refers to are deleted by
+                         the daily cleanup (D113)
   tmp/                   learner recordings and intermediate files,
                          deleted after use (D3); emptied at start
 ```
