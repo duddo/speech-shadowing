@@ -49,8 +49,8 @@ Bottom: the recording area, with these states:
 | Result | Score % in its colour; "Perfect" at 100 % (D37); the reference text with the word diff; own recording player (FR-PRA-13) | Retry · Next |
 | Too short / silent | "Too short, try again" (FR-PRA-09) | Record |
 | Nothing recognised | "Nothing recognised, try again" (D38) | Record |
-| Busy | "The server is busy, try again in a moment" (`503`) | Retry |
-| Error | Short error message (FR-PRA-16) | Retry |
+| Busy | "The server is busy, try again in a moment" (`503`) | Retry (same take, D144) · Record |
+| Error | Short error message (FR-PRA-16) | Retry (same take, D144) · Record |
 
 **Word diff** (FR-SCO-10, D87): the reference text, word by word.
 - Matched: plain.
@@ -128,7 +128,9 @@ confirmation).
 ### S14 — Settings
 One form per group (D65), each with Save:
 - **General**: public URL.
-- **Email (SMTP)**: host, port, user, password, sender address; "Send test
+- **Email (SMTP)**: host, port, security (STARTTLS or TLS; default
+  STARTTLS; no unencrypted option, D145), user, password, sender address;
+  "Send test
   email". A banner on every admin page until the test succeeds and the
   public URL is set (FR-ACC-19).
 - **Speech-to-text**: endpoint, model, API key (optional); warning

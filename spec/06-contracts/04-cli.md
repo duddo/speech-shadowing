@@ -52,6 +52,7 @@ close the database (D89).
   Go `log/slog`, text format, level info (D89).
 - Logs never contain secrets except the setup path (FR-ACC-16) and the
   `admin-login` link, which is printed only to the terminal that ran the
-  command.
+  command. Watch out (D147): request logs must hide the token in
+  `/auth/{token}` and the secret in `/setup/{secret}`.
 - Exit codes: `0` success; `1` error (message on standard error); `2` invalid
   usage.

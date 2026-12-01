@@ -37,7 +37,7 @@ flowchart LR
   integrated graphics. Engine and model choices must be tested on it for
   speed.
 - **Email provider**: any SMTP service, configured in the admin panel by
-  host, port and credentials. No lock-in. Not needed for setup (D74).
+  host, port, security (STARTTLS or TLS, D145) and credentials. No lock-in. Not needed for setup (D74).
 
 ## Speech engines
 

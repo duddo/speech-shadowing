@@ -149,6 +149,11 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D140 | 2026-12-01 | `NOTICE` lists every third-party part bundled in the executable or the container image, with its licence text. Each new bundled dependency adds its entry. | MIT and BSD licences require their notices in binary distributions. Extends D105. |
 | D141 | 2026-12-01 | The account session (30 days) is renewed on use. The language cookie lasts 12 months. | An active author isn't signed out mid-term. |
 | D142 | 2026-12-01 | Every publish, including a republish, sets `published_at`, so a republished exercise moves to the top of the catalogue. | Shows learners that the content changed. |
+| D143 | 2026-12-01 | `/healthz` works in setup mode too. | Monitoring sees the app as up while it waits for setup. |
+| D144 | 2026-12-01 | In the Busy and Error states, Retry sends the same recording again; Record starts a new take. | The learner doesn't have to repeat a good take. |
+| D145 | 2026-12-01 | SMTP settings have a security choice, STARTTLS or TLS (default STARTTLS); unencrypted SMTP isn't offered. | Providers use one or the other; credentials never travel in clear. |
+| D146 | 2026-12-01 | Assigned nicknames: adjective + animal is at most 16 characters, so a suffix of up to 4 digits fits in 20. | Assigned nicknames always meet the length rule. |
+| D147 | 2026-12-01 | Request logs hide tokens in `/auth/` and `/setup/` paths. The operator guide shows `admin-login` run as the service user with its data directory. | No secrets in logs; the command needs the service's database and permissions. |
 
 ## Open issues
 

@@ -23,7 +23,8 @@ Covers journeys L1, L5, L6 (D8, D11, D22, D29, D42, D46).
 
 - **FR-LRN-06**: Assigned nicknames are an adjective + an animal, from curated
   harmless lists, e.g. "BlueOtter" (D29). On collision a numeric suffix is
-  added, e.g. "BlueOtter42" (D44).
+  added, e.g. "BlueOtter42" (D44). Adjective + animal is at most 16
+  characters, so a suffix of up to 4 digits always fits in 20 (D146).
 - **FR-LRN-07**: The learner can change their nickname at any time: 3–20
   characters; ASCII letters (A–Z, a–z), digits, spaces, `_` and `-` (D44,
   D135). Leading and trailing spaces are removed, and inner runs of spaces

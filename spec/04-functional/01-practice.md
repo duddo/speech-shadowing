@@ -63,4 +63,6 @@ Covers journey L3.
 ## Errors
 
 - **FR-PRA-16**: If scoring fails (network, server), the app must show an error
-  and let the learner retry. A failed scoring does not create an attempt.
+  and let the learner retry. Retry sends the same recording again, still
+  held in the browser; the learner can also record a new take (D144). A
+  failed scoring does not create an attempt.

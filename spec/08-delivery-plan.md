@@ -132,6 +132,9 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   Operator guide in `docs/`: install (native, container), flags, setup,
   `admin-login`, engines, upgrade. It warns not to expose the app's port
   directly, only through the edge: the app trusts `CF-Connecting-IP` (D125).
+  It shows `admin-login` run as the service user with the service's data
+  directory, e.g. `sudo -u speech-shadowing speech-shadowing admin-login
+  --data-dir /var/lib/speech-shadowing` (D147).
   AC: the owner approves; following the guide on a clean machine works.
 
 ### M1 — Content
@@ -167,7 +170,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T15 Catalogue and exercise page**: home, search, exercise page, Start,
   learner creation (FR-CAT, FR-PRA-00, FR-LRN-01…05).
   AC: no cookie is set before Start; a shared exercise link works for a new
-  visitor.
+  visitor; a test checks that every adjective + animal pair is at most 16
+  characters (D146).
 - **T16 Scoring**: normalisation with equivalent forms, word alignment, score,
   word diff (FR-SCO-05…10, D35, D36).
   AC: unit tests with a table of reference/transcript pairs and expected
