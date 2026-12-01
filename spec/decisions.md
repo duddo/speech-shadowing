@@ -156,6 +156,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D147 | 2026-12-01 | Request logs hide tokens in `/auth/` and `/setup/` paths. The operator guide shows `admin-login` run as the service user with its data directory. | No secrets in logs; the command needs the service's database and permissions. |
 | D148 | 2026-12-01 | `Referrer-Policy: same-origin` on every page, instead of `no-referrer`. | With `no-referrer`, browsers send `Origin: null` on the site's own POSTs, so the CSRF check (D83) would rely on `Sec-Fetch-Site` alone, which Safari 16.0–16.3 lacks. `same-origin` still never sends the Referer (and tokens) to other sites. |
 | D149 | 2026-12-01 | The health check path is `/health`, not `/healthz`. | The `z` suffix is a Kubernetes convention; the app doesn't use Kubernetes. |
+| D150 | 2026-12-01 | Donations (e.g. Ko-fi) are a future expansion: a plain link on the About page or in the footer, aimed at adults. No widget, no prompts while practising. | The owner wants to accept donations later; learners are minors and pages load nothing from other sites. |
 
 ## Open issues
 
