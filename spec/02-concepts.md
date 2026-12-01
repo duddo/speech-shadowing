@@ -58,6 +58,7 @@ erDiagram
 - **Shadowing**: listening to native speech and repeating it right away,
   imitating it.
 - **Transcript**: the text that speech-to-text produces from a learner's
-  recording. Shown once, never stored (D15).
+  recording. Shown once, as the heard words in the word diff; never stored
+  (D15, D106).
 - **TTS**: text-to-speech; generates reference audio from the reference text.
 - **Authoring**: the mode in which an author creates and edits exercises.

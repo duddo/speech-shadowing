@@ -21,7 +21,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D12 | 2026-11-29 | Authors and the admin sign in with email + magic link (passwordless). No third-party identity provider. | Avoid lock-in to Google; no passwords to manage. Requires an email-sending service (05). |
 | D13 | 2026-11-29 | No hard targets on latency, cost or scale. Success = reaching tens of users. | Focus is on learning and exploring. |
 | D14 | 2026-11-29 | Authors create exercises segment by segment: they type the reference text and the server generates the reference audio with a server-side TTS of good enough quality. The author can replace it with their own recording. | Content from text alone; a human fallback when the TTS output is not good enough. |
-| D15 | 2026-11-29 | The transcript is shown to the learner next to the score, then discarded. Only the score and the timestamp are stored. | Useful feedback with minimal stored data (extends D3). |
+| D15 | 2026-11-29 | The transcript is shown to the learner next to the score, then discarded. Only the score and the timestamp are stored. | Useful feedback with minimal stored data (extends D3). Revised 2026-12-01 by D106: the transcript is shown inside the word diff. |
 | D16 | 2026-11-29 | Exercise lifecycle: draft and published only. A draft is visible only to its author; a published exercise is visible to everyone. Retiring = unpublishing back to draft. Learners' past scores on it stay visible in their history. | Prepare content before showing it; withdraw it later; keep it simple. Refined by D20: the admin also sees drafts. |
 | D17 | 2026-11-29 | No translations, notes, levels or tags on content in v1. | Reserved for later. |
 | D18 | 2026-11-29 | An exercise can be edited only in draft. To change a published one, the author unpublishes it, edits it, and publishes it again. Earlier scores stay as they are, with no versioning. | Simplicity. |
@@ -30,7 +30,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D21 | 2026-11-29 | Draft exercises and their segments can be deleted. Learners' past scores on deleted content stay in their history, marked "no longer available". | Simplest option that keeps learner history intact. |
 | D22 | 2026-11-29 | A learner can "forget me": this deletes their nickname, token and all their scores. | Privacy (see O1). Cheap to build. |
 | D23 | 2026-11-29 | v1 practice mode is "repeat after": listen, then record. Speaking along with the reference audio is reserved for later. | Simpler; no headphones needed; cleaner transcript. |
-| D24 | 2026-11-29 | Practice flow: segments in order, previous/next navigation only (no jumping). Mismatched words are highlighted in the transcript. Moving past the last segment shows a summary with the best score per segment. | Simple UI, useful feedback. Revised 2026-11-29: jumping dropped. |
+| D24 | 2026-11-29 | Practice flow: segments in order, previous/next navigation only (no jumping). Mismatched words are highlighted in the transcript. Moving past the last segment shows a summary with the best score per segment. | Simple UI, useful feedback. Revised 2026-11-29: jumping dropped. Revised 2026-12-01 by D106: the diff is shown on the reference text. |
 | D25 | 2026-11-29 | Authors join by admin invitation only. Author and admin sessions last 30 days. | Controlled set of authors. |
 | D26 | 2026-11-29 | Admin bootstrap: on first install a setup page asks for the admin email and signs the admin in directly. No passwords anywhere. | No manual DB setup. Revised 2026-11-30 by D74: no email at setup. |
 | D27 | 2026-11-29 | Catalogue: a plain list or carousel of published exercises, with a simple search. | Enough for v1. |
@@ -112,6 +112,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D103 | 2026-11-30 | A project README with GitHub status badges (CI, release, licence, Go version), quick install and links. | First impression and entry point. |
 | D104 | 2026-11-30 | Milestones M0–M4 as in 08, content before practice; one task = one branch = one PR, reviewed by the owner. | Testers need content; small reviewable steps. |
 | D105 | 2026-12-01 | Licence: MIT (kept from the first commit). Third-party parts keep their own licences: ffmpeg in the container image ships with its licence files; word lists under Creative Commons are credited in a NOTICE file. | Simplest and most open; fits a learning and educational project. |
+| D106 | 2026-12-01 | The result shows the reference text with the word diff (wrong words with what was heard, missed words, extra words in place). The transcript is not shown separately. | The learner sees their errors against the text they read. |
+| D107 | 2026-12-01 | Scoring and alignment work on normalised words; each keeps a link to the original word it came from. The diff marks original words: a word is matched only if all its normalised words match. | The score is fair to equivalent forms; the diff looks like the text the learner read. |
+| D108 | 2026-12-01 | An ambiguous contraction ("he's", "I'd") matches any of its expansions. | The learner shouldn't lose points for a valid reading. |
+| D109 | 2026-12-01 | The score percentage is rounded down; the colour comes from the percentage shown; "Perfect" (100 %) appears only for a perfect score. | What the learner sees is consistent. |
 
 ## Open issues
 

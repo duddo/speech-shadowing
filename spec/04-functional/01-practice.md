@@ -40,8 +40,9 @@ Covers journey L3.
 - **FR-PRA-11**: While the recording is being scored, the app must show a
   "scoring" state. The learner cannot start another recording until it
   finishes.
-- **FR-PRA-12**: The result must show the score, the transcript, and the
-  mismatched words highlighted (D24). Details in SCO.
+- **FR-PRA-12**: The result must show the score and the reference text with
+  the word diff: what was heard next to wrong words, and extra words in place
+  (D24, D106). The transcript is not shown separately. Details in SCO.
 - **FR-PRA-13**: The learner may play back their own recording during the
   current view. It lives only in the browser and is gone when they leave the
   segment (D3).

@@ -27,8 +27,9 @@ Status: done
 2. The learner listens to the reference audio, as many times as they like.
 3. After listening, they record their repetition, then stop. "Repeat after"
    mode only (D23).
-4. The app shows the score and the transcript, with the words that don't match
-   the reference text highlighted (D24).
+4. The app shows the score and the reference text, each word marked as
+   matched, wrong (with what was heard) or missed, plus any extra words heard
+   (D24, D106).
 5. They retry, or move to the next segment.
 6. After the last segment, a short summary shows the best score per segment.
    (D24)
