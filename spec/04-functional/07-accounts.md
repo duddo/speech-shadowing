@@ -49,10 +49,9 @@ configurable; defaults in appendix A (D50).
   sign-in.
 - **FR-ACC-13**: The admin can revoke an author: the account becomes `revoked`,
   its sessions end and its unused links are deleted. Its exercises stay as
-  they are; only the admin can manage them from then on (D55).
-- **FR-ACC-13a**: The admin can reinstate a revoked author: the account
-  becomes `active` again and manages its exercises again. It signs in with a
-  magic link as usual (D122).
+  they are; only the admin can manage them from then on (D55). The admin can
+  reinstate a revoked author: the account becomes `active` again and manages
+  its exercises again, signing in with a magic link as usual (D122).
 - **FR-ACC-14**: There is exactly one admin (D56). The admin role can't be
   granted or revoked from the UI.
 

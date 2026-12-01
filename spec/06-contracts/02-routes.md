@@ -95,7 +95,7 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | POST | `/admin/accounts` | Invites an author by email (FR-ACC-11). |
 | POST | `/admin/accounts/{aid}/resend` | Resends the invitation. |
 | POST | `/admin/accounts/{aid}/revoke` | Revokes an author (FR-ACC-13). |
-| POST | `/admin/accounts/{aid}/reinstate` | Reinstates a revoked author (FR-ACC-13a). |
+| POST | `/admin/accounts/{aid}/reinstate` | Reinstates a revoked author (FR-ACC-13). |
 | GET | `/admin/settings` | Settings panel: public URL, SMTP, STT, TTS voices, parameters (D65). |
 | POST | `/admin/settings/{group}` | Saves one group: `general`, `smtp`, `stt`, `tts`, `parameters`. |
 | POST | `/admin/settings/smtp/test` | Sends a test email to the admin (FR-ACC-19). |
