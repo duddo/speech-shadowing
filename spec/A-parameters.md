@@ -1,6 +1,6 @@
 # Appendix A — Configurable parameters
 
-Status: draft
+Status: review
 
 Every limit and threshold in the spec is configurable (D50) from the admin
 settings panel (D65). The value below is the default.

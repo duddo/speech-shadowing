@@ -27,8 +27,9 @@ Users can be minors. This drives the privacy choices: recordings are not stored
 ### Roles (D5)
 
 - **Learner**: practises and gets scores. Nickname + token (D8).
-- **Author**: a learner capability plus adding content. Separate account, e.g.
-  the teacher. Signs in with email + magic link (D12).
+- **Author**: an account that creates content, e.g. the teacher. Separate from
+  learner identities: an author who practises does so as a learner. Signs in
+  with email + magic link (D12).
 - **Admin**: everything, including granting the author role.
 
 ## Language
@@ -61,7 +62,8 @@ The UI is bilingual, Italian and English, with a switch (D4).
 ## Learner identity (D8)
 
 - Nickname + browser token; no email, no password.
-- A random nickname is assigned on first visit and can be changed at any time.
+- A random nickname is assigned when the visitor first presses "Start
+  exercise" (D46), and can be changed at any time.
 - Compliance is still open (O1), pending professional advice.
 - A lost token means lost progress; accepted for v1 (D11).
 

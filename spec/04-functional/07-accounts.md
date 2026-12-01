@@ -57,8 +57,8 @@ configurable; defaults in appendix A (D50).
 - **FR-ACC-15**: Until setup is finished, every page except the setup URL
   shows "setup in progress" (D30).
 - **FR-ACC-16**: On every start while setup isn't finished, the server creates
-  a new random secret of at least 128 bits in memory and logs the setup URL
-  containing it. Nothing is persisted; after a restart only the newest URL
+  a new random secret of at least 128 bits in memory and logs the setup path
+  containing it, e.g. `/setup/<secret>` (the public URL isn't known yet). Nothing is persisted; after a restart only the newest URL
   works (D57).
 - **FR-ACC-17**: At the setup URL the operator enters the admin email. This
   creates the admin account as `active` and signs the admin in directly. No

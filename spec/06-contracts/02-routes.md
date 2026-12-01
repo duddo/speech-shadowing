@@ -25,7 +25,9 @@ baseline (D82).
 - **Setup mode**: until setup is finished, every route except the setup URL
   and static files returns the "setup in progress" page (FR-ACC-15).
 - In the tables: **L** = needs a learner cookie, **A** = needs an author or
-  admin session, **AD** = admin only, **—** = public.
+  admin session, **AD** = admin only, **—** = public. **L/A**: a learner, or
+  the author or admin previewing a draft (D49); preview attempts are scored
+  but not stored.
 
 ## Learner and public
 
@@ -34,9 +36,9 @@ baseline (D82).
 | GET | `/` | — | Home: intro + catalogue (FR-CAT). `?q=` filters; htmx sends it as the user types. |
 | GET | `/exercises/{id}` | — | Exercise page: title, description, "Start exercise" (FR-PRA-00). Drafts: only for their author and the admin (preview, D49). |
 | POST | `/exercises/{id}/start` | — | Creates the learner and sets the `learner` cookie if missing (FR-LRN-02). Redirects to segment 1. |
-| GET | `/exercises/{id}/segments/{n}` | L | Practice view of segment at position `n` (FR-PRA, D84). Without a learner: redirect to the exercise page. |
-| POST | `/exercises/{id}/segments/{n}/attempts` | L | Multipart upload, field `audio`. Returns the result fragment: score, transcript, word diff (FR-SCO). `422` if nothing recognised (D38). |
-| GET | `/exercises/{id}/summary` | L | Summary: best score per segment (FR-PRA-15). |
+| GET | `/exercises/{id}/segments/{n}` | L/A | Practice view of segment at position `n` (FR-PRA, D84). Without a learner: redirect to the exercise page. |
+| POST | `/exercises/{id}/segments/{n}/attempts` | L/A | Multipart upload, field `audio`. Returns the result fragment: score, transcript, word diff (FR-SCO). `422` if nothing recognised (D38). |
+| GET | `/exercises/{id}/summary` | L/A | Summary: best score per segment (FR-PRA-15). |
 | GET | `/progress` | L | My progress (FR-PRG). Expand and collapse with `<details>`, no extra requests. |
 | GET | `/me` | L | Profile: nickname, "forget me". |
 | POST | `/me/nickname` | L | Change nickname (FR-LRN). Returns the nickname fragment, or errors. |
@@ -55,7 +57,7 @@ baseline (D82).
 | GET | `/sign-in` | — | Email form (FR-ACC-03). |
 | POST | `/sign-in` | — | Sends the link if the account exists. Always the same reply (FR-ACC-03). `429` when rate-limited. |
 | GET | `/auth/{token}` | — | Page with the "Sign in" button (FR-ACC-07). Doesn't use the token. |
-| POST | `/auth/{token}` | — | Uses the token, sets the `session` cookie, redirects to `/author` (or `/admin/settings` right after setup). |
+| POST | `/auth/{token}` | — | Uses the token, sets the `session` cookie, redirects to `/author`. |
 | POST | `/sign-out` | A | Ends the session, redirects to `/`. |
 
 ## Authoring

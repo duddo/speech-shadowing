@@ -9,7 +9,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 |----|------|----------|-----------|
 | D1 | 2026-11-28 | Final target is the general public, with a staged rollout: friends (testers), then one English teacher, then everyone. Main persona: young Italian students of scuola secondaria di primo grado (ages ~11–14), not exclusively. | Real-world use and feedback before opening up; the owner knows this audience. |
 | D2 | 2026-11-28 | English is the only target language. Language must not be hard-coded, so others can be added later. | Owner can evaluate English pronunciation only; keep expansion possible. |
-| D3 | 2026-11-29 | Learner recordings are never stored: they are deleted right after scoring. Only the score (and possibly the transcript) is kept, tied to the learner. | Simplicity and privacy, since learners can be minors. |
+| D3 | 2026-11-29 | Learner recordings are never stored: they are deleted right after scoring. Only the score is kept, tied to the learner (transcripts: see D15). | Simplicity and privacy, since learners can be minors. |
 | D4 | 2026-11-29 | The UI is bilingual, Italian and English, with a button to switch. | Main persona is Italian; English for everyone else. |
 | D5 | 2026-11-29 | Content comes from the admin and from selected authors (e.g. the teacher). Author accounts are separate from learner identities. Simple permission levels: learner, author, admin. | Teachers need to add content; learner identity stays light. |
 | D6 | 2026-11-29 | v1 scoring checks only that the right words were said (transcript vs reference text). Pronunciation and prosody scoring are reserved for later. | Keep v1 small; the design must allow a better scorer later. |

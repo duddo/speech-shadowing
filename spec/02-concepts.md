@@ -39,8 +39,9 @@ erDiagram
   attempts (D22).
 - **Account**: an author or admin, identified by email and signed in by magic
   link (D12). Has a role: `author` or `admin` (D5).
-- **Attempt**: one learner recording of one segment, scored. Only the score and
-  timestamp are stored. The recording is deleted after scoring (D3). The
+- **Attempt**: one learner recording of one segment, scored. Only the score, the
+  timestamp and a copy of the exercise title and segment text (D77) are
+  stored. The recording is deleted after scoring (D3). The
   transcript is sent to the client with the score, then discarded (D15).
 - **Score**: a value from 0 to 1 for how closely the transcript matches the
   reference text (D6). The scorer is swappable, for future pronunciation

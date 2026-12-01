@@ -1,6 +1,6 @@
 # Appendix B — Future expansions
 
-Status: draft
+Status: review
 
 Features discussed and left out of v1 (D51), with the decision that deferred
 them. v1 should not make them harder to add later.

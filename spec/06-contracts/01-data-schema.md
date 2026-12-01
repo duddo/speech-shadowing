@@ -37,7 +37,6 @@ CREATE TABLE accounts (
   email            TEXT NOT NULL UNIQUE COLLATE NOCASE,
   role             TEXT NOT NULL CHECK (role IN ('author','admin')),
   status           TEXT NOT NULL CHECK (status IN ('invited','active','revoked')),
-  language         TEXT NOT NULL DEFAULT 'en',   -- for emails (D45)
   created_at       INTEGER NOT NULL,
   last_sign_in_at  INTEGER
 );
@@ -90,6 +89,7 @@ CREATE TABLE segments (
   audio_file    TEXT,                        -- file name under <data>/audio/
   audio_ms      INTEGER,                     -- duration, for the recording limit (D33)
   audio_error   TEXT,                        -- last TTS error, shown to the author
+  audio_retries INTEGER NOT NULL DEFAULT 0,  -- automatic TTS retries so far (D94)
   UNIQUE (exercise_id, position)
 );
 

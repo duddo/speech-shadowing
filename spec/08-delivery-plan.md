@@ -166,7 +166,7 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   AC: the full loop works in Chrome, Firefox and Safari; recordings are gone
   from disk after every attempt, also on errors.
 - **T18 Progress and profile**: My progress, deleted/unavailable labels,
-  nickname change with checks and uniqueness, forget me (FR-PRG, FR-LRN-05…10,
+  nickname change with checks and uniqueness, forget me (FR-PRG, FR-LRN-06…10,
   D44, D77). Offensive-word lists: if their licence requires credit (e.g.
   CC-BY), add it to a `NOTICE` file (D105).
   AC: forget me leaves no row of that learner; offensive nicknames in both
@@ -183,7 +183,7 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   AC: an author can't see or change another author's drafts, by UI or by
   URL.
 - **T21 Cleanup job**: daily deletion of inactive learners, expired links and
-  sessions, stray files (FR-LRN-11, 05).
+  sessions, stray files (FR-LRN-11; the cleanup flow in 05).
   AC: with the parameter set to a short value, the job deletes what it should
   and nothing else.
 

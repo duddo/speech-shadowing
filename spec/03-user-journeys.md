@@ -2,8 +2,6 @@
 
 Status: review
 
-Items marked *(proposal)* are not decided yet.
-
 ## Learner
 
 ### L1 — First visit
@@ -58,13 +56,15 @@ The learner selects "forget me" and confirms. The app deletes all their data
 3. They are signed in. The browser session lasts 30 days (D25).
 
 ### A2 — Create an exercise
-1. The author creates an exercise as a draft, with a title and description.
+1. The author creates an exercise as a draft, with a title, a description and
+   a voice (D47).
 2. They add segments one by one. For each segment they type the reference text,
    and the server generates TTS audio (D14).
 3. They listen to it. If they're not satisfied, they record their own version
    in the browser (D19).
 4. They can reorder, edit or delete segments.
-5. They publish the exercise (D16).
+5. They can try it in practice mode first (preview, D49).
+6. They publish the exercise (D16).
 
 ### A3 — Change a published exercise
 The author unpublishes the exercise (back to draft), edits it, and publishes it

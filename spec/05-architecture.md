@@ -67,8 +67,8 @@ flowchart LR
   (FR-SCO-01, 02). At most N transcriptions run at once; extra requests wait
   in a queue with a timeout: N = 2, timeout 30 s, both configurable (D73).
 - **TTS (asynchronous)**: saving a segment queues a TTS job; the segment shows
-  "generating" until it's done (FR-AUT-08). Jobs are stored in the database,
-  so they survive a restart.
+  "generating" until it's done (FR-AUT-08). The queue is the set of segments
+  whose audio is `pending` (D79), so it survives a restart.
 - **Cleanup (scheduled)**: a daily job deletes inactive learners (FR-LRN-11),
   expired magic links and sessions, and stray temporary audio files.
 
