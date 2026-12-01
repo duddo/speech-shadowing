@@ -30,7 +30,8 @@ configurable; defaults in appendix A (D50).
   mailbox scanners that open links automatically don't use it up (D54).
 - **FR-ACC-08**: Pressing "Sign in" with a valid link signs that browser in and
   marks an `invited` account `active`. An expired or used link shows an error
-  with a "send a new link" action.
+  with a "send a new link" action. A link of a `revoked` account doesn't work
+  either, with the same error (D122).
 
 ## Session
 
@@ -46,9 +47,12 @@ configurable; defaults in appendix A (D50).
   7 days (D53). The admin can resend it.
 - **FR-ACC-12**: The admin sees all accounts with role, status and last
   sign-in.
-- **FR-ACC-13**: The admin can revoke an author: the account becomes `revoked`
-  and its sessions end. Its exercises stay as they are; only the admin can
-  manage them from then on (D55).
+- **FR-ACC-13**: The admin can revoke an author: the account becomes `revoked`,
+  its sessions end and its unused links are deleted. Its exercises stay as
+  they are; only the admin can manage them from then on (D55).
+- **FR-ACC-13a**: The admin can reinstate a revoked author: the account
+  becomes `active` again and manages its exercises again. It signs in with a
+  magic link as usual (D122).
 - **FR-ACC-14**: There is exactly one admin (D56). The admin role can't be
   granted or revoked from the UI.
 
@@ -66,13 +70,17 @@ configurable; defaults in appendix A (D50).
 - **FR-ACC-18**: Setup is then finished: the setup URL stops working and the
   admin lands on the settings panel, asked to configure email.
 - **FR-ACC-19**: The settings panel has a "send test email" button that sends
-  to the admin email. Until a test email succeeds, inviting authors and
-  signing in by magic link are disabled with a clear message (D74).
+  to the admin email. Until a test email succeeds and the public URL is set,
+  inviting authors and signing in by magic link are disabled with a clear
+  message (D74, D124). Success is stored in the settings, so it survives a
+  restart; saving the SMTP settings clears it until a new test succeeds
+  (D123).
 - **FR-ACC-20**: Recovery: a command-line command (e.g.
   `speech-shadowing admin-login --data-dir <dir>`) creates a single-use admin
   sign-in link valid for 15 minutes and prints it to the terminal (D76). It
   works while the server is running. Its use is logged. The link behaves like
-  a magic link (FR-ACC-07, 08).
+  a magic link (FR-ACC-07, 08). If the public URL isn't set, it prints only
+  the path, `/auth/<token>` (D124).
 
 ## Email
 

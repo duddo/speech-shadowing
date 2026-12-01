@@ -128,6 +128,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D119 | 2026-12-01 | Each TTS voice maps to endpoint + model + voice id. STT and each TTS endpoint take an optional API key (Bearer token), stored like the SMTP password. | The OpenAI speech API needs a model; some endpoints need a key. |
 | D120 | 2026-12-01 | "New exercise" opens a form (title, description, voice; default British female); saving creates the draft. | The title is required; no placeholder drafts. |
 | D121 | 2026-12-01 | Account sessions, sign-out and role checks move from T11 to T09. | Setup and the settings panel need a signed-in admin. |
+| D122 | 2026-12-01 | Sign-in links of a revoked account don't work, and revocation deletes its unused links. The admin can reinstate a revoked author. | Revocation is effective; mistakes can be undone. |
+| D123 | 2026-12-01 | The "test email succeeded" flag is stored in the settings and cleared when the SMTP settings are saved. | Survives restarts; a changed configuration must be tested again. |
+| D124 | 2026-12-01 | Email features need the public URL as well as a successful test email. `admin-login` prints only the path when the public URL isn't set. The CSRF check compares `Origin` with the request's `Host`. | Emailed links need an absolute URL; the CSRF check works from the first request. |
+| D125 | 2026-12-01 | `CF-Connecting-IP` is always trusted for the client IP. The operator guide says not to expose the app's port directly. | Faking it only gets around the per-IP sign-in limit; no setting needed. |
 
 ## Open issues
 

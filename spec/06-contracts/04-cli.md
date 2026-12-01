@@ -16,7 +16,7 @@ speech-shadowing help
 - **`serve`** (default when no command is given): runs the web server.
 - **`admin-login`**: prints a single-use admin sign-in link, valid 15 minutes
   (D76, FR-ACC-20). Works while the server runs. Fails with a message if setup
-  isn't finished.
+  isn't finished. Without a public URL it prints only the path (D124).
 - **`version`**: prints the version (e.g. `v1.0.0`), build date and commit.
 - **`help`**: prints the commands and flags.
 

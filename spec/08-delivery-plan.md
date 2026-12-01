@@ -120,7 +120,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   The README also shows the two-step alternative to `curl | bash`: download
   the script, read it, then run it.
   Operator guide in `docs/`: install (native, container), flags, setup,
-  `admin-login`, engines, upgrade.
+  `admin-login`, engines, upgrade. It warns not to expose the app's port
+  directly, only through the edge: the app trusts `CF-Connecting-IP` (D125).
   AC: the owner approves; following the guide on a clean machine works.
 
 ### M1 — Content
@@ -180,7 +181,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 ### M3 — Authors (→ pilot)
 
 - **T20 Invitations and roles**: accounts page, invite, resend, revoke,
-  ownership checks on every authoring route (FR-ACC-11…14, D20, D55).
+  reinstate, ownership checks on every authoring route (FR-ACC-11…14, D20,
+  D55, D122).
   AC: an author can't see or change another author's drafts, by UI or by
   URL.
 - **T21 Cleanup job**: daily deletion of inactive learners, expired links and

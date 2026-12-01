@@ -112,9 +112,11 @@ flowchart LR
 - v1 hosting: the owner's hardware (Proxmox) behind Cloudflare Tunnel (D61).
   Cloudflare decrypts traffic at its edge; accepted for v1. Later: dynamic DNS
   or a VPS, with TLS ending on our server (D69).
-- Behind Cloudflare, the client IP comes from the `CF-Connecting-IP` header.
-  The app trusts it only when configured to (needed for rate limits,
-  FR-ACC-05).
+- The client IP, needed only for rate limits (FR-ACC-05), comes from the
+  `CF-Connecting-IP` header when present, otherwise from the connection. The
+  header is always trusted (D125): faking it only gets around the per-IP
+  limit, and only if the app is reachable without Cloudflare. The operator
+  guide says not to expose the app's port directly.
 - Environments: local development and production. No staging in v1.
 
 ## Known limits

@@ -120,14 +120,15 @@ Read-only: fields and segments with players. Actions: "Unpublish to edit"
 
 ### S13 — Accounts
 Table: email, role, status, last sign-in. Invite form (email). Per author:
-"Resend invitation" (invited), "Revoke" (active, with confirmation).
+"Resend invitation" (invited), "Revoke" (active, with confirmation),
+"Reinstate" (revoked).
 
 ### S14 — Settings
 One form per group (D65), each with Save:
 - **General**: public URL.
 - **Email (SMTP)**: host, port, user, password, sender address; "Send test
-  email". A banner on every admin page until the test succeeds
-  (FR-ACC-19).
+  email". A banner on every admin page until the test succeeds and the
+  public URL is set (FR-ACC-19).
 - **Speech-to-text**: endpoint, model, language, API key (optional); warning
   about cloud endpoints (ADR 005); "Test" with a recording.
 - **Voices**: for each of the four voices, endpoint + model + voice id + API

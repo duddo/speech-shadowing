@@ -79,7 +79,7 @@ The author deletes a draft exercise and confirms (D21).
 1. The admin enters an email and grants the author role. The app sends an
    invitation with a magic link. Invitation is the only way to become an author
    (D25).
-2. The admin can revoke the author role.
+2. The admin can revoke the author role, and reinstate it later (D122).
 
 ### AD2 — Manage any exercise
 The admin can do A2–A4 on any exercise (D20).
