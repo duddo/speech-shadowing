@@ -78,7 +78,7 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T01 Skeleton**: new layout; `serve`, `version`, `help`; flags (06.04);
   slog logging; graceful shutdown (D89); embedded static files; base layout
   and the classless stylesheet (D90); security headers (NFR-SEC-05); CSRF
-  check (D83); `/healthz`; a `NOTICE` file listing every bundled third-party
+  check (D83); `/health`; a `NOTICE` file listing every bundled third-party
   part with its licence text (D140).
   AC: the server starts with defaults, serves an empty home page, passes the
   header checks, stops cleanly on `SIGTERM`.

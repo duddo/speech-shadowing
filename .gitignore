@@ -1,55 +1,14 @@
-# Backend binaries
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
+# Executable built with `go build ./cmd/speech-shadowing`
+/speech-shadowing
 
-# Test binary, built with `go test -c`
+# Default data directory (--data-dir)
+/data/
+
+# Go test artifacts
 *.test
-
-# Code coverage profiles and other test artifacts
 *.out
-coverage.*
-*.coverprofile
-profile.cov
 
-# Go workspace file
-go.work
-go.work.sum
-
-# Backend-specific directories
-tmp/
-data/
-public/
-
-# Shared environment and system files
-.env
+# Editors and OS
 .DS_Store
-
-# IDE
 .idea/
-coverage
-*.local
-
-# Editor directories and files
-.github/*
-.vscode/*
-!.vscode/extensions.json
-.idea
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-*.tsbuildinfo
-
-.eslintcache
-
-# Cypress
-/cypress/videos/
-/cypress/screenshots/
-
-# Vitest
-__screenshots__/
+.vscode/

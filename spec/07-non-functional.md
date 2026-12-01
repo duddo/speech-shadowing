@@ -62,7 +62,8 @@ the v1 hardware (Intel N100, D67).
   escapes output. No user content is ever inserted as raw HTML.
 - **NFR-SEC-05**: Response headers: a Content-Security-Policy allowing scripts
   and styles only from the site itself (no inline scripts);
-  `Referrer-Policy: no-referrer` (sign-in links carry tokens in the URL, D99);
+  `Referrer-Policy: same-origin` (sign-in links carry tokens in the URL, D99,
+  D148);
   `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`.
   Watch out (D138): the policy must allow `media-src 'self' blob:`, or the
   learner can't play back their own recording (FR-PRA-13); and htmx and the
@@ -86,7 +87,7 @@ the v1 hardware (Intel N100, D67).
   `failed` for the author (FR-AUT-08, D94).
 - **NFR-REL-03**: An attempt either completes or leaves no trace: no partial
   attempts, no leftover files.
-- **NFR-REL-04**: `/healthz` reports app and database status (06.02).
+- **NFR-REL-04**: `/health` reports app and database status (06.02).
 
 ## Accessibility (D97)
 
