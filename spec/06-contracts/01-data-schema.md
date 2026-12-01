@@ -114,6 +114,11 @@ CREATE INDEX attempts_by_learner ON attempts (learner_id, exercise_id, segment_i
   copies (D111).
 - **TTS queue (D79)**: no jobs table. The background worker picks segments
   with `audio_status = 'pending'`. This survives restarts.
+- **Regenerating published audio (D114)**: a segment of a published exercise
+  keeps its `audio_file` while `pending`, and learners keep hearing it. The
+  new file replaces it when ready. If the job fails, the segment goes back to
+  `ready` with its old file, and the failure is logged.
+- **Segment deleted during a job**: the worker drops the result.
 - **Rate limits (FR-ACC-05, D80)**: kept in memory, not in the database; they
   reset on restart.
 - **Not stored**: recordings (D3), transcripts (D15), preview attempts (D49),

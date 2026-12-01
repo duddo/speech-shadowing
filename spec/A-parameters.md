@@ -25,4 +25,5 @@ settings panel (D65). The value below is the default.
 | Sign-in request rate limit | 5 per hour, per email and per IP | D53, FR-ACC-05 |
 | Concurrent transcriptions | 2 | D73 |
 | Transcription queue timeout | 30 s | D73 |
+| Concurrent TTS jobs | 1 | D117 |
 | Upload size limit (recordings) | 5 MB | D94 |

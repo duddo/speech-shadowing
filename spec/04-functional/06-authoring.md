@@ -37,6 +37,9 @@ configurable; defaults in appendix A (D50).
 - **FR-AUT-08**: When a segment is saved with new or changed text, the server
   generates TTS audio for it (D14). Until it's ready the segment shows
   "generating"; on failure it shows an error and a "retry" action.
+  While a segment is generating, its text, recording and audio source can't
+  be changed; the server refuses such requests (D115). The same holds for the
+  exercise's voice while any of its segments is generating.
 - **FR-AUT-09**: The author can play the reference audio of each segment.
 - **FR-AUT-10**: The author chooses one voice per exercise (D47): British
   female, British male, American female, American male.
@@ -48,7 +51,7 @@ configurable; defaults in appendix A (D50).
 
 - **FR-AUT-11**: The author can record their own version in the browser (D19),
   play it back, then either keep it (it replaces the TTS audio) or discard
-  it. Max length 30 s.
+  it. Max length 30 s. This is also possible when TTS has failed (D116).
 - **FR-AUT-12**: The author can return a segment to TTS audio, discarding their
   recording.
 - **FR-AUT-13**: All reference audio, both kept author recordings and TTS

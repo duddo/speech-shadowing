@@ -120,6 +120,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D111 | 2026-12-01 | History groups deleted content by the copied title and text. Deleted exercises with the same title merge; they show best scores per segment, no exercise score. | No schema change; rare case. |
 | D112 | 2026-12-01 | My progress shows the current title and text of content that still exists; the copies are used only for deleted content. | Matches what the learner will practise next. |
 | D113 | 2026-12-01 | Reference audio files no segment refers to are deleted by the daily cleanup job. | One simple place; pages already open keep working until then. |
+| D114 | 2026-12-01 | "Regenerate all TTS" keeps a published segment's current audio until the new file is ready; on failure the old audio stays and the failure is logged. | Learners never find audio missing. |
+| D115 | 2026-12-01 | While a segment's TTS is generating, its text, recording and audio source can't be changed, nor the exercise's voice. | No stale TTS result can overwrite newer content; generating is short. |
+| D116 | 2026-12-01 | A segment whose TTS failed can get an author recording. | The author isn't stuck while the TTS engine is down. |
+| D117 | 2026-12-01 | One TTS job runs at a time, alongside transcriptions, with no priority. Configurable. | Simple; TTS is rare compared with practice. |
 
 ## Open issues
 

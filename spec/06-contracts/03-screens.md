@@ -99,10 +99,10 @@ sees the author column (FR-AUT-01).
 
 | Segment state | Shows | Actions |
 |---------------|-------|---------|
-| Generating | Spinner (D85) | — |
+| Generating | Spinner (D85); edits blocked (D115) | — |
 | Ready (TTS) | Player | Edit text · Record my own · Move · Delete |
 | Ready (author) | Player, "your recording" | Edit text · Re-record · Use TTS · Move · Delete |
-| Failed | Error message | Retry · Edit text · Delete |
+| Failed | Error message | Retry · Edit text · Record my own · Delete |
 | Recording own | Elapsed time, limit | Stop |
 | Reviewing own | Player of the new take | Keep · Discard |
 | Editing text | Text field; warning if an author recording will be lost (FR-AUT-14) | Save · Cancel |

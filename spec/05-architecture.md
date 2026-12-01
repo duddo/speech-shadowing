@@ -55,6 +55,9 @@ flowchart LR
     id, e.g. all four on Kokoro (D64).
   - Changing the mapping doesn't touch existing audio. A "regenerate all TTS"
     action regenerates every segment without an author recording (D64).
+    Segments of published exercises keep their current audio until the new
+    file is ready; if generation fails, the old audio stays and the failure
+    is logged (D114).
   - A "test" button for each: transcribe a sample, or speak a sample sentence.
 - **Privacy note**: an adapter can point to a cloud service. For STT that sends
   learner voices to a third party (O1). The panel shows a warning next to the
@@ -68,7 +71,8 @@ flowchart LR
   in a queue with a timeout: N = 2, timeout 30 s, both configurable (D73).
 - **TTS (asynchronous)**: saving a segment queues a TTS job; the segment shows
   "generating" until it's done (FR-AUT-08). The queue is the set of segments
-  whose audio is `pending` (D79), so it survives a restart.
+  whose audio is `pending` (D79), so it survives a restart. One job runs at a
+  time, alongside transcriptions, with no priority between them (D117).
 - **Cleanup (scheduled)**: a daily job deletes inactive learners (FR-LRN-11),
   expired magic links and sessions, stray temporary audio files, and
   reference audio files that no segment refers to (D113).
