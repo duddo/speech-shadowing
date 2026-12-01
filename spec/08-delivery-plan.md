@@ -111,6 +111,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   running service; a second run upgrades it.
 - **T07 Container and engines example**: Containerfile; a compose example
   with the app and OpenAI-compatible STT and TTS servers.
+  The image installs ffmpeg from the distribution's standard package, with
+  its licence files (D105).
   AC: `podman compose up` gives a working app with engines.
 - **T08 Docs**: `README.md` (D103): what the app is, a screenshot, status
   badges (CI, latest release, licence, Go version), quick install (the
@@ -165,7 +167,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   from disk after every attempt, also on errors.
 - **T18 Progress and profile**: My progress, deleted/unavailable labels,
   nickname change with checks and uniqueness, forget me (FR-PRG, FR-LRN-05…10,
-  D44, D77).
+  D44, D77). Offensive-word lists: if their licence requires credit (e.g.
+  CC-BY), add it to a `NOTICE` file (D105).
   AC: forget me leaves no row of that learner; offensive nicknames in both
   languages are rejected.
 - **T19 About page and tester checklist**: About page (D86, D91, D97) with

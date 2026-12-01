@@ -111,9 +111,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D102 | 2026-11-30 | A native install script for `curl \| bash`: downloads and verifies a release, installs ffmpeg, creates a system user and data directory, installs its own systemd unit. Re-running upgrades. | One-command install on the owner's machines. |
 | D103 | 2026-11-30 | A project README with GitHub status badges (CI, release, licence, Go version), quick install and links. | First impression and entry point. |
 | D104 | 2026-11-30 | Milestones M0–M4 as in 08, content before practice; one task = one branch = one PR, reviewed by the owner. | Testers need content; small reviewable steps. |
+| D105 | 2026-12-01 | Licence: MIT (kept from the first commit). Third-party parts keep their own licences: ffmpeg in the container image ships with its licence files; word lists under Creative Commons are credited in a NOTICE file. | Simplest and most open; fits a learning and educational project. |
 
 ## Open issues
 
 | #  | Issue | Owner | Notes |
 |----|-------|-------|-------|
-| O1 | Privacy and legal compliance (GDPR, ePrivacy/cookies, minors, voice processing, nicknames). | Project owner | Waiting for professional advice. The spec assumes D3 + D8 as the baseline. To ask: is the learner cookie (D43) strictly necessary, so that no consent banner is needed? Also: Cloudflare Tunnel decrypts traffic, including learner recordings, at its edge (D61). Also: is the language cookie (D45) a technical cookie? |
+| O1 | Privacy and legal compliance (GDPR, ePrivacy/cookies, minors, voice processing, nicknames). | Project owner | Waiting for professional advice. The spec assumes D3 + D8 as the baseline. To ask: is the learner cookie (D43) strictly necessary, so that no consent banner is needed? Also: Cloudflare Tunnel decrypts traffic, including learner recordings, at its edge (D61). Also: is the language cookie (D45) a technical cookie? Also: terms of use for authors' content (what authors allow the service to do with their exercises and recordings). |
