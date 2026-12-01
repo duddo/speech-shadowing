@@ -66,13 +66,14 @@ configurable; defaults in appendix A (D50).
   exists (D127).
 - **FR-ACC-16**: On every start while setup isn't finished, the server creates
   a new random secret of at least 128 bits in memory and logs the setup path
-  containing it, e.g. `/setup/<secret>` (the public URL isn't known yet). Nothing is persisted; after a restart only the newest URL
-  works (D57).
+  containing it, e.g. `/setup/<secret>` (the public URL isn't known yet).
+  Nothing is persisted; after a restart only the newest URL works (D57).
 - **FR-ACC-17**: At the setup URL the operator enters the admin email. This
   creates the admin account as `active` and signs the admin in directly. No
   email is sent (D74).
 - **FR-ACC-18**: Setup is then finished: the setup URL stops working and the
-  admin lands on the settings panel, asked to configure email.
+  admin lands on the settings panel, asked to set the public URL and
+  configure email.
 - **FR-ACC-19**: The settings panel has a "send test email" button that sends
   to the admin email. Until a test email succeeds and the public URL is set,
   inviting authors and signing in by magic link are disabled with a clear

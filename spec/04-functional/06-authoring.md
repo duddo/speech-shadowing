@@ -40,7 +40,7 @@ configurable; defaults in appendix A (D50).
   generates TTS audio for it (D14). Until it's ready the segment shows
   "generating"; on failure it shows an error and a "retry" action.
   While a segment is generating, its text, recording and audio source can't
-  be changed; the server refuses such requests (D115). The same holds for the
+  be changed; the server refuses such requests with `409` (D115). The same holds for the
   exercise's voice while any of its segments is generating.
 - **FR-AUT-09**: The author can play the reference audio of each segment.
 - **FR-AUT-10**: The author chooses one voice per exercise (D47): British

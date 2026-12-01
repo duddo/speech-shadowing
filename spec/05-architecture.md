@@ -14,7 +14,7 @@ flowchart LR
     E --> A[App server<br/>Go executable]
     A --> DB[(SQLite)]
     A --> FS[(Audio files)]
-    A -->|engine adapter| STT[STT engine<br/>e.g. whisper.cpp]
+    A -->|engine adapter| STT[STT engine<br/>e.g. a whisper server]
     A -->|engine adapter| TTS[TTS engines<br/>e.g. Kokoro]
     A -->|SMTP| M[Email provider]
 ```
@@ -37,7 +37,8 @@ flowchart LR
   integrated graphics. Engine and model choices must be tested on it for
   speed.
 - **Email provider**: any SMTP service, configured in the admin panel by
-  host, port, security (STARTTLS or TLS, D145) and credentials. No lock-in. Not needed for setup (D74).
+  host, port, security (STARTTLS or TLS, D145) and credentials. No lock-in.
+  Not needed for setup (D74).
 
 ## Speech engines
 
@@ -105,11 +106,11 @@ flowchart LR
 
 - The app must not depend on containers. Two supported ways:
   - **Native**: the Go executable as a system service (e.g. systemd), with
-    ffmpeg installed; engines installed as their own services or commands.
+    ffmpeg installed; engines installed as their own services.
   - **Containers**: an OCI image for the app (executable + ffmpeg), engines in
     their own containers; run with Podman or Docker.
 - The executable is self-contained except for ffmpeg and the engines, which it
-  reaches by URL or command path.
+  reaches by URL (D63).
 - v1 hosting: the owner's hardware (Proxmox) behind Cloudflare Tunnel (D61).
   Cloudflare decrypts traffic at its edge; accepted for v1. Later: dynamic DNS
   or a VPS, with TLS ending on our server (D69).

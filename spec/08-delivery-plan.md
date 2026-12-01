@@ -195,8 +195,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 ### M3 — Authors (→ pilot)
 
 - **T20 Invitations and roles**: accounts page, invite, resend, revoke,
-  reinstate, delete, ownership checks on every authoring route (FR-ACC-11…14, D20,
-  D55, D122, D128).
+  reinstate, delete, ownership checks on every authoring route
+  (FR-ACC-11…14, D20, D55, D122, D128).
   AC: an author can't see or change another author's drafts, by UI or by
   URL.
 - **T21 Cleanup job**: daily deletion of inactive learners, expired links and

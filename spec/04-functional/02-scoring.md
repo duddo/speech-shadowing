@@ -8,8 +8,8 @@ Covers how an attempt is turned into a score (D6, D15).
 
 - **FR-SCO-01**: The server receives the recording, converts it to the format
   the speech-to-text engine needs, transcribes it in the exercise's language,
-  scores it, stores the attempt (score + timestamp), returns score, transcript
-  and word diff, and deletes the recording (D3, D15).
+  scores it, stores the attempt (score + timestamp), returns the score and the
+  word diff with the heard words (D106), and deletes the recording (D3, D15).
 - **FR-SCO-02**: The recording and any converted copies must be deleted in
   every case, including on errors.
 - **FR-SCO-03**: The reference text must not be given to the speech-to-text

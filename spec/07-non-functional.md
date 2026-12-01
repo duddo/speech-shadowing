@@ -75,8 +75,8 @@ the v1 hardware (Intel N100, D67).
   ffmpeg, with a time limit (D118); temporary files have random names inside
   `tmp/`.
 - **NFR-SEC-08**: The SMTP password and engine API keys are stored in the
-  database in readable form (they must be sent to the provider, D119). The data directory must be
-  readable only by the app's user.
+  database in readable form (they must be sent to the provider, D119). The
+  data directory must be readable only by the app's user.
 - **NFR-SEC-09**: Few dependencies; each new one needs a reason.
 
 ## Reliability

@@ -15,8 +15,9 @@ Status: done
 4. Practice begins (L3).
 
 ### L2 — Browse the catalogue
-1. The learner sees the published exercises as a list (D27, D39): title, description, number of segments, and their own best score per
-   exercise if any.
+1. The learner sees the published exercises as a list (D27, D39): title,
+   description, number of segments, and their own best score per exercise if
+   any.
 2. A simple search filters by title and description (D27).
 3. They pick an exercise.
 
@@ -89,6 +90,7 @@ The admin can do A2–A4 on any exercise (D20).
    (D30). Until setup is finished, every other page is disabled.
 2. The operator opens that URL and enters the admin email. They are signed in
    directly; no email is sent (D26, D74). The setup page is gone.
-3. The admin configures email (SMTP) in the settings panel and sends a test
-   email. Until it works, invitations and magic-link sign-in are disabled.
+3. The admin sets the public URL, configures email (SMTP) in the settings
+   panel and sends a test email. Until both are done, invitations and
+   magic-link sign-in are disabled (D124).
 4. From then on the admin signs in like an author (A1).
