@@ -15,15 +15,19 @@ Repository layout:
 ```
 cmd/speech-shadowing/     main: commands and flags (06.04)
 internal/                 app packages (structure up to the implementer)
-migrations/               SQL migrations, embedded (06.01)
-web/templates/            html/template files
-web/static/               htmx, stylesheet, our CSS and JS, embedded
-web/i18n/                 message files, one per language (FR-I18N-08)
+internal/migrations/      SQL migrations, embedded (06.01)
+internal/web/templates/   html/template files
+internal/web/static/      htmx, stylesheet, our CSS and JS, embedded
+internal/web/i18n/        message files, one per language (FR-I18N-08)
 deploy/                   install.sh, systemd unit, Containerfile, compose example
 .github/workflows/        CI and release (T04, T05)
 docs/                     operator guide, tester checklist
 spec/                     this spec
 ```
+
+Go can embed files only from a package's own folder or below, so
+`internal/migrations/` and `internal/web/` each hold a small Go file that
+embeds their contents (D136).
 
 `backend/`, `frontend/`, `.vscode/`, `api.http`, `init-db.http`, the old
 `Dockerfile` and `.dockerignore` are removed in T01.
@@ -38,7 +42,9 @@ spec/                     this spec
 - **R4**: Code in the spec is a v1 baseline (D82); after the task, the code is
   the source of truth.
 - **R5**: Tests are lean (D95): the core, and where they're worth it.
-- **R6**: A new dependency needs a reason in the pull request (NFR-SEC-09).
+- **R6**: A new dependency needs a reason in the pull request (NFR-SEC-09),
+  and an entry in `NOTICE` if it is bundled in the executable or the image
+  (D140).
 - **R7**: One task = one branch = one pull request, reviewed by the owner
   (D104).
 
@@ -72,7 +78,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T01 Skeleton**: new layout; `serve`, `version`, `help`; flags (06.04);
   slog logging; graceful shutdown (D89); embedded static files; base layout
   and the classless stylesheet (D90); security headers (NFR-SEC-05); CSRF
-  check (D83); `/healthz`.
+  check (D83); `/healthz`; a `NOTICE` file listing every bundled third-party
+  part with its licence text (D140).
   AC: the server starts with defaults, serves an empty home page, passes the
   header checks, stops cleanly on `SIGTERM`.
 - **T02 Database**: SQLite with `modernc.org/sqlite` (ADR 002), WAL, foreign
@@ -100,6 +107,9 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   - installs the executable to `/usr/local/bin`;
   - installs ffmpeg with the system package manager (apt, dnf, pacman,
     zypper), or stops with a clear message;
+  - checks that this ffmpeg can encode MP3 (LAME) and decode AAC (Safari
+    recordings), and stops with a clear message if not. Some distributions
+    ship a reduced build, e.g. Fedora's `ffmpeg-free` (D138);
   - creates a `speech-shadowing` system user and `/var/lib/speech-shadowing`
     (readable only by that user, NFR-SEC-08);
   - installs and enables its own systemd unit, `deploy/speech-shadowing.service`;
@@ -120,21 +130,26 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   The README also shows the two-step alternative to `curl | bash`: download
   the script, read it, then run it.
   Operator guide in `docs/`: install (native, container), flags, setup,
-  `admin-login`, engines, upgrade.
+  `admin-login`, engines, upgrade. It warns not to expose the app's port
+  directly, only through the edge: the app trusts `CF-Connecting-IP` (D125).
+  It shows `admin-login` run as the service user with the service's data
+  directory, e.g. `sudo -u speech-shadowing speech-shadowing admin-login
+  --data-dir /var/lib/speech-shadowing` (D147).
   AC: the owner approves; following the guide on a clean machine works.
 
 ### M1 — Content
 
-- **T09 Setup**: setup mode, secret per start, setup page, admin created and
-  signed in (FR-ACC-15…18, D74).
+- **T09 Setup and sessions**: setup mode, secret per start, setup page, admin
+  created and signed in (FR-ACC-15…18, D74); account sessions, sign-out and
+  the role checks on routes (FR-ACC-09, 10; D121).
   AC: before setup every page shows "setup in progress"; after it, the setup
-  URL is a 404.
+  URL is a 404; admin pages need the admin session.
 - **T10 Settings panel**: groups general, SMTP, STT, TTS voices, parameters
   (06.03 S14, D65); appendix A defaults; "send test email"; email banner.
   AC: every appendix A parameter can be changed and takes effect without a
   restart.
-- **T11 Sign-in**: magic links with "Sign in" button, sessions, sign-out,
-  rate limits, `admin-login` (FR-ACC-03…10, 20; D53, D54, D76).
+- **T11 Sign-in**: magic links with "Sign in" button, rate limits,
+  `admin-login` (FR-ACC-03…08, 20; D53, D54, D76).
   AC: a link works once, within 15 minutes, in any browser; loading the link
   page alone doesn't use it.
 - **T12 Engine adapters**: OpenAI-compatible STT and TTS clients (ADR 005);
@@ -155,7 +170,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T15 Catalogue and exercise page**: home, search, exercise page, Start,
   learner creation (FR-CAT, FR-PRA-00, FR-LRN-01…05).
   AC: no cookie is set before Start; a shared exercise link works for a new
-  visitor.
+  visitor; a test checks that every adjective + animal pair is at most 16
+  characters (D146).
 - **T16 Scoring**: normalisation with equivalent forms, word alignment, score,
   word diff (FR-SCO-05…10, D35, D36).
   AC: unit tests with a table of reference/transcript pairs and expected
@@ -168,7 +184,7 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T18 Progress and profile**: My progress, deleted/unavailable labels,
   nickname change with checks and uniqueness, forget me (FR-PRG, FR-LRN-06…10,
   D44, D77). Offensive-word lists: if their licence requires credit (e.g.
-  CC-BY), add it to a `NOTICE` file (D105).
+  CC-BY), add it to `NOTICE` (D105, D140).
   AC: forget me leaves no row of that learner; offensive nicknames in both
   languages are rejected.
 - **T19 About page and tester checklist**: About page (D86, D91, D97) with
@@ -179,11 +195,13 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 ### M3 — Authors (→ pilot)
 
 - **T20 Invitations and roles**: accounts page, invite, resend, revoke,
-  ownership checks on every authoring route (FR-ACC-11…14, D20, D55).
+  reinstate, delete, ownership checks on every authoring route
+  (FR-ACC-11…14, D20, D55, D122, D128).
   AC: an author can't see or change another author's drafts, by UI or by
   URL.
 - **T21 Cleanup job**: daily deletion of inactive learners, expired links and
-  sessions, stray files (FR-LRN-11; the cleanup flow in 05).
+  sessions, stray temporary files, unreferenced reference audio (FR-LRN-11;
+  the cleanup flow in 05; D113).
   AC: with the parameter set to a short value, the job deletes what it should
   and nothing else.
 

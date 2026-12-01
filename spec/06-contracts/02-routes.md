@@ -15,19 +15,29 @@ baseline (D82).
   two, so every action works without JavaScript.
 - **After a POST**: either a fragment (htmx) or a `303` redirect to a page.
 - **CSRF**: cookies are `SameSite=Lax`, and every `POST` is rejected unless
-  its `Origin` header (or `Sec-Fetch-Site`) matches the site. No CSRF tokens.
+  its `Origin` header (or `Sec-Fetch-Site`) matches the site: the `Origin`
+  host must equal the request's `Host` (D124), so the check works before the
+  public URL is set. No CSRF tokens.
 - **Cookies**: `learner` (learner token, D43), `session` (account session,
   FR-ACC-09), `lang` (UI language, D45).
 - **Errors**: `400` invalid input (the form is shown again with messages),
-  `403` not allowed, `404` not found or not visible, `503` busy (e.g. the
-  transcription queue timed out, D73). Error pages and fragments are
+  `403` not allowed, `404` not found or not visible, `409` segment busy
+  (its audio is generating, D115), `422` recording not
+  usable (too short, silent, nothing recognised; D38, D132), `429`
+  rate-limited (FR-ACC-05), `503` busy (e.g. the transcription queue timed
+  out, D73). Error pages and fragments are
   translated.
-- **Setup mode**: until setup is finished, every route except the setup URL
-  and static files returns the "setup in progress" page (FR-ACC-15).
+- **htmx and errors (D138)**: by default htmx doesn't show replies with an
+  error status. It must be configured (`responseHandling`) to swap the
+  fragments of `400`, `422`, `429` and `503`, or the learner is stuck on
+  "Scoring…" and forms never show their errors.
+- **Setup mode**: until setup is finished, every route except the setup URL,
+  static files and `/healthz` returns the "setup in progress" page
+  (FR-ACC-15, D143).
 - In the tables: **L** = needs a learner cookie, **A** = needs an author or
-  admin session, **AD** = admin only, **—** = public. **L/A**: a learner, or
-  the author or admin previewing a draft (D49); preview attempts are scored
-  but not stored.
+  admin session, **AD** = admin only, **—** = public. **L/A**: a learner; on a
+  draft, also the author or admin session (preview, D49, D130). Preview
+  attempts are scored but not stored.
 
 ## Learner and public
 
@@ -35,9 +45,9 @@ baseline (D82).
 |--------|------|-----|---------|
 | GET | `/` | — | Home: intro + catalogue (FR-CAT). `?q=` filters; htmx sends it as the user types. |
 | GET | `/exercises/{id}` | — | Exercise page: title, description, "Start exercise" (FR-PRA-00). Drafts: only for their author and the admin (preview, D49). |
-| POST | `/exercises/{id}/start` | — | Creates the learner and sets the `learner` cookie if missing (FR-LRN-02). Redirects to segment 1. |
+| POST | `/exercises/{id}/start` | — | Creates the learner and sets the `learner` cookie if missing (FR-LRN-02). Redirects to segment 1. Drafts: only for their author and the admin (D130). |
 | GET | `/exercises/{id}/segments/{n}` | L/A | Practice view of segment at position `n` (FR-PRA, D84). Without a learner: redirect to the exercise page. |
-| POST | `/exercises/{id}/segments/{n}/attempts` | L/A | Multipart upload, field `audio`. Returns the result fragment: score, transcript, word diff (FR-SCO). `422` if nothing recognised (D38). |
+| POST | `/exercises/{id}/segments/{n}/attempts` | L/A | Multipart upload, field `audio`. Returns the result fragment: score and word diff (FR-SCO, D106). `422` if too short or silent (FR-PRA-09, D132) or nothing recognised (D38). |
 | GET | `/exercises/{id}/summary` | L/A | Summary: best score per segment (FR-PRA-15). |
 | GET | `/progress` | L | My progress (FR-PRG). Expand and collapse with `<details>`, no extra requests. |
 | GET | `/me` | L | Profile: nickname, "forget me". |
@@ -69,7 +79,8 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | Method | Path | Returns |
 |--------|------|---------|
 | GET | `/author` | My exercises (FR-AUT-01). |
-| POST | `/author/exercises` | Creates a draft, redirects to its edit page. |
+| GET | `/author/exercises/new` | New exercise form: title, description, voice (FR-AUT-04, D120). |
+| POST | `/author/exercises` | Creates a draft from the form, redirects to its edit page. |
 | GET | `/author/exercises/{id}` | Edit page (draft) or read-only view with "Unpublish to edit" (published). |
 | POST | `/author/exercises/{id}` | Updates title, description, voice. |
 | POST | `/author/exercises/{id}/publish` | Publishes (checks FR-AUT-15). |
@@ -92,12 +103,14 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | POST | `/admin/accounts` | Invites an author by email (FR-ACC-11). |
 | POST | `/admin/accounts/{aid}/resend` | Resends the invitation. |
 | POST | `/admin/accounts/{aid}/revoke` | Revokes an author (FR-ACC-13). |
+| POST | `/admin/accounts/{aid}/reinstate` | Reinstates a revoked author (FR-ACC-13). |
+| POST | `/admin/accounts/{aid}/delete` | Deletes a revoked author with no exercises (FR-ACC-13, D128). Confirmation is a step in the page. |
 | GET | `/admin/settings` | Settings panel: public URL, SMTP, STT, TTS voices, parameters (D65). |
 | POST | `/admin/settings/{group}` | Saves one group: `general`, `smtp`, `stt`, `tts`, `parameters`. |
 | POST | `/admin/settings/smtp/test` | Sends a test email to the admin (FR-ACC-19). |
 | POST | `/admin/settings/stt/test` | Multipart `audio`: returns the transcript. |
 | POST | `/admin/settings/tts/test` | Fields `voice`, `text`: returns an audio player fragment. |
-| POST | `/admin/settings/tts/regenerate-all` | Queues TTS for every segment without an author recording (D64). |
+| POST | `/admin/settings/tts/regenerate-all` | Queues TTS for every segment without an author recording (D64). Published segments keep their audio until the new one is ready (D114). |
 
 ## Setup
 

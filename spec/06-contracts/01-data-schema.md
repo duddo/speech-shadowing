@@ -76,7 +76,7 @@ CREATE TABLE exercises (
   status        TEXT NOT NULL CHECK (status IN ('draft','published')),
   created_at    INTEGER NOT NULL,
   updated_at    INTEGER NOT NULL,
-  published_at  INTEGER                      -- catalogue order (FR-CAT-01)
+  published_at  INTEGER                      -- last publish; catalogue order (FR-CAT-01, D142)
 );
 
 CREATE TABLE segments (
@@ -110,9 +110,15 @@ CREATE INDEX attempts_by_learner ON attempts (learner_id, exercise_id, segment_i
 
 - **Deleted content (D21, D77)**: deleting an exercise or segment sets the
   attempt's reference to NULL; the snapshot columns keep a title and text to
-  show next to "no longer available".
+  show next to "no longer available". History groups deleted content by these
+  copies (D111).
 - **TTS queue (D79)**: no jobs table. The background worker picks segments
   with `audio_status = 'pending'`. This survives restarts.
+- **Regenerating published audio (D114)**: a segment of a published exercise
+  keeps its `audio_file` while `pending`, and learners keep hearing it. The
+  new file replaces it when ready. If the job fails, the segment goes back to
+  `ready` with its old file, and the failure is logged.
+- **Segment deleted during a job**: the worker drops the result.
 - **Rate limits (FR-ACC-05, D80)**: kept in memory, not in the database; they
   reset on restart.
 - **Not stored**: recordings (D3), transcripts (D15), preview attempts (D49),
@@ -126,7 +132,9 @@ CREATE INDEX attempts_by_learner ON attempts (learner_id, exercise_id, segment_i
   speech-shadowing.db    SQLite database (+ -wal, -shm files)
   audio/                 reference audio, MP3 (D72)
     <random>.mp3         a new random name each time audio changes,
-                         so browsers never play a stale cached file
+                         so browsers never play a stale cached file;
+                         files no segment refers to are deleted by
+                         the daily cleanup (D113)
   tmp/                   learner recordings and intermediate files,
                          deleted after use (D3); emptied at start
 ```

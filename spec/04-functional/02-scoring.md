@@ -8,8 +8,8 @@ Covers how an attempt is turned into a score (D6, D15).
 
 - **FR-SCO-01**: The server receives the recording, converts it to the format
   the speech-to-text engine needs, transcribes it in the exercise's language,
-  scores it, stores the attempt (score + timestamp), returns score, transcript
-  and word diff, and deletes the recording (D3, D15).
+  scores it, stores the attempt (score + timestamp), returns the score and the
+  word diff with the heard words (D106), and deletes the recording (D3, D15).
 - **FR-SCO-02**: The recording and any converted copies must be deleted in
   every case, including on errors.
 - **FR-SCO-03**: The reference text must not be given to the speech-to-text
@@ -29,6 +29,9 @@ Applied to both the reference text and the transcript before comparing.
   - contractions: "don't" = "do not", "I'm" = "I am";
   - British and US spelling: "colour" = "color";
   - hyphens: "well-known" = "well known".
+
+  An ambiguous contraction matches any of its expansions: "he's" = "he is"
+  or "he has", "I'd" = "I would" or "I had" (D108).
 - **FR-SCO-07**: Normalisation is language-specific: v1 implements English
   only (D2).
 
@@ -37,8 +40,11 @@ Applied to both the reference text and the transcript before comparing.
 - **FR-SCO-08**: Compare at word level (D36). Align the reference words with
   the transcript words (word-level edit distance) and compute
   `score = max(0, 1 − (substitutions + deletions + insertions) / reference word count)`.
-- **FR-SCO-09**: The score is shown as a whole percentage, coloured by range
-  (D37):
+  Everything is counted on normalised words: "don't" counts as two reference
+  words, "do not" (D107).
+- **FR-SCO-09**: The score is shown as a whole percentage, rounded down, so
+  100 % appears only for a perfect score. The colour comes from the percentage
+  shown (D37, D109):
   - 0–33 %: red;
   - 34–66 %: yellow;
   - 67–100 %: green.
@@ -50,6 +56,11 @@ Applied to both the reference text and the transcript before comparing.
 - **FR-SCO-10**: The result returns the alignment, so the UI can show the
   reference text with each word marked as matched, wrong (with what was heard)
   or missed, plus any extra words that were heard.
+
+  Each normalised word keeps a link to the original word it came from (e.g.
+  "don't" → "do", "not"). The diff marks original words: an original word is
+  matched only if all its normalised words match. What was heard is shown as
+  the transcript's original words (D107).
 
 ## Errors
 

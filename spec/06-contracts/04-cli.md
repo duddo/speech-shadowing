@@ -16,8 +16,9 @@ speech-shadowing help
 - **`serve`** (default when no command is given): runs the web server.
 - **`admin-login`**: prints a single-use admin sign-in link, valid 15 minutes
   (D76, FR-ACC-20). Works while the server runs. Fails with a message if setup
-  isn't finished.
+  isn't finished. Without a public URL it prints only the path (D124).
 - **`version`**: prints the version (e.g. `v1.0.0`), build date and commit.
+- **`help`**: prints the commands and flags.
 
 ## Flags
 
@@ -51,6 +52,7 @@ close the database (D89).
   Go `log/slog`, text format, level info (D89).
 - Logs never contain secrets except the setup path (FR-ACC-16) and the
   `admin-login` link, which is printed only to the terminal that ran the
-  command.
+  command. Watch out (D147): request logs must hide the token in
+  `/auth/{token}` and the secret in `/setup/{secret}`.
 - Exit codes: `0` success; `1` error (message on standard error); `2` invalid
   usage.

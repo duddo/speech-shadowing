@@ -7,7 +7,7 @@ them. v1 should not make them harder to add later.
 
 | Feature | Notes | Deferred by |
 |---------|-------|-------------|
-| Other target languages | Language is already data (Language entity, language-specific normalisation). | D2 |
+| Other target languages | Language is already data (Language entity, language-specific normalisation); STT already receives the exercise's language (D126). Needs a language choice in the exercise form. | D2 |
 | Pronunciation and prosody scoring | Phonemes, rhythm, intonation vs the reference audio. The scorer is behind an interface (FR-SCO-04). | D6 |
 | Speak-along shadowing | Speak while the reference plays; needs headphones. | D23 |
 | Class features | Classes, assignments, teacher view of student progress. | D7 |
@@ -26,6 +26,7 @@ them. v1 should not make them harder to add later.
 | Robot voice | A deliberately robotic, old-style voice, a nod to "Fitter Happier" (1997), e.g. eSpeak NG behind an OpenAI-compatible wrapper. | D47 |
 | Lossless reference audio | Keep a FLAC copy next to the MP3, for speak-along and timing-based scoring; higher quality in general. | D72 |
 | Usage statistics | Record requests to build dashboards: usage, most practised exercises, etc. Privacy: request logs with IPs or learner IDs are personal data (O1); prefer aggregated, anonymous counters. | — |
+| Learner time zones | Show dates in each learner's own time zone instead of Europe/Rome. | D131 |
 | Colour-blind-friendly colours | Score and word-diff colours chosen for colour-blind users. | D37 |
 | Avatar images | A picture for each learner. Must stay safe for minors (no free uploads, or moderation). | — |
 | Images for exercises and segments | Uploaded by authors. Copyright and moderation concerns, as for audio (D19). | — |

@@ -41,8 +41,8 @@ erDiagram
   link (D12). Has a role: `author` or `admin` (D5).
 - **Attempt**: one learner recording of one segment, scored. Only the score, the
   timestamp and a copy of the exercise title and segment text (D77) are
-  stored. The recording is deleted after scoring (D3). The
-  transcript is sent to the client with the score, then discarded (D15).
+  stored. The recording is deleted after scoring (D3). The transcript is sent
+  to the client inside the word diff, then discarded (D15, D106).
 - **Score**: a value from 0 to 1 for how closely the transcript matches the
   reference text (D6). The scorer is swappable, for future pronunciation
   scoring.
@@ -58,6 +58,7 @@ erDiagram
 - **Shadowing**: listening to native speech and repeating it right away,
   imitating it.
 - **Transcript**: the text that speech-to-text produces from a learner's
-  recording. Shown once, never stored (D15).
+  recording. Shown once, as the heard words in the word diff; never stored
+  (D15, D106).
 - **TTS**: text-to-speech; generates reference audio from the reference text.
 - **Authoring**: the mode in which an author creates and edits exercises.

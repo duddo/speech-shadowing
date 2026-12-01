@@ -27,12 +27,17 @@ Covers journey L3.
 - **FR-PRA-06**: Recording starts and stops by clicking one button (D23).
   Reference audio playback stops when recording starts.
 - **FR-PRA-07**: Microphone permission is requested on the first recording. If
-  it is denied, the app shows a short note saying the microphone is disabled
-  and a button to request it again. No other prompts (D34).
+  it is denied, the app shows a short note saying the microphone is blocked
+  and how to allow it in the browser's site settings, then reload the page.
+  Browsers don't ask again once it is denied, so there is no button (D34,
+  D137).
 - **FR-PRA-08**: A recording must stop automatically at 3× the reference audio
-  length (D33).
+  length, but never before 5 s (D33, D133).
 - **FR-PRA-09**: A recording shorter than 0.5 s, or silent, must not be
-  submitted; the learner is told to try again.
+  submitted; the learner is told to try again. The server checks the same
+  limits after converting the recording: it rejects one longer than the limit
+  plus 1 s, or shorter than 0.5 s once silence is trimmed, with the same
+  "too short" message (D132).
 - **FR-PRA-10**: When the recording stops, it is submitted automatically.
 
 ## Feedback
@@ -40,8 +45,9 @@ Covers journey L3.
 - **FR-PRA-11**: While the recording is being scored, the app must show a
   "scoring" state. The learner cannot start another recording until it
   finishes.
-- **FR-PRA-12**: The result must show the score, the transcript, and the
-  mismatched words highlighted (D24). Details in SCO.
+- **FR-PRA-12**: The result must show the score and the reference text with
+  the word diff: what was heard next to wrong words, and extra words in place
+  (D24, D106). The transcript is not shown separately. Details in SCO.
 - **FR-PRA-13**: The learner may play back their own recording during the
   current view. It lives only in the browser and is gone when they leave the
   segment (D3).
@@ -57,4 +63,6 @@ Covers journey L3.
 ## Errors
 
 - **FR-PRA-16**: If scoring fails (network, server), the app must show an error
-  and let the learner retry. A failed scoring does not create an attempt.
+  and let the learner retry. Retry sends the same recording again, still
+  held in the browser; the learner can also record a new take (D144). A
+  failed scoring does not create an attempt.

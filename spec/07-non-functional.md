@@ -37,7 +37,7 @@ the v1 hardware (Intel N100, D67).
   | Attempts (score, time, title/text copies) | With the learner | With the learner |
   | Learner recordings | Never stored (D3) | Right after scoring, also on errors (FR-SCO-02) |
   | Transcripts | Never stored (D15) | After the response |
-  | Account email, role, sessions, sign-in links | While the account exists | Sessions and links when expired |
+  | Account email, role, sessions, sign-in links | While the account exists | Sessions and links when expired; everything when the admin deletes a revoked account (D128) |
   | Reference audio by authors | With the segment | With the segment |
 
 - **NFR-PRIV-02**: No analytics, tracking or advertising of any kind.
@@ -54,8 +54,9 @@ the v1 hardware (Intel N100, D67).
 - **NFR-SEC-01**: HTTPS only, provided by the edge (D69). Cookies are
   `Secure`, `HttpOnly`, `SameSite=Lax` (`lang` may be readable by scripts).
 - **NFR-SEC-02**: Secrets (tokens, sessions, links, setup secret) have at least
-  128 bits of randomness from a cryptographic source; stored as hashes
-  (D78), compared in constant time.
+  128 bits of randomness from a cryptographic source and are compared in
+  constant time. Stored secrets are kept only as hashes (D78); the setup
+  secret is never stored, only kept in memory (D57).
 - **NFR-SEC-03**: CSRF: `Origin` / `Sec-Fetch-Site` check on every POST (D83).
 - **NFR-SEC-04**: HTML is generated only through `html/template`, which
   escapes output. No user content is ever inserted as raw HTML.
@@ -63,14 +64,19 @@ the v1 hardware (Intel N100, D67).
   and styles only from the site itself (no inline scripts);
   `Referrer-Policy: no-referrer` (sign-in links carry tokens in the URL, D99);
   `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`.
+  Watch out (D138): the policy must allow `media-src 'self' blob:`, or the
+  learner can't play back their own recording (FR-PRA-13); and htmx and the
+  waveform code must not inject styles at run time (turn off htmx's
+  `includeIndicatorStyles`; pick or configure the waveform code
+  accordingly).
 - **NFR-SEC-06**: Every route checks permissions on the server: role, and
   ownership for exercises (D20). Hidden buttons are not a protection.
 - **NFR-SEC-07**: Uploads: size limit (NFR-CAP-03); audio is decoded only by
-  ffmpeg, with a time limit; temporary files have random names inside
+  ffmpeg, with a time limit (D118); temporary files have random names inside
   `tmp/`.
-- **NFR-SEC-08**: The SMTP password is stored in the database in readable
-  form (it must be sent to the provider). The data directory must be
-  readable only by the app's user.
+- **NFR-SEC-08**: The SMTP password and engine API keys are stored in the
+  database in readable form (they must be sent to the provider, D119). The
+  data directory must be readable only by the app's user.
 - **NFR-SEC-09**: Few dependencies; each new one needs a reason.
 
 ## Reliability

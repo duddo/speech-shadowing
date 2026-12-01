@@ -32,8 +32,9 @@ our own server, when demand grows or the privacy review (O1) asks for it.
 ## Consequences
 
 - No reverse proxy needed at home in v1: `cloudflared` forwards to the app.
-- The client IP must be read from the `CF-Connecting-IP` header, trusted only
-  when configured (rate limits, FR-ACC-05).
+- The client IP must be read from the `CF-Connecting-IP` header (rate limits,
+  FR-ACC-05). It is always trusted (D125); the app's port must not be exposed
+  directly.
 - Cloudflare's processing of learner audio is part of the privacy review
   (O1).
 - Nothing in the app depends on Cloudflare: changing the edge is an

@@ -43,14 +43,14 @@ Bottom: the recording area, with these states:
 | State | Shows | Actions |
 |-------|-------|---------|
 | Ready | "Listen, then record" | Record |
-| Mic blocked | Short note: microphone is disabled (D34) | Ask again |
+| Mic blocked | Short note: microphone is blocked, how to allow it in the browser's site settings, then reload (D137) | — |
 | Recording | Elapsed time and the limit (D33) | Stop |
 | Scoring | Spinner, "Scoring…" (FR-PRA-11) | — |
 | Result | Score % in its colour; "Perfect" at 100 % (D37); the reference text with the word diff; own recording player (FR-PRA-13) | Retry · Next |
 | Too short / silent | "Too short, try again" (FR-PRA-09) | Record |
 | Nothing recognised | "Nothing recognised, try again" (D38) | Record |
-| Busy | "The server is busy, try again in a moment" (`503`) | Retry |
-| Error | Short error message (FR-PRA-16) | Retry |
+| Busy | "The server is busy, try again in a moment" (`503`) | Retry (same take, D144) · Record |
+| Error | Short error message (FR-PRA-16) | Retry (same take, D144) · Record |
 
 **Word diff** (FR-SCO-10, D87): the reference text, word by word.
 - Matched: plain.
@@ -60,7 +60,8 @@ Bottom: the recording area, with these states:
 
 ### S4 — Summary
 Each segment with its best score, or "not attempted" (FR-PRA-15). Exercise
-score (FR-CAT-04). Actions: "Practise again", "Back to exercises".
+score (FR-CAT-04). Actions: "Practise again", "Back to exercises". In preview
+only stored scores appear, so preview attempts are not shown (D130).
 
 ### S5 — My progress
 List of exercises practised (FR-PRG-01), each with exercise score; expanding
@@ -90,8 +91,9 @@ link".
 ## Authoring
 
 ### S10 — My exercises
-Table: title, status, segments, last change. "New exercise". The admin also
-sees the author column (FR-AUT-01).
+Table: title, status, segments, last change. "New exercise", which opens a
+form: title, description, voice (FR-AUT-04). The admin also sees the author
+column (FR-AUT-01).
 
 ### S11 — Exercise editor (draft)
 - Fields: title, description, voice (FR-AUT-03, 10). Save.
@@ -99,10 +101,10 @@ sees the author column (FR-AUT-01).
 
 | Segment state | Shows | Actions |
 |---------------|-------|---------|
-| Generating | Spinner (D85) | — |
+| Generating | Spinner (D85); edits blocked (D115) | — |
 | Ready (TTS) | Player | Edit text · Record my own · Move · Delete |
 | Ready (author) | Player, "your recording" | Edit text · Re-record · Use TTS · Move · Delete |
-| Failed | Error message | Retry · Edit text · Delete |
+| Failed | Error message | Retry · Edit text · Record my own · Delete |
 | Recording own | Elapsed time, limit | Stop |
 | Reviewing own | Player of the new take | Keep · Discard |
 | Editing text | Text field; warning if an author recording will be lost (FR-AUT-14) | Save · Cancel |
@@ -119,18 +121,23 @@ Read-only: fields and segments with players. Actions: "Unpublish to edit"
 
 ### S13 — Accounts
 Table: email, role, status, last sign-in. Invite form (email). Per author:
-"Resend invitation" (invited), "Revoke" (active, with confirmation).
+"Resend invitation" (invited), "Revoke" (active, with confirmation),
+"Reinstate" and "Delete" (revoked; Delete only without exercises, with
+confirmation).
 
 ### S14 — Settings
 One form per group (D65), each with Save:
 - **General**: public URL.
-- **Email (SMTP)**: host, port, user, password, sender address; "Send test
-  email". A banner on every admin page until the test succeeds
-  (FR-ACC-19).
-- **Speech-to-text**: endpoint, model, language; warning about cloud
-  endpoints (ADR 005); "Test" with a recording.
-- **Voices**: for each of the four voices, endpoint + voice id; "Test" with a
-  sample sentence; "Regenerate all TTS".
+- **Email (SMTP)**: host, port, security (STARTTLS or TLS; default
+  STARTTLS; no unencrypted option, D145), user, password, sender address;
+  "Send test email". A banner on every admin page until the test succeeds and the
+  public URL is set (FR-ACC-19).
+- **Speech-to-text**: endpoint, model, API key (optional); warning
+  about cloud endpoints (ADR 005); "Test" with a recording.
+- **Voices**: for each of the four voices, endpoint + model + voice id + API
+  key (optional) (D119); "Test" with a sample sentence; "Regenerate all TTS".
+- Passwords and API keys are never sent back to the form; leaving the field
+  empty keeps the stored value.
 - **Parameters**: every appendix A parameter with its default shown.
 
 ## Setup and system pages

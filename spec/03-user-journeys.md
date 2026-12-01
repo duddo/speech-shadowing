@@ -15,9 +15,9 @@ Status: done
 4. Practice begins (L3).
 
 ### L2 — Browse the catalogue
-1. The learner sees the published exercises as a plain list or carousel
-   (D27): title, description, number of segments, and their own best score per
-   exercise if any.
+1. The learner sees the published exercises as a list (D27, D39): title,
+   description, number of segments, and their own best score per exercise if
+   any.
 2. A simple search filters by title and description (D27).
 3. They pick an exercise.
 
@@ -28,8 +28,9 @@ Status: done
 2. The learner listens to the reference audio, as many times as they like.
 3. After listening, they record their repetition, then stop. "Repeat after"
    mode only (D23).
-4. The app shows the score and the transcript, with the words that don't match
-   the reference text highlighted (D24).
+4. The app shows the score and the reference text, each word marked as
+   matched, wrong (with what was heard) or missed, plus any extra words heard
+   (D24, D106).
 5. They retry, or move to the next segment.
 6. After the last segment, a short summary shows the best score per segment.
    (D24)
@@ -79,7 +80,7 @@ The author deletes a draft exercise and confirms (D21).
 1. The admin enters an email and grants the author role. The app sends an
    invitation with a magic link. Invitation is the only way to become an author
    (D25).
-2. The admin can revoke the author role.
+2. The admin can revoke the author role, and reinstate it later (D122).
 
 ### AD2 — Manage any exercise
 The admin can do A2–A4 on any exercise (D20).
@@ -89,6 +90,7 @@ The admin can do A2–A4 on any exercise (D20).
    (D30). Until setup is finished, every other page is disabled.
 2. The operator opens that URL and enters the admin email. They are signed in
    directly; no email is sent (D26, D74). The setup page is gone.
-3. The admin configures email (SMTP) in the settings panel and sends a test
-   email. Until it works, invitations and magic-link sign-in are disabled.
+3. The admin sets the public URL, configures email (SMTP) in the settings
+   panel and sends a test email. Until both are done, invitations and
+   magic-link sign-in are disabled (D124).
 4. From then on the admin signs in like an author (A1).

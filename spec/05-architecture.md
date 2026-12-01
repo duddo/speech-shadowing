@@ -14,7 +14,7 @@ flowchart LR
     E --> A[App server<br/>Go executable]
     A --> DB[(SQLite)]
     A --> FS[(Audio files)]
-    A -->|engine adapter| STT[STT engine<br/>e.g. whisper.cpp]
+    A -->|engine adapter| STT[STT engine<br/>e.g. a whisper server]
     A -->|engine adapter| TTS[TTS engines<br/>e.g. Kokoro]
     A -->|SMTP| M[Email provider]
 ```
@@ -37,7 +37,8 @@ flowchart LR
   integrated graphics. Engine and model choices must be tested on it for
   speed.
 - **Email provider**: any SMTP service, configured in the admin panel by
-  host, port and credentials. No lock-in. Not needed for setup (D74).
+  host, port, security (STARTTLS or TLS, D145) and credentials. No lock-in.
+  Not needed for setup (D74).
 
 ## Speech engines
 
@@ -50,12 +51,20 @@ flowchart LR
 - Every engine must sit behind an OpenAI-compatible server.
 - **Admin settings panel**: the admin configures the engines at runtime,
   stored in the database (D59, D60):
-  - STT: adapter, endpoint or command, model, language.
-  - TTS: a mapping from each of the four voices (D47) to an endpoint + voice
-    id, e.g. all four on Kokoro (D64).
+  - STT: endpoint, model, optional API key. No language setting: the adapter
+    sends the exercise's language with each request (D126).
+  - TTS: a mapping from each of the four voices (D47) to an endpoint + model
+    + voice id + optional API key, e.g. all four on Kokoro (D64, D119).
+  - API keys are sent as a Bearer token, for endpoints that need one.
   - Changing the mapping doesn't touch existing audio. A "regenerate all TTS"
     action regenerates every segment without an author recording (D64).
+    Segments of published exercises keep their current audio until the new
+    file is ready; if generation fails, the old audio stays and the failure
+    is logged (D114).
   - A "test" button for each: transcribe a sample, or speak a sample sentence.
+- **Timeouts**: every call to an engine, ffmpeg or the SMTP server has one
+  time limit, 60 s by default (D118). A timeout counts as a failure: scoring
+  shows the error state (FR-PRA-16); TTS uses its retry, then `failed`.
 - **Privacy note**: an adapter can point to a cloud service. For STT that sends
   learner voices to a third party (O1). The panel shows a warning next to the
   STT endpoint.
@@ -68,9 +77,11 @@ flowchart LR
   in a queue with a timeout: N = 2, timeout 30 s, both configurable (D73).
 - **TTS (asynchronous)**: saving a segment queues a TTS job; the segment shows
   "generating" until it's done (FR-AUT-08). The queue is the set of segments
-  whose audio is `pending` (D79), so it survives a restart.
+  whose audio is `pending` (D79), so it survives a restart. One job runs at a
+  time, alongside transcriptions, with no priority between them (D117).
 - **Cleanup (scheduled)**: a daily job deletes inactive learners (FR-LRN-11),
-  expired magic links and sessions, and stray temporary audio files.
+  expired magic links and sessions, stray temporary audio files, and
+  reference audio files that no segment refers to (D113).
 
 ## Storage
 
@@ -95,17 +106,19 @@ flowchart LR
 
 - The app must not depend on containers. Two supported ways:
   - **Native**: the Go executable as a system service (e.g. systemd), with
-    ffmpeg installed; engines installed as their own services or commands.
+    ffmpeg installed; engines installed as their own services.
   - **Containers**: an OCI image for the app (executable + ffmpeg), engines in
     their own containers; run with Podman or Docker.
 - The executable is self-contained except for ffmpeg and the engines, which it
-  reaches by URL or command path.
+  reaches by URL (D63).
 - v1 hosting: the owner's hardware (Proxmox) behind Cloudflare Tunnel (D61).
   Cloudflare decrypts traffic at its edge; accepted for v1. Later: dynamic DNS
   or a VPS, with TLS ending on our server (D69).
-- Behind Cloudflare, the client IP comes from the `CF-Connecting-IP` header.
-  The app trusts it only when configured to (needed for rate limits,
-  FR-ACC-05).
+- The client IP, needed only for rate limits (FR-ACC-05), comes from the
+  `CF-Connecting-IP` header when present, otherwise from the connection. The
+  header is always trusted (D125): faking it only gets around the per-IP
+  limit, and only if the app is reachable without Cloudflare. The operator
+  guide says not to expose the app's port directly.
 - Environments: local development and production. No staging in v1.
 
 ## Known limits
@@ -115,3 +128,5 @@ flowchart LR
   only (D6). Better scoring is a future expansion.
 - With Cloudflare Tunnel, Cloudflare decrypts all traffic at its edge,
   including learner recordings on their way to the server (D69, O1).
+- Nothing limits how many learners or attempts one client creates; the
+  transcription queue bounds CPU use. Accepted for tens of users (D134).

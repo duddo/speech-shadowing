@@ -5,7 +5,8 @@ Status: done
 Covers journey L2.
 
 - **FR-CAT-01**: The catalogue lists published exercises only, newest published
-  first.
+  first. Every publish, including a republish, sets the publication time, so
+  a republished exercise moves to the top (D142).
 - **FR-CAT-02**: Layout: a list, not a carousel (D39).
 - **FR-CAT-03**: Each entry shows title, description, number of segments and,
   if the learner has practised it, their exercise score.
