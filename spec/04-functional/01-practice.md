@@ -1,0 +1,60 @@
+# 04.01 — Practice (PRA)
+
+Status: done
+
+Covers journey L3.
+
+## Exercise view
+
+- **FR-PRA-00**: Opening a published exercise shows its title, description and
+  a "Start exercise" button. For a new visitor, Start also creates the
+  learner (D46, FR-LRN-02).
+- **FR-PRA-01**: After Start, the exercise shows its first segment and the
+  position, e.g. "3 / 8".
+- **FR-PRA-02**: The learner moves through the segments with previous and next
+  only (D24). Next is always enabled: attempting a segment is not required.
+- **FR-PRA-03**: A segment must always show its reference text (D31).
+
+## Listening
+
+- **FR-PRA-04**: The learner must be able to play, pause and replay the
+  reference audio any number of times, with a waveform and progress shown.
+- **FR-PRA-05**: The learner must be able to switch playback between 1× and
+  0.75× (D32).
+
+## Recording
+
+- **FR-PRA-06**: Recording starts and stops by clicking one button (D23).
+  Reference audio playback stops when recording starts.
+- **FR-PRA-07**: Microphone permission is requested on the first recording. If
+  it is denied, the app shows a short note saying the microphone is disabled
+  and a button to request it again. No other prompts (D34).
+- **FR-PRA-08**: A recording must stop automatically at 3× the reference audio
+  length (D33).
+- **FR-PRA-09**: A recording shorter than 0.5 s, or silent, must not be
+  submitted; the learner is told to try again.
+- **FR-PRA-10**: When the recording stops, it is submitted automatically.
+
+## Feedback
+
+- **FR-PRA-11**: While the recording is being scored, the app must show a
+  "scoring" state. The learner cannot start another recording until it
+  finishes.
+- **FR-PRA-12**: The result must show the score, the transcript, and the
+  mismatched words highlighted (D24). Details in SCO.
+- **FR-PRA-13**: The learner may play back their own recording during the
+  current view. It lives only in the browser and is gone when they leave the
+  segment (D3).
+- **FR-PRA-14**: From the result, the learner can retry or go to the next
+  segment.
+
+## Summary
+
+- **FR-PRA-15**: Moving past the last segment shows a summary (D24): each
+  segment with the learner's best score, or "not attempted". From the summary
+  the learner can restart the exercise or go back to the catalogue.
+
+## Errors
+
+- **FR-PRA-16**: If scoring fails (network, server), the app must show an error
+  and let the learner retry. A failed scoring does not create an attempt.
