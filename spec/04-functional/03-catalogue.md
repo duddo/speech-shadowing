@@ -1,6 +1,6 @@
 # 04.03 — Catalogue (CAT)
 
-Status: review
+Status: done
 
 Covers journey L2.
 

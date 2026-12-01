@@ -1,6 +1,6 @@
 # 06.02 — Routes
 
-Status: review
+Status: done
 
 Server-rendered HTML with htmx (D58, ADR 004). Like the schema, this is a v1
 baseline (D82).

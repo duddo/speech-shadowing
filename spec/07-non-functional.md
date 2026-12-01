@@ -1,6 +1,6 @@
 # 07 — Non-functional requirements
 
-Status: review
+Status: done
 
 There are no hard targets (D13); the numbers below are soft goals, checked on
 the v1 hardware (Intel N100, D67).

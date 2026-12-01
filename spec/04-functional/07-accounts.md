@@ -1,6 +1,6 @@
 # 04.07 — Accounts (ACC)
 
-Status: review
+Status: done
 
 Covers journeys A1, AD1, AD3 (D5, D12, D25, D26, D30, D53–D57, D74, D76). Limits are
 configurable; defaults in appendix A (D50).

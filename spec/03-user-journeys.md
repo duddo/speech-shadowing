@@ -1,6 +1,6 @@
 # 03 — User journeys
 
-Status: review
+Status: done
 
 ## Learner
 

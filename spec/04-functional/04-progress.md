@@ -1,6 +1,6 @@
 # 04.04 — Progress (PRG)
 
-Status: review
+Status: done
 
 Covers journey L4 (D10, D21).
 

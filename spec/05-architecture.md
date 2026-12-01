@@ -1,6 +1,6 @@
 # 05 — Architecture
 
-Status: review
+Status: done
 
 Reasoning behind the main technical choices is in `adr/`. Choices are driven by: tens of
 users (D13), no learner voice sent to third parties where avoidable (D3, O1),

@@ -1,6 +1,6 @@
 # 06.04 — Command line
 
-Status: review
+Status: done
 
 One executable, `speech-shadowing` (D62, D75).
 

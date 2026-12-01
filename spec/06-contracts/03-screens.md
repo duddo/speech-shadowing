@@ -1,6 +1,6 @@
 # 06.03 — Screens
 
-Status: review
+Status: done
 
 What each screen shows and which states it has. Not a visual design. Every
 text is translated (FR-I18N).

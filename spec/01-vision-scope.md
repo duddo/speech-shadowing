@@ -1,6 +1,6 @@
 # 01 — Vision and scope
 
-Status: review
+Status: done
 
 ## Problem statement
 

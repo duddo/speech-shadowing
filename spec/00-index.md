@@ -7,16 +7,16 @@ One file per section; this index tracks structure and progress.
 
 | #  | Section                         | File                          | Status |
 |----|---------------------------------|-------------------------------|--------|
-| 01 | Vision and scope                | `01-vision-scope.md`          | review |
-| 02 | Core concepts and glossary      | `02-concepts.md`              | review |
-| 03 | User journeys                   | `03-user-journeys.md`         | review |
-| 04 | Functional requirements         | `04-functional/`              | review |
-| 05 | Architecture                    | `05-architecture.md`          | review |
-| 06 | Detailed contracts              | `06-contracts/`               | review |
-| 07 | Non-functional requirements     | `07-non-functional.md`        | review |
-| 08 | Delivery plan                   | `08-delivery-plan.md`         | review |
-| A  | Appendix: configurable parameters | `A-parameters.md`           | review |
-| B  | Appendix: future expansions     | `B-future.md`                 | review |
+| 01 | Vision and scope                | `01-vision-scope.md`          | done   |
+| 02 | Core concepts and glossary      | `02-concepts.md`              | done   |
+| 03 | User journeys                   | `03-user-journeys.md`         | done   |
+| 04 | Functional requirements         | `04-functional/`              | done   |
+| 05 | Architecture                    | `05-architecture.md`          | done   |
+| 06 | Detailed contracts              | `06-contracts/`               | done   |
+| 07 | Non-functional requirements     | `07-non-functional.md`        | done   |
+| 08 | Delivery plan                   | `08-delivery-plan.md`         | done   |
+| A  | Appendix: configurable parameters | `A-parameters.md`           | done   |
+| B  | Appendix: future expansions     | `B-future.md`                 | done   |
 
 ## Section outlines
 

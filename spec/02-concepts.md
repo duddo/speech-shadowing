@@ -1,6 +1,6 @@
 # 02 — Core concepts and glossary
 
-Status: review
+Status: done
 
 ## Domain model
 

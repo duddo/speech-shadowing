@@ -1,6 +1,6 @@
 # 08 — Delivery plan
 
-Status: review
+Status: done
 
 How the spec is turned into code by implementing agents.
 

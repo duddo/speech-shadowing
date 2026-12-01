@@ -1,6 +1,6 @@
 # 04.02 — Scoring (SCO)
 
-Status: review
+Status: done
 
 Covers how an attempt is turned into a score (D6, D15).
 
