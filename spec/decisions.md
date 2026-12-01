@@ -106,6 +106,11 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D97 | 2026-11-30 | Accessibility: aim for WCAG 2.1 AA, without a formal audit. The About page mentions it. | Usual target; honest about not being certified. |
 | D98 | 2026-11-30 | Browser testing: a manual checklist, sent to testers, who report device and browser with their feedback. Automated browser tests are a future expansion. | Lean testing (D95); real devices. |
 | D99 | 2026-11-30 | `Referrer-Policy: no-referrer` on every page. The language switch form carries the current page in a hidden field to return to it. | Sign-in tokens are in URLs; the Referer header can't be relied on. |
+| D100 | 2026-11-30 | v1 starts fresh in a new layout: the prototype code is removed (it stays in git history and tag `v0.1.0-prototype`). | The stack changed almost entirely. |
+| D101 | 2026-11-30 | CI in v1 (GitHub Actions: build, vet, tests on every push and PR) and automated releases on version tags: Linux amd64/arm64 binaries with checksums, and a container image. | Catch broken PRs early; easy installs. |
+| D102 | 2026-11-30 | A native install script for `curl \| bash`: downloads and verifies a release, installs ffmpeg, creates a system user and data directory, installs its own systemd unit. Re-running upgrades. | One-command install on the owner's machines. |
+| D103 | 2026-11-30 | A project README with GitHub status badges (CI, release, licence, Go version), quick install and links. | First impression and entry point. |
+| D104 | 2026-11-30 | Milestones M0–M4 as in 08, content before practice; one task = one branch = one PR, reviewed by the owner. | Testers need content; small reviewable steps. |
 
 ## Open issues
 

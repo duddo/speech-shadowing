@@ -14,7 +14,7 @@ One file per section; this index tracks structure and progress.
 | 05 | Architecture                    | `05-architecture.md`          | review |
 | 06 | Detailed contracts              | `06-contracts/`               | review |
 | 07 | Non-functional requirements     | `07-non-functional.md`        | review |
-| 08 | Delivery plan                   | `08-delivery-plan.md`         | todo   |
+| 08 | Delivery plan                   | `08-delivery-plan.md`         | review |
 | A  | Appendix: configurable parameters | `A-parameters.md`           | draft  |
 | B  | Appendix: future expansions     | `B-future.md`                 | draft  |
 

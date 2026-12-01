@@ -30,6 +30,7 @@ them. v1 should not make them harder to add later.
 | Avatar images | A picture for each learner. Must stay safe for minors (no free uploads, or moderation). | — |
 | Images for exercises and segments | Uploaded by authors. Copyright and moderation concerns, as for audio (D19). | — |
 | Automated browser tests | E.g. Playwright on Chrome, Firefox and WebKit, with a simulated microphone. | D98 |
+| BSD support | FreeBSD/OpenBSD builds, an rc.d service script, and install-script support (ffmpeg from ports/pkg). | D102 |
 | More engine adapters | Protocols other than the OpenAI-compatible API, e.g. Kyutai TTS. | D63 |
 | GPU engines | Larger models (e.g. Kyutai TTS) on a GPU host. | D67 |
 | Reassign exercises | The admin assigns an exercise to another author, revoked ones included. | D55 |
