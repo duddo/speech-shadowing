@@ -18,6 +18,7 @@ speech-shadowing help
   (D76, FR-ACC-20). Works while the server runs. Fails with a message if setup
   isn't finished.
 - **`version`**: prints the version (e.g. `v1.0.0`), build date and commit.
+- **`help`**: prints the commands and flags.
 
 ## Flags
 

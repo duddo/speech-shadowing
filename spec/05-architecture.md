@@ -50,7 +50,7 @@ flowchart LR
 - Every engine must sit behind an OpenAI-compatible server.
 - **Admin settings panel**: the admin configures the engines at runtime,
   stored in the database (D59, D60):
-  - STT: adapter, endpoint or command, model, language.
+  - STT: endpoint, model, language.
   - TTS: a mapping from each of the four voices (D47) to an endpoint + voice
     id, e.g. all four on Kokoro (D64).
   - Changing the mapping doesn't touch existing audio. A "regenerate all TTS"

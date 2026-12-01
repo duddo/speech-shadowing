@@ -15,8 +15,7 @@ Status: done
 4. Practice begins (L3).
 
 ### L2 — Browse the catalogue
-1. The learner sees the published exercises as a plain list or carousel
-   (D27): title, description, number of segments, and their own best score per
+1. The learner sees the published exercises as a list (D27, D39): title, description, number of segments, and their own best score per
    exercise if any.
 2. A simple search filters by title and description (D27).
 3. They pick an exercise.

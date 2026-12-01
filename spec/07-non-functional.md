@@ -54,8 +54,9 @@ the v1 hardware (Intel N100, D67).
 - **NFR-SEC-01**: HTTPS only, provided by the edge (D69). Cookies are
   `Secure`, `HttpOnly`, `SameSite=Lax` (`lang` may be readable by scripts).
 - **NFR-SEC-02**: Secrets (tokens, sessions, links, setup secret) have at least
-  128 bits of randomness from a cryptographic source; stored as hashes
-  (D78), compared in constant time.
+  128 bits of randomness from a cryptographic source and are compared in
+  constant time. Stored secrets are kept only as hashes (D78); the setup
+  secret is never stored, only kept in memory (D57).
 - **NFR-SEC-03**: CSRF: `Origin` / `Sec-Fetch-Site` check on every POST (D83).
 - **NFR-SEC-04**: HTML is generated only through `html/template`, which
   escapes output. No user content is ever inserted as raw HTML.

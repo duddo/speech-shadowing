@@ -50,6 +50,7 @@ One file per section; this index tracks structure and progress.
 - HTTP API
 - Data schema
 - UI screens and states
+- Command line
 
 ### 07 — Non-functional requirements
 - Latency, cost, scalability

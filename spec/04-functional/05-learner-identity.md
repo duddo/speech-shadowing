@@ -34,7 +34,8 @@ Covers journeys L1, L5, L6 (D8, D11, D22, D29, D42, D46).
 
 ## Forget me
 
-- **FR-LRN-10**: "Forget me" asks for confirmation inside the page, then
+- **FR-LRN-10**: "Forget me" asks for confirmation on its own page (S7), not
+  in a browser dialog, then
   deletes the learner and all their attempts (D22) and clears the cookie. The
   next visit starts as a new learner.
 
