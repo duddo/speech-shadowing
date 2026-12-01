@@ -27,8 +27,10 @@ Covers journey L3.
 - **FR-PRA-06**: Recording starts and stops by clicking one button (D23).
   Reference audio playback stops when recording starts.
 - **FR-PRA-07**: Microphone permission is requested on the first recording. If
-  it is denied, the app shows a short note saying the microphone is disabled
-  and a button to request it again. No other prompts (D34).
+  it is denied, the app shows a short note saying the microphone is blocked
+  and how to allow it in the browser's site settings, then reload the page.
+  Browsers don't ask again once it is denied, so there is no button (D34,
+  D137).
 - **FR-PRA-08**: A recording must stop automatically at 3× the reference audio
   length, but never before 5 s (D33, D133).
 - **FR-PRA-09**: A recording shorter than 0.5 s, or silent, must not be

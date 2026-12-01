@@ -43,7 +43,7 @@ Bottom: the recording area, with these states:
 | State | Shows | Actions |
 |-------|-------|---------|
 | Ready | "Listen, then record" | Record |
-| Mic blocked | Short note: microphone is disabled (D34) | Ask again |
+| Mic blocked | Short note: microphone is blocked, how to allow it in the browser's site settings, then reload (D137) | — |
 | Recording | Elapsed time and the limit (D33) | Stop |
 | Scoring | Spinner, "Scoring…" (FR-PRA-11) | — |
 | Result | Score % in its colour; "Perfect" at 100 % (D37); the reference text with the word diff; own recording player (FR-PRA-13) | Retry · Next |

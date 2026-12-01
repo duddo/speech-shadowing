@@ -15,15 +15,19 @@ Repository layout:
 ```
 cmd/speech-shadowing/     main: commands and flags (06.04)
 internal/                 app packages (structure up to the implementer)
-migrations/               SQL migrations, embedded (06.01)
-web/templates/            html/template files
-web/static/               htmx, stylesheet, our CSS and JS, embedded
-web/i18n/                 message files, one per language (FR-I18N-08)
+internal/migrations/      SQL migrations, embedded (06.01)
+internal/web/templates/   html/template files
+internal/web/static/      htmx, stylesheet, our CSS and JS, embedded
+internal/web/i18n/        message files, one per language (FR-I18N-08)
 deploy/                   install.sh, systemd unit, Containerfile, compose example
 .github/workflows/        CI and release (T04, T05)
 docs/                     operator guide, tester checklist
 spec/                     this spec
 ```
+
+Go can embed files only from a package's own folder or below, so
+`internal/migrations/` and `internal/web/` each hold a small Go file that
+embeds their contents (D136).
 
 `backend/`, `frontend/`, `.vscode/`, `api.http`, `init-db.http`, the old
 `Dockerfile` and `.dockerignore` are removed in T01.

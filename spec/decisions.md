@@ -40,7 +40,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D31 | 2026-11-29 | The reference text is always shown during practice. | Simplicity. |
 | D32 | 2026-11-29 | The learner can play the reference audio at 0.75× speed. It doesn't affect the score and isn't recorded. | Helps beginners; nothing worth tracking. |
 | D33 | 2026-11-29 | A recording stops automatically at 3× the reference audio length. | Bounded uploads and processing. |
-| D34 | 2026-11-29 | If microphone permission is denied, the app shows a short note saying it is disabled and a button to request it again. No repeated prompts. | Don't bother the user. |
+| D34 | 2026-11-29 | If microphone permission is denied, the app shows a short note saying it is disabled and a button to request it again. No repeated prompts. | Don't bother the user. Revised 2026-12-01 by D137: no button; browsers don't ask again. |
 | D35 | 2026-11-29 | Scoring treats equivalent forms as the same word: numbers, contractions, British and US spelling, hyphens. | Learners shouldn't lose points for how speech-to-text writes things. |
 | D36 | 2026-11-29 | Scoring compares words, not characters: score = 1 − word error rate, floored at 0. The prototype algorithm is dropped. | Fair, and matches the word highlighting. |
 | D37 | 2026-11-29 | The score is shown as a percentage only, coloured red (0–33 %), yellow (34–66 %) or green (67–100 %). At 100 % the word "Perfect" is shown. | Simple, non-competitive feedback. |
@@ -141,6 +141,9 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D132 | 2026-12-01 | The server rechecks a learner recording after conversion: longer than the limit plus 1 s, or shorter than 0.5 s once silence is trimmed, is rejected as "too short". | Browser checks can be bypassed; one silence rule. |
 | D133 | 2026-12-01 | A learner recording may last 3× the reference length, but at least 5 s. Configurable. | Children need time to start speaking after short references. |
 | D134 | 2026-12-01 | No limits on learners or attempts per client in v1. | Tens of users; the transcription queue bounds CPU use. |
+| D135 | 2026-12-01 | Nicknames use ASCII letters only (plus digits, spaces, `_`, `-`); spaces are trimmed and collapsed. | SQLite `NOCASE` ignores case only for ASCII. |
+| D136 | 2026-12-01 | Migrations and web files live under `internal/`, each folder with its own embed file. | Go can't embed files from parent folders. |
+| D137 | 2026-12-01 | When the microphone is blocked, the note explains how to allow it in the browser's site settings and reload. No "ask again" button. | Browsers don't prompt again after a denial. |
 
 ## Open issues
 
