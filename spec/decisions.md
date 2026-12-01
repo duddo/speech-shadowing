@@ -105,7 +105,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D96 | 2026-11-30 | Performance is measured with the admin "Test" buttons, which show elapsed time, and by logging the duration and audio length of every transcription and TTS job. No separate benchmark tool. | Measures real use at no extra cost. |
 | D97 | 2026-11-30 | Accessibility: aim for WCAG 2.1 AA, without a formal audit. The About page mentions it. | Usual target; honest about not being certified. |
 | D98 | 2026-11-30 | Browser testing: a manual checklist, sent to testers, who report device and browser with their feedback. Automated browser tests are a future expansion. | Lean testing (D95); real devices. |
-| D99 | 2026-11-30 | `Referrer-Policy: no-referrer` on every page. The language switch form carries the current page in a hidden field to return to it. | Sign-in tokens are in URLs; the Referer header can't be relied on. |
+| D99 | 2026-11-30 | `Referrer-Policy: no-referrer` on every page. The language switch form carries the current page in a hidden field to return to it. | Sign-in tokens are in URLs; the Referer header can't be relied on. Revised 2026-12-01 by D148: `same-origin`. |
 | D100 | 2026-11-30 | v1 starts fresh in a new layout: the prototype code is removed (it stays in git history and tag `v0.1.0-prototype`). | The stack changed almost entirely. |
 | D101 | 2026-11-30 | CI in v1 (GitHub Actions: build, vet, tests on every push and PR) and automated releases on version tags: Linux amd64/arm64 binaries with checksums, and a container image. | Catch broken PRs early; easy installs. |
 | D102 | 2026-11-30 | A native install script for `curl \| bash`: downloads and verifies a release, installs ffmpeg, creates a system user and data directory, installs its own systemd unit. Re-running upgrades. | One-command install on the owner's machines. |
@@ -149,11 +149,13 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D140 | 2026-12-01 | `NOTICE` lists every third-party part bundled in the executable or the container image, with its licence text. Each new bundled dependency adds its entry. | MIT and BSD licences require their notices in binary distributions. Extends D105. |
 | D141 | 2026-12-01 | The account session (30 days) is renewed on use. The language cookie lasts 12 months. | An active author isn't signed out mid-term. |
 | D142 | 2026-12-01 | Every publish, including a republish, sets `published_at`, so a republished exercise moves to the top of the catalogue. | Shows learners that the content changed. |
-| D143 | 2026-12-01 | `/healthz` works in setup mode too. | Monitoring sees the app as up while it waits for setup. |
+| D143 | 2026-12-01 | `/healthz` works in setup mode too. | Monitoring sees the app as up while it waits for setup. Revised 2026-12-01 by D149: the path is `/health`. |
 | D144 | 2026-12-01 | In the Busy and Error states, Retry sends the same recording again; Record starts a new take. | The learner doesn't have to repeat a good take. |
 | D145 | 2026-12-01 | SMTP settings have a security choice, STARTTLS or TLS (default STARTTLS); unencrypted SMTP isn't offered. | Providers use one or the other; credentials never travel in clear. |
 | D146 | 2026-12-01 | Assigned nicknames: adjective + animal is at most 16 characters, so a suffix of up to 4 digits fits in 20. | Assigned nicknames always meet the length rule. |
 | D147 | 2026-12-01 | Request logs hide tokens in `/auth/` and `/setup/` paths. The operator guide shows `admin-login` run as the service user with its data directory. | No secrets in logs; the command needs the service's database and permissions. |
+| D148 | 2026-12-01 | `Referrer-Policy: same-origin` on every page, instead of `no-referrer`. | With `no-referrer`, browsers send `Origin: null` on the site's own POSTs, so the CSRF check (D83) would rely on `Sec-Fetch-Site` alone, which Safari 16.0–16.3 lacks. `same-origin` still never sends the Referer (and tokens) to other sites. |
+| D149 | 2026-12-01 | The health check path is `/health`, not `/healthz`. | The `z` suffix is a Kubernetes convention; the app doesn't use Kubernetes. |
 
 ## Open issues
 

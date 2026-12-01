@@ -32,7 +32,7 @@ baseline (D82).
   fragments of `400`, `422`, `429` and `503`, or the learner is stuck on
   "Scoring…" and forms never show their errors.
 - **Setup mode**: until setup is finished, every route except the setup URL,
-  static files and `/healthz` returns the "setup in progress" page
+  static files and `/health` returns the "setup in progress" page
   (FR-ACC-15, D143).
 - In the tables: **L** = needs a learner cookie, **A** = needs an author or
   admin session, **AD** = admin only, **—** = public. **L/A**: a learner; on a
@@ -58,7 +58,7 @@ baseline (D82).
 | GET | `/about` | — | About page: privacy notes, contacts, author (D86). |
 | GET | `/audio/{file}` | — | Reference audio (MP3). Cached forever: file names change when audio changes. |
 | GET | `/static/{path}` | — | CSS, JavaScript, images, embedded in the executable. |
-| GET | `/healthz` | — | `200 OK` when the app and the database work. For monitoring. |
+| GET | `/health` | — | `200 OK` when the app and the database work. For monitoring. |
 
 ## Sign-in
 
