@@ -90,8 +90,9 @@ link".
 ## Authoring
 
 ### S10 — My exercises
-Table: title, status, segments, last change. "New exercise". The admin also
-sees the author column (FR-AUT-01).
+Table: title, status, segments, last change. "New exercise", which opens a
+form: title, description, voice (FR-AUT-04). The admin also sees the author
+column (FR-AUT-01).
 
 ### S11 — Exercise editor (draft)
 - Fields: title, description, voice (FR-AUT-03, 10). Save.
@@ -127,10 +128,12 @@ One form per group (D65), each with Save:
 - **Email (SMTP)**: host, port, user, password, sender address; "Send test
   email". A banner on every admin page until the test succeeds
   (FR-ACC-19).
-- **Speech-to-text**: endpoint, model, language; warning about cloud
-  endpoints (ADR 005); "Test" with a recording.
-- **Voices**: for each of the four voices, endpoint + voice id; "Test" with a
-  sample sentence; "Regenerate all TTS".
+- **Speech-to-text**: endpoint, model, language, API key (optional); warning
+  about cloud endpoints (ADR 005); "Test" with a recording.
+- **Voices**: for each of the four voices, endpoint + model + voice id + API
+  key (optional) (D119); "Test" with a sample sentence; "Regenerate all TTS".
+- Passwords and API keys are never sent back to the form; leaving the field
+  empty keeps the stored value.
 - **Parameters**: every appendix A parameter with its default shown.
 
 ## Setup and system pages

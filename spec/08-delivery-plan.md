@@ -125,16 +125,17 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 
 ### M1 — Content
 
-- **T09 Setup**: setup mode, secret per start, setup page, admin created and
-  signed in (FR-ACC-15…18, D74).
+- **T09 Setup and sessions**: setup mode, secret per start, setup page, admin
+  created and signed in (FR-ACC-15…18, D74); account sessions, sign-out and
+  the role checks on routes (FR-ACC-09, 10; D121).
   AC: before setup every page shows "setup in progress"; after it, the setup
-  URL is a 404.
+  URL is a 404; admin pages need the admin session.
 - **T10 Settings panel**: groups general, SMTP, STT, TTS voices, parameters
   (06.03 S14, D65); appendix A defaults; "send test email"; email banner.
   AC: every appendix A parameter can be changed and takes effect without a
   restart.
-- **T11 Sign-in**: magic links with "Sign in" button, sessions, sign-out,
-  rate limits, `admin-login` (FR-ACC-03…10, 20; D53, D54, D76).
+- **T11 Sign-in**: magic links with "Sign in" button, rate limits,
+  `admin-login` (FR-ACC-03…08, 20; D53, D54, D76).
   AC: a link works once, within 15 minutes, in any browser; loading the link
   page alone doesn't use it.
 - **T12 Engine adapters**: OpenAI-compatible STT and TTS clients (ADR 005);

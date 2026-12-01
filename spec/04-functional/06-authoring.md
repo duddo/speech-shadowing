@@ -18,7 +18,9 @@ configurable; defaults in appendix A (D50).
 - **FR-AUT-03**: An exercise has a title (required, at most 100 characters),
   a description (optional, at most 500) and a TTS voice (FR-AUT-10). Its
   language is `en`, fixed in v1 and not shown (D2).
-- **FR-AUT-04**: A new exercise starts as a draft (D16).
+- **FR-AUT-04**: "New exercise" opens a form with title, description and
+  voice (default: British female). Saving creates the exercise as a draft
+  (D16) and opens the editor (D120).
 - **FR-AUT-05**: Only drafts can be edited (D18). A published exercise shows
   an "Unpublish to edit" action.
 

@@ -124,6 +124,10 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D115 | 2026-12-01 | While a segment's TTS is generating, its text, recording and audio source can't be changed, nor the exercise's voice. | No stale TTS result can overwrite newer content; generating is short. |
 | D116 | 2026-12-01 | A segment whose TTS failed can get an author recording. | The author isn't stuck while the TTS engine is down. |
 | D117 | 2026-12-01 | One TTS job runs at a time, alongside transcriptions, with no priority. Configurable. | Simple; TTS is rare compared with practice. |
+| D118 | 2026-12-01 | One timeout for every external call (STT, TTS, ffmpeg, SMTP): 60 s, configurable. A timeout counts as a failure. | Nothing hangs forever; one parameter is enough. |
+| D119 | 2026-12-01 | Each TTS voice maps to endpoint + model + voice id. STT and each TTS endpoint take an optional API key (Bearer token), stored like the SMTP password. | The OpenAI speech API needs a model; some endpoints need a key. |
+| D120 | 2026-12-01 | "New exercise" opens a form (title, description, voice; default British female); saving creates the draft. | The title is required; no placeholder drafts. |
+| D121 | 2026-12-01 | Account sessions, sign-out and role checks move from T11 to T09. | Setup and the settings panel need a signed-in admin. |
 
 ## Open issues
 

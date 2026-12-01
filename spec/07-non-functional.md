@@ -67,10 +67,10 @@ the v1 hardware (Intel N100, D67).
 - **NFR-SEC-06**: Every route checks permissions on the server: role, and
   ownership for exercises (D20). Hidden buttons are not a protection.
 - **NFR-SEC-07**: Uploads: size limit (NFR-CAP-03); audio is decoded only by
-  ffmpeg, with a time limit; temporary files have random names inside
+  ffmpeg, with a time limit (D118); temporary files have random names inside
   `tmp/`.
-- **NFR-SEC-08**: The SMTP password is stored in the database in readable
-  form (it must be sent to the provider). The data directory must be
+- **NFR-SEC-08**: The SMTP password and engine API keys are stored in the
+  database in readable form (they must be sent to the provider, D119). The data directory must be
   readable only by the app's user.
 - **NFR-SEC-09**: Few dependencies; each new one needs a reason.
 

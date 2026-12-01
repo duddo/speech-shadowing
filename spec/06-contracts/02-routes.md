@@ -69,7 +69,8 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | Method | Path | Returns |
 |--------|------|---------|
 | GET | `/author` | My exercises (FR-AUT-01). |
-| POST | `/author/exercises` | Creates a draft, redirects to its edit page. |
+| GET | `/author/exercises/new` | New exercise form: title, description, voice (FR-AUT-04, D120). |
+| POST | `/author/exercises` | Creates a draft from the form, redirects to its edit page. |
 | GET | `/author/exercises/{id}` | Edit page (draft) or read-only view with "Unpublish to edit" (published). |
 | POST | `/author/exercises/{id}` | Updates title, description, voice. |
 | POST | `/author/exercises/{id}/publish` | Publishes (checks FR-AUT-15). |

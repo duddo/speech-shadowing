@@ -26,4 +26,5 @@ settings panel (D65). The value below is the default.
 | Concurrent transcriptions | 2 | D73 |
 | Transcription queue timeout | 30 s | D73 |
 | Concurrent TTS jobs | 1 | D117 |
+| Timeout for external calls (STT, TTS, ffmpeg, SMTP) | 60 s | D118 |
 | Upload size limit (recordings) | 5 MB | D94 |

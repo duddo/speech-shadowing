@@ -50,15 +50,19 @@ flowchart LR
 - Every engine must sit behind an OpenAI-compatible server.
 - **Admin settings panel**: the admin configures the engines at runtime,
   stored in the database (D59, D60):
-  - STT: endpoint, model, language.
-  - TTS: a mapping from each of the four voices (D47) to an endpoint + voice
-    id, e.g. all four on Kokoro (D64).
+  - STT: endpoint, model, language, optional API key.
+  - TTS: a mapping from each of the four voices (D47) to an endpoint + model
+    + voice id + optional API key, e.g. all four on Kokoro (D64, D119).
+  - API keys are sent as a Bearer token, for endpoints that need one.
   - Changing the mapping doesn't touch existing audio. A "regenerate all TTS"
     action regenerates every segment without an author recording (D64).
     Segments of published exercises keep their current audio until the new
     file is ready; if generation fails, the old audio stays and the failure
     is logged (D114).
   - A "test" button for each: transcribe a sample, or speak a sample sentence.
+- **Timeouts**: every call to an engine, ffmpeg or the SMTP server has one
+  time limit, 60 s by default (D118). A timeout counts as a failure: scoring
+  shows the error state (FR-PRA-16); TTS uses its retry, then `failed`.
 - **Privacy note**: an adapter can point to a cloud service. For STT that sends
   learner voices to a third party (O1). The panel shows a warning next to the
   STT endpoint.
