@@ -30,7 +30,11 @@ When asked to "implement Tnn" (e.g. "implement T02"):
    references.
 2. Create a branch for the task from an up-to-date `main`.
 3. Implement it until the definition of done is met.
-4. Open a pull request listing the spec references and any open points.
+4. Do not commit, output in the chat a "reader guide" to the code: reading order, pitfalls, 
+   footguns, "core" code, skippable boilerplate, hard to understand parts. 
+   Wait for owner to review all the code. 
+5. When the user gives permission, commit, push, open a pull request listing the 
+   spec references and any open points.
 
 ## Git
 
@@ -38,3 +42,4 @@ When asked to "implement Tnn" (e.g. "implement T02"):
   attribution to commits, pull requests or anything else.
 - Commit messages are in English (NFR-MNT-01).
 - Never commit to `main`; work on the task's branch.
+- Never commit or push without asking consent to owner first.
