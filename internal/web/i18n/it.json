@@ -1,0 +1,10 @@
+{
+  "language.name": "Italiano",
+
+  "format.thousands": ".",
+  "format.months": "gen feb mar apr mag giu lug ago set ott nov dic",
+  "format.date": "{day} {month} {year}",
+  "format.datetime": "{day} {month} {year}, {hour}:{minute}",
+
+  "home.intro": "Shadowing: ascolti l'inglese parlato e lo ripeti subito, imitando suoni, ritmo e intonazione. Scegli un esercizio, ascolta ogni frase, registra la tua voce e guarda il punteggio."
+}
