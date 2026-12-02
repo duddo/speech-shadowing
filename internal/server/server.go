@@ -4,6 +4,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"fmt"
 	"html/template"
 	"io"
@@ -11,15 +12,20 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/duddo/speech-shadowing/internal/database"
 	"github.com/duddo/speech-shadowing/internal/web"
 )
 
 // shutdownTimeout is how long running requests may take to finish on
 // shutdown (D89).
 const shutdownTimeout = 30 * time.Second
+
+// healthTimeout bounds the database check of /health.
+const healthTimeout = 5 * time.Second
 
 // Config holds the start-up settings given on the command line (06.04).
 type Config struct {
@@ -31,10 +37,27 @@ type Config struct {
 // Run starts the server and blocks until ctx is cancelled, then shuts down
 // gracefully (06.04, D89).
 func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
+	// Start-up sequence (06.04).
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return fmt.Errorf("create data directory: %w", err)
 	}
-	handler, err := Handler(logger)
+	db, err := database.Open(filepath.Join(cfg.DataDir, database.FileName))
+	if err != nil {
+		return err
+	}
+	defer db.Close() // last, after the server has stopped (D89)
+	from, to, err := database.Migrate(ctx, db)
+	if err != nil {
+		return err
+	}
+	if from != to {
+		logger.Info("database migrated", "from_version", from, "to_version", to)
+	}
+	if err := prepareDataDir(cfg.DataDir); err != nil {
+		return err
+	}
+
+	handler, err := Handler(logger, db)
 	if err != nil {
 		return err
 	}
@@ -68,7 +91,7 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 }
 
 // Handler returns the app's routes wrapped in the common middleware.
-func Handler(logger *slog.Logger) (http.Handler, error) {
+func Handler(logger *slog.Logger, db *sql.DB) (http.Handler, error) {
 	pages, err := parsePages("home")
 	if err != nil {
 		return nil, err
@@ -78,16 +101,28 @@ func Handler(logger *slog.Logger) (http.Handler, error) {
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		pages.render(w, "home", nil)
 	})
-	mux.HandleFunc("GET /health", health)
+	mux.HandleFunc("GET /health", health(logger, db))
 	mux.Handle("GET /static/", http.StripPrefix("/static", staticFiles()))
 
 	return logRequests(logger, securityHeaders(recoverPanics(logger, checkOrigin(mux)))), nil
 }
 
-// health reports that the app is up (NFR-REL-04, D149).
-func health(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	io.WriteString(w, "OK\n")
+// health reports whether the app and the database work: 200 if they do,
+// 503 if not (NFR-REL-04, 06.02, D149).
+func health(logger *slog.Logger, db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), healthTimeout)
+		defer cancel()
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		var tables int
+		if err := db.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema").Scan(&tables); err != nil {
+			logger.Error("health check", "err", err)
+			w.WriteHeader(http.StatusServiceUnavailable)
+			io.WriteString(w, "database unavailable\n")
+			return
+		}
+		io.WriteString(w, "OK\n")
+	}
 }
 
 // staticFiles serves the embedded static files, without directory listings.

@@ -1,21 +1,43 @@
 package server
 
 import (
+	"context"
+	"database/sql"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/duddo/speech-shadowing/internal/database"
 )
 
 func newHandler(t *testing.T) http.Handler {
 	t.Helper()
-	h, err := Handler(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	h, _ := newHandlerDB(t)
+	return h
+}
+
+// newHandlerDB returns the handler and its database, a new one in a
+// temporary directory.
+func newHandlerDB(t *testing.T) (http.Handler, *sql.DB) {
+	t.Helper()
+	db, err := database.Open(filepath.Join(t.TempDir(), database.FileName))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return h
+	t.Cleanup(func() { db.Close() })
+	if _, _, err := database.Migrate(context.Background(), db); err != nil {
+		t.Fatal(err)
+	}
+	h, err := Handler(slog.New(slog.NewTextHandler(io.Discard, nil)), db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h, db
 }
 
 func TestRoutes(t *testing.T) {
@@ -41,6 +63,38 @@ func TestRoutes(t *testing.T) {
 		if tt.contentType != "" && rec.Header().Get("Content-Type") != tt.contentType {
 			t.Errorf("GET %s: Content-Type %q, want %q", tt.path, rec.Header().Get("Content-Type"), tt.contentType)
 		}
+	}
+}
+
+func TestHealthDatabaseDown(t *testing.T) {
+	h, db := newHandlerDB(t)
+	db.Close()
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health", nil))
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Errorf("GET /health with the database closed: status %d, want %d", rec.Code, http.StatusServiceUnavailable)
+	}
+}
+
+func TestPrepareDataDir(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"tmp/rec.webm", "tmp/job/part.wav", "audio/ref.mp3"} {
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := prepareDataDir(dir); err != nil {
+		t.Fatal(err)
+	}
+	if entries, err := os.ReadDir(filepath.Join(dir, "tmp")); err != nil || len(entries) > 0 {
+		t.Errorf("tmp after start: %d entries, err %v; want empty", len(entries), err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "audio/ref.mp3")); err != nil {
+		t.Errorf("audio file gone: %v", err)
 	}
 }
 
