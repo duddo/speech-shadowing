@@ -3,7 +3,7 @@
 Status: done
 
 Reasoning behind the main technical choices is in `adr/`. Choices are driven by: tens of
-users (D13), no learner voice sent to third parties where avoidable (D3, O1),
+users (D13), no learner voice sent to third parties (D3, D153),
 low cost, simplicity, and the freedom to try different speech engines.
 
 ## Components
@@ -22,9 +22,10 @@ flowchart LR
 - **Browser**: pages rendered by the server, made interactive with htmx (D58).
   Audio recording, playback, slow speed and waveform need a small amount of
   plain JavaScript; no SPA framework.
-- **Edge**: in v1, Cloudflare Tunnel in front of the owner's hardware (D61). It
-  provides TLS and hides the home network. Later, an EU VPS with a reverse
-  proxy (e.g. Caddy) can replace it.
+- **Edge**: for the testers and pilot stages, Cloudflare Tunnel in front of
+  the owner's hardware (D61). It provides TLS and hides the home network.
+  Before the public stage, TLS ends on a machine we control in the EU, e.g.
+  a reverse proxy such as Caddy (D152).
 - **App server (Go)**: one executable built on the standard library (`net/http`
   routing, `html/template`) (D58). It contains the HTTP handlers, pages, auth,
   business rules, scoring (FR-SCO), background jobs and the engine adapters.
@@ -65,9 +66,9 @@ flowchart LR
 - **Timeouts**: every call to an engine, ffmpeg or the SMTP server has one
   time limit, 60 s by default (D118). A timeout counts as a failure: scoring
   shows the error state (FR-PRA-16); TTS uses its retry, then `failed`.
-- **Privacy note**: an adapter can point to a cloud service. For STT that sends
-  learner voices to a third party (O1). The panel shows a warning next to the
-  STT endpoint.
+- **Privacy note**: an adapter can point to a cloud service. For STT that would
+  send learner voices to a third party, so cloud STT endpoints are not
+  allowed (D153). The panel says so next to the STT endpoint.
 
 ## Key flows
 
@@ -112,8 +113,11 @@ flowchart LR
 - The executable is self-contained except for ffmpeg and the engines, which it
   reaches by URL (D63).
 - v1 hosting: the owner's hardware (Proxmox) behind Cloudflare Tunnel (D61).
-  Cloudflare decrypts traffic at its edge; accepted for v1. Later: dynamic DNS
-  or a VPS, with TLS ending on our server (D69).
+  Cloudflare decrypts traffic at its edge; accepted for the testers and pilot
+  stages. Cloudflare features that set cookies or inject scripts stay off
+  (Bot Fight Mode, Web Analytics, Email Address Obfuscation, Rocket Loader).
+  Before the public stage: dynamic DNS or a VPS relay, with TLS ending on our
+  server (D69, D152).
 - The client IP, needed only for rate limits (FR-ACC-05), comes from the
   `CF-Connecting-IP` header when present, otherwise from the connection. The
   header is always trusted (D125): faking it only gets around the per-IP
@@ -127,6 +131,7 @@ flowchart LR
   ones, which makes scores generous. Acceptable for v1, which checks words
   only (D6). Better scoring is a future expansion.
 - With Cloudflare Tunnel, Cloudflare decrypts all traffic at its edge,
-  including learner recordings on their way to the server (D69, O1).
+  including learner recordings on their way to the server. Accepted until the
+  public stage (D152).
 - Nothing limits how many learners or attempts one client creates; the
   transcription queue bounds CPU use. Accepted for tens of users (D134).

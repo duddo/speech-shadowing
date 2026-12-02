@@ -8,7 +8,9 @@ Covers journey L3.
 
 - **FR-PRA-00**: Opening a published exercise shows its title, description and
   a "Start exercise" button. For a new visitor, Start also creates the
-  learner (D46, FR-LRN-02).
+  learner (D46, FR-LRN-02). For a visitor without a learner, one line under
+  Start says that starting keeps their progress on this browser for 12
+  months, using a cookie, with a link to About (D151).
 - **FR-PRA-01**: After Start, the exercise shows its first segment and the
   position, e.g. "3 / 8".
 - **FR-PRA-02**: The learner moves through the segments with previous and next
@@ -19,6 +21,7 @@ Covers journey L3.
 
 - **FR-PRA-04**: The learner must be able to play, pause and replay the
   reference audio any number of times, with a waveform and progress shown.
+  When the audio comes from TTS, the player shows "Synthetic voice" (D154).
 - **FR-PRA-05**: The learner must be able to switch playback between 1× and
   0.75× (D32).
 

@@ -28,7 +28,7 @@ Covers journeys L1, L5, L6 (D8, D11, D22, D29, D42, D46).
 - **FR-LRN-07**: The learner can change their nickname at any time: 3–20
   characters; ASCII letters (A–Z, a–z), digits, spaces, `_` and `-` (D44,
   D135). Leading and trailing spaces are removed, and inner runs of spaces
-  become one.
+  become one. The form says "Don't use your real name" (D155).
 - **FR-LRN-08**: A new nickname is rejected if it contains a word from the
   English or Italian offensive-word lists (D29). Matching ignores case and
   common letter swaps (e.g. "0" for "o").

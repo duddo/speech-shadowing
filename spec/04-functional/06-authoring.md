@@ -61,6 +61,8 @@ configurable; defaults in appendix A (D50).
   trimmed, and loudness is normalised (D52). If nothing is left after
   trimming, the audio is rejected: an author recording is not kept and shows
   a "no speech" error; TTS output marks the segment `failed` (D110).
+  TTS output is saved with an "AI-generated" metadata tag in the MP3;
+  author recordings are not (D154).
 - **FR-AUT-14**: Before the author edits the text of a segment that has an
   author recording, the app warns that the recording will be discarded. On
   save, TTS is generated again (D48).

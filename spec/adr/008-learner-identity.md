@@ -42,7 +42,7 @@ user presses the switch (D45).
 
 ## Consequences
 
-- No cookie at all until an explicit action (Start, language switch). Whether
-  both cookies count as technical, needing no banner, is part of O1.
+- No cookie at all until an explicit action (Start, language switch). Both
+  are technical cookies, so no consent banner is needed (D151).
 - Lost token = lost progress, accepted for v1 (D11).
 - Unique nicknames leave room for a future leaderboard.

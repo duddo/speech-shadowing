@@ -64,7 +64,8 @@ The UI is bilingual, Italian and English, with a switch (D4).
 - Nickname + browser token; no email, no password.
 - A random nickname is assigned when the visitor first presses "Start
   exercise" (D46), and can be changed at any time.
-- Compliance is still open (O1), pending professional advice.
+- Cookies are technical, so no consent banner (D151). Consent for under-14s
+  using AI is still open (O1), pending professional advice.
 - A lost token means lost progress; accepted for v1 (D11).
 
 ## Values (D9)

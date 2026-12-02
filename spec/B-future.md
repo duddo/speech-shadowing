@@ -25,7 +25,7 @@ them. v1 should not make them harder to add later.
 | More than one admin | Grant and revoke the admin role. | D56 |
 | Robot voice | A deliberately robotic, old-style voice, a nod to "Fitter Happier" (1997), e.g. eSpeak NG behind an OpenAI-compatible wrapper. | D47 |
 | Lossless reference audio | Keep a FLAC copy next to the MP3, for speak-along and timing-based scoring; higher quality in general. | D72 |
-| Usage statistics | Record requests to build dashboards: usage, most practised exercises, etc. Privacy: request logs with IPs or learner IDs are personal data (O1); prefer aggregated, anonymous counters. | — |
+| Usage statistics | Record requests to build dashboards: usage, most practised exercises, etc. Privacy: request logs with IPs or learner IDs are personal data; prefer aggregated, anonymous counters. | — |
 | Learner time zones | Show dates in each learner's own time zone instead of Europe/Rome. | D131 |
 | Colour-blind-friendly colours | Score and word-diff colours chosen for colour-blind users. | D37 |
 | Avatar images | A picture for each learner. Must stay safe for minors (no free uploads, or moderation). | — |
@@ -35,4 +35,4 @@ them. v1 should not make them harder to add later.
 | More engine adapters | Protocols other than the OpenAI-compatible API, e.g. Kyutai TTS. | D63 |
 | GPU engines | Larger models (e.g. Kyutai TTS) on a GPU host. | D67 |
 | Reassign exercises | The admin assigns an exercise to another author, revoked ones included. | D55 |
-| Donations | A plain link to Ko-fi or a similar service, on the About page or in the footer, aimed at adults (parents, teachers). No third-party widget or script (NFR-PRIV-03, NFR-SEC-05); no prompts in the practice flow (D9). Part of the legal review (O1). | D150 |
+| Donations | A plain link to Ko-fi or a similar service, on the About page or in the footer, aimed at adults (parents, teachers). No third-party widget or script (NFR-PRIV-03, NFR-SEC-05); no prompts in the practice flow (D9). Tax treatment still open (O4). | D150 |

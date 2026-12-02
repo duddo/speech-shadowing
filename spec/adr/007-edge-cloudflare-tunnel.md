@@ -7,7 +7,7 @@ Date: 2026-11-30 · Status: accepted for v1 · Decisions: D61, D69
 v1 runs on the owner's hardware at home (Proxmox, Intel N100) (D61). It must
 be reachable from the internet over HTTPS without exposing the home network
 more than necessary. Learners can be minors, and their recordings travel
-through whatever sits in front of the app (O1).
+through whatever sits in front of the app.
 
 ## Options
 
@@ -26,8 +26,11 @@ through whatever sits in front of the app (O1).
 
 ## Decision
 
-Cloudflare Tunnel for v1. Move to dynamic DNS or a VPS, with TLS ending on
-our own server, when demand grows or the privacy review (O1) asks for it.
+Cloudflare Tunnel for the testers and pilot stages. Before the public stage,
+move to dynamic DNS or a VPS relay, with TLS ending on our own server
+(D152). Revised 2026-12-02 after the legal sweep: Cloudflare is a lawful
+processor, but it decrypts children's voices and the EU–US Data Privacy
+Framework is under legal challenge.
 
 ## Consequences
 
@@ -35,7 +38,12 @@ our own server, when demand grows or the privacy review (O1) asks for it.
 - The client IP must be read from the `CF-Connecting-IP` header (rate limits,
   FR-ACC-05). It is always trusted (D125); the app's port must not be exposed
   directly.
-- Cloudflare's processing of learner audio is part of the privacy review
-  (O1).
+- Cloudflare's processing of learner audio is accepted until the public
+  stage, and listed in the privacy notes (D157).
+- Cloudflare features that set cookies or inject scripts stay off: Bot Fight
+  Mode (its `__cf_bm` cookie would break D46), Web Analytics, Email Address
+  Obfuscation, Rocket Loader.
+- When the edge changes, the client IP source (D125) must change with it:
+  without Cloudflare, `CF-Connecting-IP` can be faked by anyone.
 - Nothing in the app depends on Cloudflare: changing the edge is an
   infrastructure change only.

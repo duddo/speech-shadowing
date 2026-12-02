@@ -69,6 +69,13 @@ Milestones follow the rollout stages (D1).
 | M3 Authors | The admin invites authors who create content | Pilot (teacher) |
 | M4 Public | Privacy review applied, polish from feedback | Public |
 
+Owner prerequisites, not agent tasks:
+
+- Before minors use the app, testers included: DPIA, record of processing,
+  data-breach procedure (D158); final privacy notes (D157).
+- Before the pilot: the school's data protection officer is consulted (O2);
+  privacy notes and author terms reviewed by a lawyer (O3).
+
 ## Tasks
 
 Each task lists scope (spec references) and acceptance criteria (AC).
@@ -132,6 +139,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   Operator guide in `docs/`: install (native, container), flags, setup,
   `admin-login`, engines, upgrade. It warns not to expose the app's port
   directly, only through the edge: the app trusts `CF-Connecting-IP` (D125).
+  It lists the Cloudflare features to keep off: Bot Fight Mode, Web
+  Analytics, Email Address Obfuscation, Rocket Loader (D152).
   It shows `admin-login` run as the service user with the service's data
   directory, e.g. `sudo -u speech-shadowing speech-shadowing admin-login
   --data-dir /var/lib/speech-shadowing` (D147).
@@ -156,9 +165,10 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   "Test" buttons with timing (D96); duration logging.
   AC: tested against one real STT and one real TTS server.
 - **T13 Audio processing**: ffmpeg wrapper: decode, trim, normalise, encode
-  MP3, measure duration (ADR 003, D52).
+  MP3, measure duration (ADR 003, D52); an "AI-generated" metadata tag on
+  TTS output (D154).
   AC: TTS output and a browser recording both become trimmed, normalised
-  MP3s with the right duration.
+  MP3s with the right duration; only the TTS file carries the tag.
 - **T14 Authoring**: My exercises, editor, segments, TTS queue with status
   polling and one retry, author recording, voices, publish/unpublish, delete,
   regenerate all (FR-AUT, 06.03 S10–S12, D79, D85, D94).
@@ -168,7 +178,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 ### M2 — Practice (→ testers)
 
 - **T15 Catalogue and exercise page**: home, search, exercise page, Start,
-  learner creation (FR-CAT, FR-PRA-00, FR-LRN-01…05).
+  learner creation (FR-CAT, FR-PRA-00, FR-LRN-01…05); the cookie line under
+  Start (D151).
   AC: no cookie is set before Start; a shared exercise link works for a new
   visitor; a test checks that every adjective + animal pair is at most 16
   characters (D146).
@@ -178,25 +189,29 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   scores and diffs.
 - **T17 Practice loop**: segment view, player with speed, recording limits,
   upload, STT, result, retry/next, summary, preview mode, queue and `503`
-  (FR-PRA, FR-SCO-01…04, 11; D73).
+  (FR-PRA, FR-SCO-01…04, 11; D73); "Synthetic voice" on TTS audio (D154).
   AC: the full loop works in Chrome, Firefox and Safari; recordings are gone
   from disk after every attempt, also on errors.
 - **T18 Progress and profile**: My progress, deleted/unavailable labels,
-  nickname change with checks and uniqueness, forget me (FR-PRG, FR-LRN-06…10,
+  nickname change with checks, uniqueness and the real-name hint (D155),
+  forget me (FR-PRG, FR-LRN-06…10,
   D44, D77). Offensive-word lists: if their licence requires credit (e.g.
   CC-BY), add it to `NOTICE` (D105, D140).
   AC: forget me leaves no row of that learner; offensive nicknames in both
   languages are rejected.
-- **T19 About page and tester checklist**: About page (D86, D91, D97) with
-  placeholder privacy text; `docs/tester-checklist` in Italian and English
-  (D98).
-  AC: the owner approves both texts.
+- **T19 About, terms and tester checklist**: About page (D86, D91, D97) with
+  the two privacy layers (D157) as placeholder text; author terms page
+  `/terms` with placeholder text (D156); `docs/tester-checklist` in Italian
+  and English (D98).
+  AC: the owner approves the structure and the checklist; the owner
+  replaces the placeholders with the final texts (O3).
 
 ### M3 — Authors (→ pilot)
 
 - **T20 Invitations and roles**: accounts page, invite, resend, revoke,
   reinstate, delete, ownership checks on every authoring route
-  (FR-ACC-11…14, D20, D55, D122, D128).
+  (FR-ACC-11…14, D20, D55, D122, D128); on an invitation's sign-in page, the
+  link to the author terms (FR-ACC-07, D156).
   AC: an author can't see or change another author's drafts, by UI or by
   URL.
 - **T21 Cleanup job**: daily deletion of inactive learners, expired links and
@@ -207,8 +222,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 
 ### M4 — Public
 
-- **T22 Privacy review**: apply the outcome of O1 (texts, cookies, retention,
-  edge).
+- **T22 Privacy review**: move TLS off Cloudflare and make the client IP
+  source match the new edge (D152, D125); apply the outcome of O1, if any.
 - **T23 Feedback fixes**: from the testers and pilot stages.
 
 ## Testing (D95)
