@@ -51,6 +51,7 @@ One file per section; this index tracks structure and progress.
 - Data schema
 - UI screens and states
 - Command line
+- Emails
 
 ### 07 — Non-functional requirements
 - Latency, cost, scalability

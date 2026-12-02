@@ -134,9 +134,9 @@ confirmation).
 One form per group (D65), each with Save:
 - **General**: public URL.
 - **Email (SMTP)**: host, port, security (STARTTLS or TLS; default
-  STARTTLS; no unencrypted option, D145), user, password, sender address;
-  "Send test email". A banner on every admin page until the test succeeds and the
-  public URL is set (FR-ACC-19).
+  STARTTLS; no unencrypted option, D145), user, password, sender address
+  (e.g. a no-reply address, D159); "Send test email". A banner on every
+  admin page until the test succeeds and the public URL is set (FR-ACC-19).
 - **Speech-to-text**: endpoint, model, API key (optional); a note that the
   endpoint must run on a server we control, never a cloud service (D153);
   "Test" with a recording.

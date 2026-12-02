@@ -35,4 +35,5 @@ them. v1 should not make them harder to add later.
 | More engine adapters | Protocols other than the OpenAI-compatible API, e.g. Kyutai TTS. | D63 |
 | GPU engines | Larger models (e.g. Kyutai TTS) on a GPU host. | D67 |
 | Reassign exercises | The admin assigns an exercise to another author, revoked ones included. | D55 |
+| Formatted emails | HTML emails with colours and formatting, keeping the plain-text version as the alternative part. | D159 |
 | Donations | A plain link to Ko-fi or a similar service, on the About page or in the footer, aimed at adults (parents, teachers). No third-party widget or script (NFR-PRIV-03, NFR-SEC-05); no prompts in the practice flow (D9). Tax treatment still open (O4). | D150 |

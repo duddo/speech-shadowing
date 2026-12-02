@@ -141,6 +141,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   directly, only through the edge: the app trusts `CF-Connecting-IP` (D125).
   It lists the Cloudflare features to keep off: Bot Fight Mode, Web
   Analytics, Email Address Obfuscation, Rocket Loader (D152).
+  It suggests a no-reply sender address on the operator's own domain, set up
+  with the provider's SPF and DKIM records (D159).
   It shows `admin-login` run as the service user with the service's data
   directory, e.g. `sudo -u speech-shadowing speech-shadowing admin-login
   --data-dir /var/lib/speech-shadowing` (D147).
@@ -154,11 +156,13 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   AC: before setup every page shows "setup in progress"; after it, the setup
   URL is a 404; admin pages need the admin session.
 - **T10 Settings panel**: groups general, SMTP, STT, TTS voices, parameters
-  (06.03 S14, D65); appendix A defaults; "send test email"; email banner.
+  (06.03 S14, D65); appendix A defaults; "send test email" with the test
+  email (06.05); email banner.
   AC: every appendix A parameter can be changed and takes effect without a
   restart.
 - **T11 Sign-in**: magic links with "Sign in" button, rate limits,
-  `admin-login` (FR-ACC-03…08, 20; D53, D54, D76).
+  `admin-login` (FR-ACC-03…08, 20; D53, D54, D76); the sign-in email
+  (06.05, D159).
   AC: a link works once, within 15 minutes, in any browser; loading the link
   page alone doesn't use it.
 - **T12 Engine adapters**: OpenAI-compatible STT and TTS clients (ADR 005);
@@ -211,7 +215,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T20 Invitations and roles**: accounts page, invite, resend, revoke,
   reinstate, delete, ownership checks on every authoring route
   (FR-ACC-11…14, D20, D55, D122, D128); on an invitation's sign-in page, the
-  link to the author terms (FR-ACC-07, D156).
+  link to the author terms (FR-ACC-07, D156); the invitation email (06.05,
+  D159).
   AC: an author can't see or change another author's drafts, by UI or by
   URL.
 - **T21 Cleanup job**: daily deletion of inactive learners, expired links and
