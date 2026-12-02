@@ -20,7 +20,7 @@ erDiagram
   (D2). Adding a language needs language-specific code (normalisation, FR-SCO)
   and configuration, but no redesign (D81).
 - **Exercise**: a titled, ordered set of segments in one language, made by one
-  author. E.g. a dialogue, a song, a short story. Has a status (D16):
+  author. E.g. a dialogue, a short story (D156). Has a status (D16):
   - `draft`: visible only to its author (and the admin). Editable (D18).
   - `published`: visible to every learner. Not editable.
   - Publish: draft → published. Unpublish (retire): published → draft.

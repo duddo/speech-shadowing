@@ -34,8 +34,9 @@ mapped one by one to an endpoint + voice id (D64).
 - Minimal code; engines are swapped without a release.
 - Engines with other protocols (e.g. Kyutai TTS) and the eSpeak-based Robot
   voice are future expansions.
-- The endpoint can point to a cloud service. For STT that would send learner
-  voices to a third party, so the admin panel shows a warning (O1).
+- The endpoint could point to a cloud service. For STT that would send
+  learner voices to a third party, so cloud STT endpoints are not allowed and
+  the admin panel says so (D153).
 - Different servers implement the API with small differences (supported
   formats, extra fields). The adapter should use only the common subset:
   multipart upload of a WAV file and plain-text response for STT; text +

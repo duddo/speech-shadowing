@@ -30,6 +30,8 @@ configurable; defaults in appendix A (D50).
 - **FR-ACC-07**: Opening the link shows a page with a "Sign in" button. Loading
   the page doesn't use the link; only pressing the button does. This way,
   mailbox scanners that open links automatically don't use it up (D54).
+  For an `invited` account, the page links to the author terms (`/terms`)
+  and says that signing in accepts them (D156).
 - **FR-ACC-08**: Pressing "Sign in" with a valid link signs that browser in and
   marks an `invited` account `active`. An expired or used link shows an error
   with a "send a new link" action. A link of a `revoked` account doesn't work

@@ -46,8 +46,11 @@ the v1 hardware (Intel N100, D67).
   sends visitors' IP addresses to a third party.
 - **NFR-PRIV-04**: Logs contain no IP addresses, nicknames or emails (D93).
 - **NFR-PRIV-05**: Third parties that may see personal data: Cloudflare
-  (all traffic, D69), the SMTP provider (account emails), and any speech
-  engine endpoint configured outside the server (ADR 005). All part of O1.
+  (all traffic, until the public stage, D152) and the SMTP provider (account
+  emails). Speech engines run on servers we control (D153). The privacy
+  notes list them (D157).
+- **NFR-PRIV-06**: Cookies are technical only: `learner`, `session`, `lang`.
+  No consent banner (D151).
 
 ## Security
 

@@ -33,11 +33,14 @@ text is translated (FR-I18N).
 - Title, description, number of segments, voice (e.g. "British, female").
 - "Start exercise" button (FR-PRA-00). For an author or the admin on a draft:
   a "Preview" label (D49).
+- For a visitor without a learner, one line under Start: starting keeps
+  their progress on this browser for 12 months, using a cookie; link to
+  About (D151).
 
 ### S3 — Practice
 Top: exercise title, position "3 / 8", previous and next.
 Middle: reference text (always, D31); player with play/pause, waveform,
-speed 1× / 0.75× (FR-PRA-04, 05).
+speed 1× / 0.75× (FR-PRA-04, 05); "Synthetic voice" for TTS audio (D154).
 Bottom: the recording area, with these states:
 
 | State | Shows | Actions |
@@ -70,7 +73,8 @@ shows its attempts (date, score). Labels: "currently unavailable" (FR-PRG-05),
 "no longer available" (FR-PRG-06). States: list · nothing practised yet.
 
 ### S6 — Profile
-Nickname with an edit form (FR-LRN-07…09); errors: too short or long, invalid
+Nickname with an edit form (FR-LRN-07…09) and the hint "Don't use your real
+name" (D155); errors: too short or long, invalid
 characters, offensive, already in use. "Forget me" link.
 
 ### S7 — Forget me
@@ -85,8 +89,9 @@ When email isn't configured: "Sign-in by email is not available yet"
 (FR-ACC-19).
 
 ### S9 — Sign-in link
-"Sign in" button (FR-ACC-07). Expired or used link: message and "Send a new
-link".
+"Sign in" button (FR-ACC-07). For an invitation: a link to the author terms
+and "Signing in accepts them" (D156). Expired or used link: message and
+"Send a new link".
 
 ## Authoring
 
@@ -132,8 +137,9 @@ One form per group (D65), each with Save:
   STARTTLS; no unencrypted option, D145), user, password, sender address;
   "Send test email". A banner on every admin page until the test succeeds and the
   public URL is set (FR-ACC-19).
-- **Speech-to-text**: endpoint, model, API key (optional); warning
-  about cloud endpoints (ADR 005); "Test" with a recording.
+- **Speech-to-text**: endpoint, model, API key (optional); a note that the
+  endpoint must run on a server we control, never a cloud service (D153);
+  "Test" with a recording.
 - **Voices**: for each of the four voices, endpoint + model + voice id + API
   key (optional) (D119); "Test" with a sample sentence; "Regenerate all TTS".
 - Passwords and API keys are never sent back to the form; leaving the field
@@ -146,6 +152,10 @@ One form per group (D65), each with Save:
 - **S16 — Setup in progress**: shown on every other page until setup is done.
 - **S17 — Errors**: not found (404), not allowed (403), something went wrong
   (500). Each with a link home.
-- **S18 — About** (D86, D91): privacy notes (content from O1), contacts, a note
-  about the author, and the accessibility goal (WCAG 2.1 AA, not audited,
-  D97). Static content, in Italian and English, part of the app.
+- **S18 — About** (D86, D91): privacy notes in two layers, a short version
+  for children and the full notice (D157); contacts, including where to
+  report content; a note about the author; and the accessibility goal
+  (WCAG 2.1 AA, not audited, D97). Static content, in Italian and English,
+  part of the app.
+- **S19 — Author terms** (D156): static page at `/terms`, in Italian and
+  English, part of the app.
