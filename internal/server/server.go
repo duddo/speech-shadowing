@@ -144,7 +144,7 @@ func staticFiles() http.Handler {
 }
 
 // pages holds every page's template, parsed once per UI language, each
-// with that language's template functions: t, number, date, datetime.
+// with that language's template functions: t, date, datetime.
 type pages struct {
 	catalog *i18n.Catalog
 	byLang  map[string]map[string]*template.Template // language code → page name → template
@@ -155,7 +155,6 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 	for _, lang := range catalog.Languages() {
 		funcs := template.FuncMap{
 			"t":        lang.T,
-			"number":   lang.Number,
 			"date":     lang.Date,
 			"datetime": lang.DateTime,
 		}

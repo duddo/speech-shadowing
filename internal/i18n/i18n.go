@@ -1,6 +1,5 @@
-// Package i18n holds the UI languages: their messages, the choice of the
-// starting language from the browser, and the formatting of dates and
-// numbers (FR-I18N).
+// Package i18n holds the UI languages: their messages and the formatting
+// of dates (FR-I18N).
 //
 // Each language is one message file, <code>.json: a flat JSON object of
 // message keys and texts (FR-I18N-08). A text may hold {name} placeholders,
@@ -8,14 +7,12 @@
 package i18n
 
 import (
-	"cmp"
 	"encoding/json"
 	"fmt"
 	"io/fs"
 	"maps"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 	_ "time/tzdata" // Europe/Rome even where the system has no time zone files
@@ -32,11 +29,10 @@ var Rome = mustLoadLocation("Europe/Rome")
 
 // Keys every message file must have, used by the code itself.
 const (
-	keyName      = "language.name"    // the language's name in itself, e.g. "Italiano"
-	keyThousands = "format.thousands" // thousands separator, e.g. "."
-	keyMonths    = "format.months"    // 12 month names, separated by spaces
-	keyDate      = "format.date"      // placeholders {day} {month} {year}
-	keyDateTime  = "format.datetime"  // the same, plus {hour} {minute}
+	keyName     = "language.name"   // the language's name in itself, e.g. "Italiano"
+	keyMonths   = "format.months"   // 12 month names, separated by spaces
+	keyDate     = "format.date"     // placeholders {day} {month} {year}
+	keyDateTime = "format.datetime" // the same, plus {hour} {minute}
 )
 
 var (
@@ -55,10 +51,9 @@ type Lang struct {
 	Code string // e.g. "it", the name of its message file
 	Name string // in the language itself, e.g. "Italiano"
 
-	messages  map[string]string
-	params    map[string][]string // message key → its placeholder names, sorted
-	months    []string
-	thousands string
+	messages map[string]string
+	params   map[string][]string // message key → its placeholder names, sorted
+	months   []string
 }
 
 // Load reads the message files in the root of fsys. Every file must have
@@ -104,7 +99,7 @@ func loadLang(fsys fs.FS, file string) (*Lang, error) {
 	if err := json.Unmarshal(data, &messages); err != nil {
 		return nil, err
 	}
-	for _, key := range []string{keyName, keyThousands, keyMonths, keyDate, keyDateTime} {
+	for _, key := range []string{keyName, keyMonths, keyDate, keyDateTime} {
 		if _, ok := messages[key]; !ok {
 			return nil, fmt.Errorf("missing %q", key)
 		}
@@ -118,12 +113,11 @@ func loadLang(fsys fs.FS, file string) (*Lang, error) {
 		params[key] = placeholders(text)
 	}
 	return &Lang{
-		Code:      code,
-		Name:      messages[keyName],
-		messages:  messages,
-		params:    params,
-		months:    months,
-		thousands: messages[keyThousands],
+		Code:     code,
+		Name:     messages[keyName],
+		messages: messages,
+		params:   params,
+		months:   months,
 	}, nil
 }
 
@@ -168,42 +162,6 @@ func (c *Catalog) Lookup(code string) (*Lang, bool) {
 	return lang, ok
 }
 
-// Negotiate picks the starting language from an Accept-Language header: the
-// first of our languages in the browser's order of preference, or the
-// default if there is none (FR-I18N-03, D28). With Italian and English this
-// is "Italian if Italian comes before English, English otherwise".
-func (c *Catalog) Negotiate(acceptLanguage string) *Lang {
-	type pref struct {
-		code string
-		q    float64
-	}
-	var prefs []pref
-	for _, part := range strings.Split(acceptLanguage, ",") {
-		tag, params, _ := strings.Cut(part, ";")
-		q := 1.0
-		if v, ok := strings.CutPrefix(strings.TrimSpace(params), "q="); ok {
-			var err error
-			if q, err = strconv.ParseFloat(v, 64); err != nil {
-				continue
-			}
-		}
-		if q <= 0 { // q=0 means "not this language"
-			continue
-		}
-		primary, _, _ := strings.Cut(strings.TrimSpace(tag), "-") // "it-IT" → "it"
-		prefs = append(prefs, pref{strings.ToLower(primary), q})
-	}
-	// Browsers list languages by preference already; sorting by q also
-	// covers headers that don't.
-	slices.SortStableFunc(prefs, func(a, b pref) int { return cmp.Compare(b.q, a.q) })
-	for _, p := range prefs {
-		if lang, ok := c.byCode[p.code]; ok {
-			return lang
-		}
-	}
-	return c.byCode[Default]
-}
-
 // T returns the message with the given key. args are name, value pairs:
 // each {name} placeholder in the text is replaced by its value. An unknown
 // key or a missing value is an error, so a template with a mistyped key
@@ -233,25 +191,6 @@ func (l *Lang) T(key string, args ...any) (string, error) {
 	}
 	// One pass, so a value that contains "{name}" is left as it is.
 	return strings.NewReplacer(pairs...).Replace(text), nil
-}
-
-// Number formats an integer with the language's thousands separator, e.g.
-// "1,234" in English and "1.234" in Italian (FR-I18N-06).
-func (l *Lang) Number(n int) string {
-	digits := strconv.Itoa(n)
-	sign := ""
-	if n < 0 {
-		sign, digits = "-", digits[1:]
-	}
-	var b strings.Builder
-	b.WriteString(sign)
-	for i, d := range digits {
-		if i > 0 && (len(digits)-i)%3 == 0 {
-			b.WriteString(l.thousands)
-		}
-		b.WriteRune(d)
-	}
-	return b.String()
 }
 
 // Date formats the date of t in Europe/Rome time, e.g. "2 Dec 2026"

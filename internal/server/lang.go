@@ -1,7 +1,10 @@
 package server
 
 import (
+	"cmp"
 	"net/http"
+	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -25,7 +28,44 @@ func requestLang(catalog *i18n.Catalog, r *http.Request) *i18n.Lang {
 			return lang
 		}
 	}
-	return catalog.Negotiate(r.Header.Get("Accept-Language"))
+	return negotiate(catalog, r.Header.Get("Accept-Language"))
+}
+
+// negotiate picks the starting language from an Accept-Language header: the
+// first of our languages in the browser's order of preference, or the
+// default if there is none (FR-I18N-03, D28). With Italian and English this
+// is "Italian if Italian comes before English, English otherwise".
+func negotiate(catalog *i18n.Catalog, acceptLanguage string) *i18n.Lang {
+	type pref struct {
+		code string
+		q    float64
+	}
+	var prefs []pref
+	for _, part := range strings.Split(acceptLanguage, ",") {
+		tag, params, _ := strings.Cut(part, ";")
+		q := 1.0
+		if v, ok := strings.CutPrefix(strings.TrimSpace(params), "q="); ok {
+			var err error
+			if q, err = strconv.ParseFloat(v, 64); err != nil {
+				continue
+			}
+		}
+		if q <= 0 { // q=0 means "not this language"
+			continue
+		}
+		primary, _, _ := strings.Cut(strings.TrimSpace(tag), "-") // "it-IT" → "it"
+		prefs = append(prefs, pref{strings.ToLower(primary), q})
+	}
+	// Browsers list languages by preference already; sorting by q also
+	// covers headers that don't.
+	slices.SortStableFunc(prefs, func(a, b pref) int { return cmp.Compare(b.q, a.q) })
+	for _, p := range prefs {
+		if lang, ok := catalog.Lookup(p.code); ok {
+			return lang
+		}
+	}
+	lang, _ := catalog.Lookup(i18n.Default) // Load makes sure it exists
+	return lang
 }
 
 // setLang handles the language switch, POST /lang: it saves the chosen

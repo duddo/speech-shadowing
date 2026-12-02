@@ -1,10 +1,9 @@
 {
   "language.name": "English",
 
-  "format.thousands": ",",
   "format.months": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
   "format.date": "{day} {month} {year}",
   "format.datetime": "{day} {month} {year}, {hour}:{minute}",
 
-  "home.intro": "Shadowing: you listen to spoken English and repeat it right away, copying its sounds, rhythm and intonation. Choose an exercise, listen to each sentence, record your voice and see your score."
+  "home.intro": "Listen to a sentence in English and repeat it straight away, like an echo. It's called shadowing. Pick an exercise, record your voice and the app will tell you how close you got."
 }

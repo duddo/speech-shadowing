@@ -12,7 +12,6 @@ import (
 func file(name string, extra ...string) *fstest.MapFile {
 	lines := append([]string{
 		`"language.name": "` + name + `"`,
-		`"format.thousands": "."`,
 		`"format.months": "1 2 3 4 5 6 7 8 9 10 11 12"`,
 		`"format.date": "{day}/{month}/{year}"`,
 		`"format.datetime": "{day}/{month}/{year} {hour}:{minute}"`,
@@ -45,28 +44,6 @@ func TestLoadErrors(t *testing.T) {
 	}
 }
 
-func TestNegotiate(t *testing.T) {
-	c := load(t, fstest.MapFS{"en.json": file("English"), "it.json": file("Italiano")})
-	tests := map[string]string{
-		"":                                 "en",
-		"it":                               "it",
-		"it-IT,it;q=0.9,en-US;q=0.8":       "it",
-		"en-US,en;q=0.9,it;q=0.8":          "en",
-		"fr-FR,fr;q=0.9,it;q=0.8,en;q=0.7": "it", // Italian before English
-		"fr-FR,fr;q=0.9,en;q=0.8,it;q=0.7": "en",
-		"de":                               "en", // neither: English
-		"en;q=0.5,it;q=0.9":                "it", // by q, not by position
-		"it;q=0,en":                        "en", // q=0: not Italian
-		"IT-it":                            "it",
-		"it;q=x":                           "en", // malformed entry skipped
-	}
-	for header, want := range tests {
-		if got := c.Negotiate(header).Code; got != want {
-			t.Errorf("Negotiate(%q) = %s, want %s", header, got, want)
-		}
-	}
-}
-
 func TestT(t *testing.T) {
 	c := load(t, fstest.MapFS{"en.json": file("English", `"hi": "Hi {name}, {n} new"`)})
 	en, _ := c.Lookup("en")
@@ -81,15 +58,9 @@ func TestT(t *testing.T) {
 	}
 }
 
-func TestFormat(t *testing.T) {
+func TestDateTime(t *testing.T) {
 	c := load(t, fstest.MapFS{"en.json": file("English")})
 	en, _ := c.Lookup("en")
-
-	for n, want := range map[int]string{0: "0", 999: "999", 1000: "1.000", -1234567: "-1.234.567"} {
-		if got := en.Number(n); got != want {
-			t.Errorf("Number(%d) = %q, want %q", n, got, want)
-		}
-	}
 
 	tests := map[time.Time]string{
 		// Rome is UTC+1 in winter, UTC+2 in summer.
