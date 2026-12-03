@@ -91,6 +91,7 @@ download() {
 # Installs ffmpeg if it's missing. An ffmpeg already there is kept, e.g. a full
 # build the operator installed after check_ffmpeg stopped an earlier run.
 install_ffmpeg() {
+  local hint=""
   if command -v ffmpeg >/dev/null; then
     return
   fi
@@ -99,6 +100,9 @@ install_ffmpeg() {
     apt-get update -q &&
       DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends ffmpeg
   elif command -v dnf >/dev/null; then
+    hint="
+On CentOS, RHEL, AlmaLinux or Rocky Linux, ffmpeg comes from EPEL:
+https://docs.fedoraproject.org/en-US/epel/getting-started/"
     # Fedora's package is ffmpeg-free, RPM Fusion's is ffmpeg: ask for the file.
     dnf install -y /usr/bin/ffmpeg
   elif command -v pacman >/dev/null; then
@@ -107,7 +111,7 @@ install_ffmpeg() {
     zypper --non-interactive install ffmpeg
   else
     die "no supported package manager (apt, dnf, pacman, zypper): install ffmpeg, then run this script again"
-  fi </dev/null || die "ffmpeg couldn't be installed: install it, then run this script again"
+  fi </dev/null || die "ffmpeg couldn't be installed: install it, then run this script again.$hint"
 }
 
 # The app encodes MP3 with LAME and decodes AAC, the audio of Safari's
