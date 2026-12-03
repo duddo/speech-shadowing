@@ -1,0 +1,28 @@
+# Speech Shadowing as a systemd service (T06, D102).
+# deploy/install.sh installs this file and overwrites it on every run. Put
+# local changes in a drop-in instead (systemctl edit speech-shadowing): drop-ins
+# survive upgrades.
+
+[Unit]
+Description=Speech Shadowing
+Documentation=https://github.com/duddo/speech-shadowing
+After=network.target
+
+[Service]
+User=speech-shadowing
+Group=speech-shadowing
+ExecStart=/usr/local/bin/speech-shadowing serve --addr 127.0.0.1:8080 --data-dir /var/lib/speech-shadowing
+Restart=on-failure
+
+# Files the app creates are readable only by its user (NFR-SEC-08).
+UMask=0077
+
+# Hardening: the app writes only to its data directory.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/speech-shadowing
+
+[Install]
+WantedBy=multi-user.target
