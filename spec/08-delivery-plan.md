@@ -98,8 +98,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   switch with `return` field (FR-I18N, D45, D99); locale formatting.
   AC: the home page renders in both languages; the switch keeps the current
   page; no cookie without a switch.
-- **T04 CI**: GitHub Actions on every push and pull request: build, `go vet`,
-  `go test ./...` (D101).
+- **T04 CI**: GitHub Actions on every pull request and on pushes to `main`:
+  build, `go vet`, `go test ./...` (D101, D160).
   AC: a failing test marks the PR red.
 - **T05 Release and packaging**: on a version tag, GitHub Actions builds the
   executable without CGO for Linux amd64 and arm64, publishes a GitHub
