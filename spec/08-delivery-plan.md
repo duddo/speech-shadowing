@@ -107,8 +107,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   image (app + ffmpeg) to GitHub's container registry (D101). The image comes
   from a minimal `deploy/Containerfile`; it installs ffmpeg from the
   distribution's standard package, with its licence files (D105, D161).
-  AC: pushing tag `v1.0.0-test` produces a release with binaries, checksums
-  and an image that runs.
+  AC: pushing tag `v0.0.1-test` produces a release with binaries, checksums
+  and an image that runs (D162).
 - **T06 Native install script**: `deploy/install.sh`, meant for
   `curl -fsSL <url> | bash` (D102). It:
   - detects the architecture and downloads the latest (or a given) release;
