@@ -1,5 +1,5 @@
-// Package web holds the files served or rendered by the app: templates and
-// static files, embedded in the executable (D136).
+// Package web holds the files served or rendered by the app: templates,
+// static files and message files, embedded in the executable (D136).
 package web
 
 import (
@@ -13,11 +13,17 @@ var templates embed.FS
 //go:embed static
 var static embed.FS
 
+//go:embed i18n
+var messages embed.FS
+
 // Templates holds the html/template files.
 var Templates = mustSub(templates, "templates")
 
 // Static holds CSS, JavaScript and images, served under /static/.
 var Static = mustSub(static, "static")
+
+// I18n holds the message files, one per UI language (FR-I18N-08).
+var I18n = mustSub(messages, "i18n")
 
 func mustSub(fsys fs.FS, dir string) fs.FS {
 	sub, err := fs.Sub(fsys, dir)

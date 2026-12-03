@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/duddo/speech-shadowing/internal/database"
+	"github.com/duddo/speech-shadowing/internal/i18n"
 	"github.com/duddo/speech-shadowing/internal/web"
 )
 
@@ -92,15 +93,20 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 
 // Handler returns the app's routes wrapped in the common middleware.
 func Handler(logger *slog.Logger, db *sql.DB) (http.Handler, error) {
-	pages, err := parsePages("home")
+	catalog, err := i18n.Load(web.I18n)
+	if err != nil {
+		return nil, err
+	}
+	pages, err := parsePages(catalog, "home")
 	if err != nil {
 		return nil, err
 	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		pages.render(w, "home", nil)
+		pages.render(w, r, "home", nil)
 	})
+	mux.HandleFunc("POST /lang", setLang(catalog))
 	mux.HandleFunc("GET /health", health(logger, db))
 	mux.Handle("GET /static/", http.StripPrefix("/static", staticFiles()))
 
@@ -137,30 +143,63 @@ func staticFiles() http.Handler {
 	})
 }
 
-// pages maps a page name to its template: the layout plus the page's file.
-type pages map[string]*template.Template
+// pages holds every page's template, parsed once per UI language, each
+// with that language's template functions: t, date, datetime.
+type pages struct {
+	catalog *i18n.Catalog
+	byLang  map[string]map[string]*template.Template // language code → page name → template
+}
 
-func parsePages(names ...string) (pages, error) {
-	p := pages{}
-	for _, name := range names {
-		t, err := template.ParseFS(web.Templates, "layout.html", name+".html")
-		if err != nil {
-			return nil, err
+func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
+	p := &pages{catalog: catalog, byLang: map[string]map[string]*template.Template{}}
+	for _, lang := range catalog.Languages() {
+		funcs := template.FuncMap{
+			"t":        lang.T,
+			"date":     lang.Date,
+			"datetime": lang.DateTime,
 		}
-		p[name] = t
+		p.byLang[lang.Code] = map[string]*template.Template{}
+		for _, name := range names {
+			t, err := template.New("layout.html").Funcs(funcs).ParseFS(web.Templates, "layout.html", name+".html")
+			if err != nil {
+				return nil, err
+			}
+			p.byLang[lang.Code][name] = t
+		}
 	}
 	return p, nil
 }
 
-// render writes a full page. It renders into a buffer first, so a template
-// error gives a clean 500 instead of half a page.
-func (p pages) render(w http.ResponseWriter, name string, data any) {
+// view is what a page's template receives: the page's own data, plus what
+// the layout shows on every page.
+type view struct {
+	Lang      *i18n.Lang
+	Languages []*i18n.Lang // for the language switch
+	Return    string       // the current page, where the switch goes back to (D99)
+	Data      any          // the page's own data
+}
+
+// render writes a full page in the request's language. It renders into a
+// buffer first, so a template error gives a clean 500 instead of half a
+// page.
+func (p *pages) render(w http.ResponseWriter, r *http.Request, name string, data any) {
+	lang := requestLang(p.catalog, r)
+	v := view{
+		Lang:      lang,
+		Languages: p.catalog.Languages(),
+		Return:    r.URL.RequestURI(),
+		Data:      data,
+	}
 	var buf bytes.Buffer
-	if err := p[name].ExecuteTemplate(&buf, "layout", data); err != nil {
-		slog.Error("render page", "page", name, "err", err)
+	if err := p.byLang[lang.Code][name].ExecuteTemplate(&buf, "layout", v); err != nil {
+		slog.Error("render page", "page", name, "lang", lang.Code, "err", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	h := w.Header()
+	h.Set("Content-Type", "text/html; charset=utf-8")
+	// The language comes from the cookie or the header: a cache must not
+	// give this page to a browser that would get another language.
+	h.Set("Vary", "Accept-Language, Cookie")
 	buf.WriteTo(w)
 }

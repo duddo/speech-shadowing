@@ -2,3 +2,18 @@
  * Our own styles, on top of the classless stylesheet (D90).
  * Only our own classes here; templates never use the framework's classes.
  */
+
+/* Language switch (FR-I18N-02): the current language filled, the others
+ * outlined. */
+.lang-switch {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+}
+.lang-switch button {
+  text-transform: uppercase;
+}
+.lang-switch button:not([aria-current]) {
+  background: transparent;
+  color: inherit;
+}

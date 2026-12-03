@@ -3,16 +3,20 @@ package server
 import (
 	"context"
 	"database/sql"
+	"html/template"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/duddo/speech-shadowing/internal/database"
+	"github.com/duddo/speech-shadowing/internal/i18n"
+	"github.com/duddo/speech-shadowing/internal/web"
 )
 
 func newHandler(t *testing.T) http.Handler {
@@ -161,6 +165,123 @@ func TestRedactPath(t *testing.T) {
 	for in, want := range tests {
 		if got := redactPath(in); got != want {
 			t.Errorf("redactPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// homeIntro returns the home page's intro in the given language, as the
+// page shows it.
+func homeIntro(t *testing.T, code string) string {
+	t.Helper()
+	catalog, err := i18n.Load(web.I18n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lang, _ := catalog.Lookup(code)
+	text, err := lang.T("home.intro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return template.HTMLEscapeString(text)
+}
+
+func TestPageLanguage(t *testing.T) {
+	h := newHandler(t)
+	tests := []struct {
+		name           string
+		acceptLanguage string
+		cookie         string
+		want           string
+	}{
+		{"no preference", "", "", "en"},
+		{"browser prefers Italian", "it-IT,it;q=0.9,en;q=0.8", "", "it"},
+		{"browser prefers English", "en-GB,en;q=0.9,it;q=0.8", "", "en"},
+		{"cookie wins over the browser", "it-IT,it;q=0.9", "en", "en"},
+		{"unknown cookie value ignored", "it-IT,it;q=0.9", "fr", "it"},
+	}
+	for _, tt := range tests {
+		r := httptest.NewRequest(http.MethodGet, "/", nil)
+		r.Header.Set("Accept-Language", tt.acceptLanguage)
+		if tt.cookie != "" {
+			r.AddCookie(&http.Cookie{Name: "lang", Value: tt.cookie})
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, r)
+		body := rec.Body.String()
+		if !strings.Contains(body, `<html lang="`+tt.want+`">`) || !strings.Contains(body, homeIntro(t, tt.want)) {
+			t.Errorf("%s: home page not in %q:\n%s", tt.name, tt.want, body)
+		}
+		if c := rec.Header().Get("Set-Cookie"); c != "" {
+			t.Errorf("%s: GET / sets a cookie: %s", tt.name, c)
+		}
+	}
+}
+
+func TestNegotiate(t *testing.T) {
+	catalog, err := i18n.Load(web.I18n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := map[string]string{
+		"":                                 "en",
+		"it":                               "it",
+		"it-IT,it;q=0.9,en-US;q=0.8":       "it",
+		"en-US,en;q=0.9,it;q=0.8":          "en",
+		"fr-FR,fr;q=0.9,it;q=0.8,en;q=0.7": "it", // Italian before English
+		"fr-FR,fr;q=0.9,en;q=0.8,it;q=0.7": "en",
+		"de":                               "en", // neither: English
+		"en;q=0.5,it;q=0.9":                "it", // by q, not by position
+		"it;q=0,en":                        "en", // q=0: not Italian
+		"IT-it":                            "it",
+		"it;q=x":                           "en", // malformed entry skipped
+	}
+	for header, want := range tests {
+		if got := negotiate(catalog, header).Code; got != want {
+			t.Errorf("negotiate(%q) = %s, want %s", header, got, want)
+		}
+	}
+}
+
+func TestLanguageSwitch(t *testing.T) {
+	h := newHandler(t)
+	post := func(form url.Values) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodPost, "/lang", strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Sec-Fetch-Site", "same-origin")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, r)
+		return rec
+	}
+
+	rec := post(url.Values{"lang": {"it"}, "return": {"/exercises/3?q=a"}})
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/exercises/3?q=a" {
+		t.Errorf("switch: status %d, Location %q; want 303 back to /exercises/3?q=a", rec.Code, rec.Header().Get("Location"))
+	}
+	want := "lang=it; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax"
+	if got := rec.Header().Get("Set-Cookie"); got != want {
+		t.Errorf("switch: Set-Cookie %q, want %q", got, want)
+	}
+
+	rec = post(url.Values{"lang": {"fr"}, "return": {"/"}})
+	if rec.Code != http.StatusBadRequest || rec.Header().Get("Set-Cookie") != "" {
+		t.Errorf("unknown language: status %d, Set-Cookie %q; want 400 and no cookie", rec.Code, rec.Header().Get("Set-Cookie"))
+	}
+}
+
+func TestLocalPath(t *testing.T) {
+	tests := map[string]string{
+		"/":                    "/",
+		"/exercises/3?q=a b":   "/exercises/3?q=a b",
+		"":                     "/",
+		"exercises":            "/",
+		"https://evil.example": "/",
+		"//evil.example":       "/",
+		"/\\evil.example":      "/",
+		"/\t/evil.example":     "/",
+	}
+	for in, want := range tests {
+		if got := localPath(in); got != want {
+			t.Errorf("localPath(%q) = %q, want %q", in, got, want)
 		}
 	}
 }
