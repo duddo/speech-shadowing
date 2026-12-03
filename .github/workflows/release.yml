@@ -39,8 +39,10 @@ jobs:
               -ldflags "-s -w -X main.version=$TAG -X main.commit=$GITHUB_SHA -X main.date=$built" \
               -o dist/speech-shadowing-linux-$arch ./cmd/speech-shadowing
           done
-          (cd dist && sha256sum speech-shadowing-linux-* > SHA256SUMS)
-          cp LICENSE NOTICE dist/
+          # The install script and its unit ship with each release (D164).
+          cp LICENSE NOTICE deploy/install.sh deploy/speech-shadowing.service dist/
+          (cd dist && sha256sum speech-shadowing-linux-* speech-shadowing.service \
+            install.sh LICENSE NOTICE > SHA256SUMS)
 
       # Emulation, to run the arm64 image's apt-get on an amd64 runner.
       - uses: docker/setup-qemu-action@v4
