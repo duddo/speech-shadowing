@@ -1,0 +1,26 @@
+# Container image: the released executable plus ffmpeg (D105, D161).
+# Built by .github/workflows/release.yml from a folder that holds the release
+# files: speech-shadowing-linux-<arch>, LICENSE, NOTICE.
+FROM docker.io/library/debian:trixie-slim
+
+# ffmpeg from Debian's standard package. Slim images keep each package's
+# licence text in /usr/share/doc/<package>/copyright (D105).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+
+# Non-root user; the data directory is readable only by it (NFR-SEC-08).
+RUN useradd --system --home-dir /data --shell /usr/sbin/nologin speech-shadowing \
+ && mkdir /data \
+ && chown speech-shadowing:speech-shadowing /data \
+ && chmod 700 /data
+
+ARG TARGETARCH
+COPY speech-shadowing-linux-${TARGETARCH} /usr/local/bin/speech-shadowing
+COPY LICENSE NOTICE /usr/share/doc/speech-shadowing/
+
+USER speech-shadowing
+VOLUME /data
+EXPOSE 8080
+ENTRYPOINT ["speech-shadowing"]
+CMD ["serve", "--addr", "0.0.0.0:8080", "--data-dir", "/data"]

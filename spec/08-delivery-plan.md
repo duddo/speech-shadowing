@@ -104,7 +104,9 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T05 Release and packaging**: on a version tag, GitHub Actions builds the
   executable without CGO for Linux amd64 and arm64, publishes a GitHub
   Release with the binaries and SHA-256 checksums, and pushes a container
-  image (app + ffmpeg) to GitHub's container registry (D101).
+  image (app + ffmpeg) to GitHub's container registry (D101). The image comes
+  from a minimal `deploy/Containerfile`; it installs ffmpeg from the
+  distribution's standard package, with its licence files (D105, D161).
   AC: pushing tag `v1.0.0-test` produces a release with binaries, checksums
   and an image that runs.
 - **T06 Native install script**: `deploy/install.sh`, meant for
@@ -126,10 +128,9 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   speech engines (see the operator guide).
   AC: on a clean Debian and a clean Fedora machine, one command gives a
   running service; a second run upgrades it.
-- **T07 Container and engines example**: Containerfile; a compose example
-  with the app and OpenAI-compatible STT and TTS servers.
-  The image installs ffmpeg from the distribution's standard package, with
-  its licence files (D105).
+- **T07 Container and engines example**: a compose example with the app and
+  OpenAI-compatible STT and TTS servers. It uses T05's image and extends its
+  Containerfile if needed (D161).
   AC: `podman compose up` gives a working app with engines.
 - **T08 Docs**: `README.md` (D103): what the app is, a screenshot, status
   badges (CI, latest release, licence, Go version), quick install (the

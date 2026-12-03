@@ -1,0 +1,78 @@
+# Release: on a version tag, build the executables, push the container image
+# and publish a GitHub Release (D101, D161, T05).
+# Tags with a "-" (e.g. v1.0.0-test) are prereleases: no "latest" image tag.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # create the release
+  packages: write # push the image
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: "0"
+      TAG: ${{ github.ref_name }}
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # CI doesn't run on tags (D160), and a tag can point at any commit.
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Build the executables
+        run: |
+          mkdir dist
+          built=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for arch in amd64 arm64; do
+            GOOS=linux GOARCH=$arch go build -trimpath \
+              -ldflags "-s -w -X main.version=$TAG -X main.commit=$GITHUB_SHA -X main.date=$built" \
+              -o dist/speech-shadowing-linux-$arch ./cmd/speech-shadowing
+          done
+          (cd dist && sha256sum speech-shadowing-linux-* > SHA256SUMS)
+          cp LICENSE NOTICE dist/
+
+      # Emulation, to run the arm64 image's apt-get on an amd64 runner.
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Push the container image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          latest=""
+          case "$TAG" in *-*) ;; *) latest="--tag $IMAGE:latest" ;; esac
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            --file deploy/Containerfile \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --tag "$IMAGE:$TAG" $latest \
+            --push dist
+
+      # The image runs, and its ffmpeg encodes MP3 and decodes AAC (D138).
+      - name: Check the image
+        run: |
+          docker run --rm "$IMAGE:$TAG" version
+          docker run --rm --entrypoint sh "$IMAGE:$TAG" -c \
+            'ffmpeg -hide_banner -encoders | grep -q libmp3lame && ffmpeg -hide_banner -decoders | grep -qw aac'
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" --title "$TAG" --generate-notes $prerelease dist/*
