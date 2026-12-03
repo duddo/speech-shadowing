@@ -21,13 +21,20 @@
 #                   British female bf_emma, British male bm_george
 # Both servers answer on the OpenAI paths, /v1/audio/transcriptions and
 # /v1/audio/speech.
+#
+# The restart policy is `always`: at boot, Podman's podman-restart.service
+# starts `always` containers, but on many versions not `unless-stopped` ones.
+# See docs/operator-guide.md, "Start after a reboot".
 
 name: speech-shadowing
 
 services:
   app:
     image: ghcr.io/duddo/speech-shadowing:${SPEECH_SHADOWING_VERSION:-latest}
-    restart: unless-stopped
+    restart: always
+    # On stop, the app lets running requests finish for up to 30 s (D89);
+    # compose's default is 10 s.
+    stop_grace_period: 35s
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
@@ -37,7 +44,7 @@ services:
     # whisper.cpp publishes daily builds only: `main` for amd64; use
     # `main-arm64` on arm64.
     image: ghcr.io/ggml-org/whisper.cpp:main
-    restart: unless-stopped
+    restart: always
     volumes:
       - stt-models:/models
     # The image runs its command with `bash -c`. The first start downloads the
@@ -57,7 +64,7 @@ services:
 
   tts:
     image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
-    restart: unless-stopped
+    restart: always
     environment:
       # The model is in the image: skip checking it against Hugging Face on
       # every start, which also stalls the start without internet.

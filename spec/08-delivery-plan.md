@@ -132,42 +132,46 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   OpenAI-compatible STT and TTS servers. It uses T05's image and extends its
   Containerfile if needed (D161).
   AC: `podman compose up` gives a working app with engines.
-- **T08 Docs**: `README.md` (D103): what the app is, a screenshot, status
-  badges (CI, latest release, licence, Go version), quick install (the
-  script, and the container), links to the operator guide and the spec.
+- **T08 Docs**: `README.md` (D103): what the app is, status badges (CI,
+  latest release, licence, Go version), quick install (the script, and the
+  container), links to the operator guide and the spec; the screenshot comes
+  in T17 (D166).
   The README also shows the two-step alternative to `curl | bash`: download
   the script, read it, then run it.
-  Operator guide in `docs/`: install (native, container), flags, setup,
-  `admin-login`, engines, upgrade. It warns not to expose the app's port
+  Operator guide in `docs/`, covering what works so far (D167): install
+  (native, container), flags, upgrade. It warns not to expose the app's port
   directly, only through the edge: the app trusts `CF-Connecting-IP` (D125).
   It lists the Cloudflare features to keep off: Bot Fight Mode, Web
   Analytics, Email Address Obfuscation, Rocket Loader (D152).
-  It suggests a no-reply sender address on the operator's own domain, set up
-  with the provider's SPF and DKIM records (D159).
-  It shows `admin-login` run as the service user with the service's data
-  directory, e.g. `sudo -u speech-shadowing speech-shadowing admin-login
-  --data-dir /var/lib/speech-shadowing` (D147).
   AC: the owner approves; following the guide on a clean machine works.
 
 ### M1 — Content
 
 - **T09 Setup and sessions**: setup mode, secret per start, setup page, admin
   created and signed in (FR-ACC-15…18, D74); account sessions, sign-out and
-  the role checks on routes (FR-ACC-09, 10; D121).
+  the role checks on routes (FR-ACC-09, 10; D121); the operator guide's
+  setup section (D167).
   AC: before setup every page shows "setup in progress"; after it, the setup
   URL is a 404; admin pages need the admin session.
 - **T10 Settings panel**: groups general, SMTP, STT, TTS voices, parameters
   (06.03 S14, D65); appendix A defaults; "send test email" with the test
-  email (06.05); email banner.
+  email (06.05); email banner. The operator guide's section on the public URL
+  and email: it suggests a no-reply sender address on the operator's own
+  domain, set up with the provider's SPF and DKIM records (D159, D167).
   AC: every appendix A parameter can be changed and takes effect without a
   restart.
 - **T11 Sign-in**: magic links with "Sign in" button, rate limits,
   `admin-login` (FR-ACC-03…08, 20; D53, D54, D76); the sign-in email
-  (06.05, D159).
+  (06.05, D159). The operator guide's `admin-login` section: run as the
+  service user with the service's data directory, e.g. `sudo -u
+  speech-shadowing speech-shadowing admin-login --data-dir
+  /var/lib/speech-shadowing` (D147, D167).
   AC: a link works once, within 15 minutes, in any browser; loading the link
   page alone doesn't use it.
 - **T12 Engine adapters**: OpenAI-compatible STT and TTS clients (ADR 005);
-  "Test" buttons with timing (D96); duration logging.
+  "Test" buttons with timing (D96); duration logging. The operator guide's
+  engines section: how to run them next to a native install, and their
+  settings (D167).
   AC: tested against one real STT and one real TTS server.
 - **T13 Audio processing**: ffmpeg wrapper: decode, trim, normalise, encode
   MP3, measure duration (ADR 003, D52); an "AI-generated" metadata tag on
@@ -194,7 +198,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   scores and diffs.
 - **T17 Practice loop**: segment view, player with speed, recording limits,
   upload, STT, result, retry/next, summary, preview mode, queue and `503`
-  (FR-PRA, FR-SCO-01…04, 11; D73); "Synthetic voice" on TTS audio (D154).
+  (FR-PRA, FR-SCO-01…04, 11; D73); "Synthetic voice" on TTS audio (D154);
+  the README's screenshot (D166).
   AC: the full loop works in Chrome, Firefox and Safari; recordings are gone
   from disk after every attempt, also on errors.
 - **T18 Progress and profile**: My progress, deleted/unavailable labels,
