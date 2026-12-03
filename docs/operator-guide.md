@@ -1,0 +1,340 @@
+# Operator guide
+
+How to install, run, put online and upgrade Speech Shadowing.
+
+The app is in development: this guide covers what works in the current
+version, and grows with the app.
+
+- [Requirements](#requirements)
+- [Native install](#native-install)
+- [Container install](#container-install)
+- [Command line](#command-line)
+- [Put the app online](#put-the-app-online)
+- [Logs and health](#logs-and-health)
+- [Upgrade](#upgrade)
+
+## Requirements
+
+- A Linux machine, amd64 or arm64. No GPU is needed: the app and its speech
+  engines run on a CPU (the reference machine is an Intel N100).
+- For a native install: systemd, `curl`, `sudo`, and one of the package
+  managers apt, dnf, pacman or zypper, to install ffmpeg.
+- For a container install: Podman or Docker.
+- To put the app online: a domain managed by Cloudflare, for
+  [Cloudflare Tunnel](#put-the-app-online).
+
+## Native install
+
+The install script installs the app as a systemd service. As a user with
+`sudo`:
+
+```sh
+curl -fsSL https://github.com/duddo/speech-shadowing/releases/latest/download/install.sh | sudo bash
+```
+
+To read the script before running it, download it, read it, then run it:
+
+```sh
+curl -fsSLO https://github.com/duddo/speech-shadowing/releases/latest/download/install.sh
+less install.sh
+sudo bash install.sh
+```
+
+The release's `SHA256SUMS` file lists the script too. To check the download
+against it:
+
+```sh
+curl -fsSLO https://github.com/duddo/speech-shadowing/releases/latest/download/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+To install a given release instead of the latest, take the script from that
+release and pass its tag:
+
+```sh
+curl -fsSL https://github.com/duddo/speech-shadowing/releases/download/v1.2.3/install.sh | sudo bash -s -- v1.2.3
+```
+
+### What the script does
+
+1. Checks the system: Linux, root, systemd, `curl`, and the architecture.
+2. Downloads the release and checks every file against the release's
+   SHA-256 checksums.
+3. Installs ffmpeg with the system's package manager, if it's missing. An
+   ffmpeg already installed is kept.
+4. Checks that ffmpeg can encode MP3 (libmp3lame) and decode AAC, the audio
+   of Safari's recordings. If not, it stops: see
+   [Troubleshooting](#troubleshooting).
+5. Creates the `speech-shadowing` system user and the data directory.
+6. Installs the executable and the systemd unit, then enables and starts the
+   service.
+
+It doesn't install speech engines.
+
+| Path | What |
+|------|------|
+| `/usr/local/bin/speech-shadowing` | The executable. |
+| `/etc/systemd/system/speech-shadowing.service` | The systemd unit. |
+| `/var/lib/speech-shadowing` | The data directory: the database (`speech-shadowing.db`), reference audio (`audio/`) and temporary files (`tmp/`). Readable only by the `speech-shadowing` user. |
+| `/usr/local/share/doc/speech-shadowing` | `LICENSE` and `NOTICE`. |
+
+The service runs as the `speech-shadowing` user and listens on
+`127.0.0.1:8080`. It may write only to its data directory.
+
+The script overwrites the unit on every run. To change it, use a drop-in,
+which survives upgrades:
+
+```sh
+sudo systemctl edit speech-shadowing
+```
+
+### Troubleshooting
+
+- **ffmpeg can't encode MP3 or decode AAC.** Some distributions ship a
+  reduced ffmpeg. Install a full build, e.g. on Fedora the `ffmpeg` package
+  from [RPM Fusion](https://rpmfusion.org), then run the script again: it
+  keeps the ffmpeg already installed.
+- **ffmpeg can't be installed on CentOS, RHEL, AlmaLinux or Rocky Linux.**
+  ffmpeg comes from [EPEL](https://docs.fedoraproject.org/en-US/epel/getting-started/)
+  there. Enable it, then run the script again.
+- **In an LXC container (e.g. Proxmox), the service fails with
+  `status=226/NAMESPACE`.** The unit's sandboxing needs the container's
+  *nesting* feature. In Proxmox: the container's Options, Features, Nesting.
+
+## Container install
+
+The image `ghcr.io/duddo/speech-shadowing` holds the app and ffmpeg. Each
+release has an image tagged with its version, e.g. `v1.2.3`; `latest` is the
+latest release. The commands below use Podman. Docker takes the same
+commands with `docker` instead of `podman`, except where this guide says
+otherwise.
+
+### The app alone
+
+```sh
+podman run -d --name speech-shadowing --restart always \
+  -p 127.0.0.1:8080:8080 -v speech-shadowing-data:/data \
+  ghcr.io/duddo/speech-shadowing:latest
+```
+
+- The app's data is in the volume `speech-shadowing-data`, mounted on
+  `/data`.
+- The port is published on `127.0.0.1` only: see
+  [Put the app online](#put-the-app-online).
+- To use another port of the host, change the first number, e.g.
+  `-p 127.0.0.1:9090:8080`.
+
+### The app with speech engines
+
+[`deploy/compose.yaml`](../deploy/compose.yaml) runs the app with two
+OpenAI-compatible speech engines:
+
+- `stt`: the [whisper.cpp](https://github.com/ggml-org/whisper.cpp) server
+  with the `small.en` model, for speech-to-text;
+- `tts`: [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI), for
+  text-to-speech.
+
+The engines publish no port: only the app reaches them, on the compose
+network, so voices never leave the machine.
+
+`podman compose` runs a compose provider, which must be installed:
+`podman-compose` or Docker Compose. Then, in an empty folder:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/duddo/speech-shadowing/main/deploy/compose.yaml
+podman compose up -d
+```
+
+- The first start downloads the whisper model (about 500 MB) into a volume.
+  Its log shows no progress until the end.
+- On arm64, edit the `stt` image's tag first: `main-arm64` instead of
+  `main`.
+- To run a given release of the app instead of the latest:
+  `SPEECH_SHADOWING_VERSION=v1.2.3 podman compose up -d`.
+- The volumes are `speech-shadowing_app-data` (the app's data) and
+  `speech-shadowing_stt-models` (the whisper model).
+
+### Start after a reboot
+
+The containers above have the restart policy `always`. Docker starts them
+again after a reboot. Podman has no daemon: it starts them at boot only with
+the `podman-restart` service enabled.
+
+- Containers run with `sudo podman`:
+
+  ```sh
+  sudo systemctl enable podman-restart.service
+  ```
+
+- Containers run by your user (rootless Podman): enable the service for your
+  user, and let your user's services run without a login:
+
+  ```sh
+  systemctl --user enable podman-restart.service
+  sudo loginctl enable-linger "$USER"
+  ```
+
+## Command line
+
+```
+speech-shadowing [serve] [--addr ADDR] [--data-dir DIR]
+speech-shadowing version
+speech-shadowing help
+```
+
+- `serve` runs the web server. It's the default command.
+- `version` prints the version, the commit and the build date.
+- `help` prints the commands and flags.
+
+| Flag of `serve` | Default | Meaning |
+|-----------------|---------|---------|
+| `--addr` | `127.0.0.1:8080` | Address to listen on. |
+| `--data-dir` | `./data` | Data directory, created if missing. |
+
+Nothing else is configured at start: no config file, no environment
+variables.
+
+The native unit runs
+`serve --addr 127.0.0.1:8080 --data-dir /var/lib/speech-shadowing`. To listen
+on another port, override the command in a drop-in
+(`sudo systemctl edit speech-shadowing`):
+
+```ini
+[Service]
+ExecStart=
+ExecStart=/usr/local/bin/speech-shadowing serve --addr 127.0.0.1:9090 --data-dir /var/lib/speech-shadowing
+```
+
+The empty `ExecStart=` clears the unit's own command. A data directory
+elsewhere must also be listed in `ReadWritePaths=`, and belong to the
+`speech-shadowing` user with mode `700`.
+
+The image runs `serve --addr 0.0.0.0:8080 --data-dir /data`: inside a
+container the app must listen on every interface. Choose the host's address
+and port with `-p` instead.
+
+## Put the app online
+
+The app speaks plain HTTP. HTTPS comes from the edge in front of it:
+[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/).
+`cloudflared` runs on the app's machine and connects out to Cloudflare, so no
+port is opened on the router.
+
+1. Add your domain to Cloudflare.
+2. Create a tunnel in Cloudflare's dashboard, and install `cloudflared` on
+   the app's machine with the command the dashboard shows. Cloudflare's guide:
+   [Create a tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/).
+3. Add a published application route to the tunnel: a hostname, e.g.
+   `shadowing.example.org`, and the service URL `http://127.0.0.1:8080`.
+   Write `127.0.0.1`, not `localhost`, which may mean the IPv6 address the
+   app doesn't listen on.
+
+### Don't expose the app's port
+
+Reach the app only through Cloudflare. Keep it on `127.0.0.1`: the default
+`--addr` natively, and `-p 127.0.0.1:...` for containers.
+
+The app takes the visitor's IP address from the `CF-Connecting-IP` header
+that Cloudflare adds, and always trusts it. It uses the address only to limit
+sign-in requests per IP. Anyone who reaches the port directly can fake the
+header and get around that limit.
+
+With a reverse proxy other than Cloudflare, make the proxy remove
+`CF-Connecting-IP` from incoming requests.
+
+### Cloudflare features to keep off
+
+Check that these are off for the app's domain. They set cookies or inject
+scripts into the pages:
+
+- **Bot Fight Mode**: sets the `__cf_bm` cookie. The app sets no cookie on a
+  visitor until they start an exercise.
+- **Web Analytics**: injects a tracking script. The app has no analytics.
+- **Email Address Obfuscation**: rewrites pages and injects a script.
+- **Rocket Loader**: rewrites how pages load their scripts.
+
+## Logs and health
+
+The app logs to standard output, as text. Logs contain no IP addresses,
+nicknames or emails.
+
+| Install | Logs |
+|---------|------|
+| Native | `journalctl -u speech-shadowing` (add `-f` to follow) |
+| Container | `podman logs speech-shadowing` |
+| Compose | `podman compose logs app` |
+
+`/health` answers `200 OK` when the app and its database work, `503`
+otherwise. For monitoring:
+
+```sh
+curl -fsS http://127.0.0.1:8080/health
+```
+
+## Upgrade
+
+The app updates its database on start, when a new version needs it. An older
+version then refuses to start on that database, with
+`database schema version N is newer than this executable's`. To be able to go
+back, back up the data first.
+
+### Back up
+
+The app doesn't make backups: everything is in the data directory. Copy it
+while the app is stopped, or snapshot the whole machine (e.g. in Proxmox).
+
+On a native install:
+
+```sh
+sudo systemctl stop speech-shadowing
+sudo tar -C /var/lib -czf speech-shadowing-backup.tar.gz speech-shadowing
+sudo systemctl start speech-shadowing
+```
+
+In a container, back up the volume while the container is stopped, e.g. with
+`podman volume export speech-shadowing-data -o speech-shadowing-backup.tar`.
+
+### Native
+
+Run the install command again. It installs the latest release, or the one
+you give, keeps the data and restarts the service:
+
+```sh
+curl -fsSL https://github.com/duddo/speech-shadowing/releases/latest/download/install.sh | sudo bash
+```
+
+It prints the old and the new version, e.g.
+`Upgraded: speech-shadowing v1.2.3 -> speech-shadowing v1.3.0`.
+
+### Container
+
+Pull the new image, then replace the container. The data stays in the
+volume.
+
+```sh
+podman pull ghcr.io/duddo/speech-shadowing:latest
+podman rm -f speech-shadowing
+podman run -d --name speech-shadowing --restart always \
+  -p 127.0.0.1:8080:8080 -v speech-shadowing-data:/data \
+  ghcr.io/duddo/speech-shadowing:latest
+```
+
+With the compose example, in its folder:
+
+```sh
+podman compose pull
+podman compose up -d
+```
+
+### Go back to an older version
+
+Stop the app, restore the backup taken before the upgrade, then install the
+older version: natively by passing its tag to the install script, in a
+container by its image tag. On a native install:
+
+```sh
+sudo systemctl stop speech-shadowing
+sudo rm -rf /var/lib/speech-shadowing
+sudo tar -C /var/lib -xzf speech-shadowing-backup.tar.gz
+curl -fsSL https://github.com/duddo/speech-shadowing/releases/download/v1.2.3/install.sh | sudo bash -s -- v1.2.3
+```
