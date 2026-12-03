@@ -41,9 +41,10 @@ services:
     volumes:
       - stt-models:/models
     # The image runs its command with `bash -c`. The first start downloads the
-    # model (~500 MB) into the volume. It goes through /tmp so that a cut-off
-    # download never lands in the volume; the script skips a file that exists,
-    # so a retry deletes what an earlier attempt left there.
+    # model (~500 MB) into the volume. The log shows no progress until the end:
+    # watch /tmp/ggml-small.en.bin grow instead. The download goes through /tmp
+    # so that a cut-off download never lands in the volume; the script skips a
+    # file that exists, so a retry deletes what an earlier attempt left there.
     command:
       - >-
         test -f /models/ggml-small.en.bin
@@ -55,9 +56,12 @@ services:
         --request-path /v1/audio --inference-path /transcriptions
 
   tts:
-    # The model is in the image.
     image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
     restart: unless-stopped
+    environment:
+      # The model is in the image: skip checking it against Hugging Face on
+      # every start, which also stalls the start without internet.
+      DOWNLOAD_MODEL: "false"
 
 volumes:
   app-data:
