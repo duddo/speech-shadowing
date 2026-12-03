@@ -1,0 +1,68 @@
+# Speech Shadowing with speech engines, for Podman or Docker (T07, D161):
+#
+#   podman compose -f deploy/compose.yaml up -d
+#
+# Runs the app image of a release (`latest` by default; pick one with e.g.
+# SPEECH_SHADOWING_VERSION=v1.0.0) and two OpenAI-compatible engines:
+#
+#   stt  whisper.cpp server with the small.en model: speech to text
+#   tts  Kokoro-FastAPI: text to speech
+#
+# The app listens on 127.0.0.1:8080 of the host only. Put the edge in front of
+# it (e.g. Cloudflare Tunnel); don't publish the port (D125). The engines have
+# no published port: only the app reaches them, and voices never leave this
+# machine (D153).
+#
+# Values for the settings panel:
+#   Speech-to-text  endpoint http://stt:8000, model small.en (whisper.cpp
+#                   serves the model it started with and ignores this field)
+#   Voices          endpoint http://tts:8880, model kokoro, voice ids:
+#                   American female af_heart, American male am_michael,
+#                   British female bf_emma, British male bm_george
+# Both servers answer on the OpenAI paths, /v1/audio/transcriptions and
+# /v1/audio/speech.
+
+name: speech-shadowing
+
+services:
+  app:
+    image: ghcr.io/duddo/speech-shadowing:${SPEECH_SHADOWING_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - app-data:/data
+
+  stt:
+    # whisper.cpp publishes daily builds only: `main` for amd64; use
+    # `main-arm64` on arm64.
+    image: ghcr.io/ggml-org/whisper.cpp:main
+    restart: unless-stopped
+    volumes:
+      - stt-models:/models
+    # The image runs its command with `bash -c`. The first start downloads the
+    # model (~500 MB) into the volume. The log shows no progress until the end:
+    # watch /tmp/ggml-small.en.bin grow instead. The download goes through /tmp
+    # so that a cut-off download never lands in the volume; the script skips a
+    # file that exists, so a retry deletes what an earlier attempt left there.
+    command:
+      - >-
+        test -f /models/ggml-small.en.bin
+        || { rm -f /tmp/ggml-small.en.bin
+        && ./models/download-ggml-model.sh small.en /tmp
+        && mv /tmp/ggml-small.en.bin /models/; }
+        && exec whisper-server --model /models/ggml-small.en.bin
+        --host 0.0.0.0 --port 8000
+        --request-path /v1/audio --inference-path /transcriptions
+
+  tts:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
+    restart: unless-stopped
+    environment:
+      # The model is in the image: skip checking it against Hugging Face on
+      # every start, which also stalls the start without internet.
+      DOWNLOAD_MODEL: "false"
+
+volumes:
+  app-data:
+  stt-models:
