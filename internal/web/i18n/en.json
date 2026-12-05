@@ -56,7 +56,7 @@
   "settings.test.need_smtp": "Save the email settings first.",
   "settings.test.need_url": "Save the public URL first: the links and the footer of emails need it.",
   "settings.stt": "Speech-to-text",
-  "settings.stt.note": "The speech-to-text server must run on a machine you control, never on a cloud service: learners' voices must not reach third parties.",
+  "settings.stt.note": "A speech-to-text server you run yourself is advisable.",
   "settings.endpoint": "Server URL",
   "settings.endpoint.hint": "The base address of an OpenAI-compatible server, e.g. http://127.0.0.1:8000.",
   "settings.model": "Model",

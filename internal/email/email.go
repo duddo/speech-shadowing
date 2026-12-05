@@ -126,7 +126,10 @@ func helloName(publicURL string) string {
 func compose(sender, publicURL string, msg Message, now time.Time) []byte {
 	var b bytes.Buffer
 	header := func(name, value string) {
-		b.WriteString(name + ": " + value + "\r\n")
+		b.WriteString(name)
+		b.WriteString(": ")
+		b.WriteString(value)
+		b.WriteString("\r\n")
 	}
 	header("From", (&mail.Address{Name: SiteName, Address: sender}).String())
 	header("To", (&mail.Address{Address: msg.To}).String())

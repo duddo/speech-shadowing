@@ -308,21 +308,6 @@ admin pages says so. Configure them in **Admin → Settings**.
 
 Saving the email settings again turns email off until a new test succeeds.
 
-### Sender domain: SPF and DKIM
-
-Mailboxes trust an email only if the sender's domain allows the provider to
-send for it. Without that, the emails end up in spam or are refused. In the
-DNS of the sender's domain, add the records the provider gives you:
-
-- **SPF**: a `TXT` record that lists the servers allowed to send for the
-  domain, e.g. `v=spf1 include:<provider's domain> ~all`. A domain has only
-  one SPF record: if there is one already, add the provider to it.
-- **DKIM**: usually a `TXT` or `CNAME` record with the provider's public key,
-  so mailboxes can check the emails' signature.
-
-The provider's setup page checks both records. Send the test email again
-once they're in place.
-
 The SMTP password is stored in the database in readable form, since it must
 be sent to the provider. The data directory is readable only by the app's
 user: keep it that way, and in backups too.

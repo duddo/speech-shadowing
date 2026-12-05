@@ -135,7 +135,10 @@ func startFakeSMTP(t *testing.T, implicitTLS, offerSTARTTLS bool) *fakeSMTP {
 			conn = tls.Server(conn, config)
 		}
 		r := bufio.NewReader(conn)
-		reply := func(s string) { io.WriteString(conn, s+"\r\n") }
+		reply := func(s string) {
+			io.WriteString(conn, s)
+			io.WriteString(conn, "\r\n")
+		}
 		var got received
 		reply("220 fake ESMTP")
 		for {
