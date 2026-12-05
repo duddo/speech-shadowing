@@ -93,5 +93,7 @@ configurable; defaults in appendix A (D50).
 
 - **FR-ACC-21**: If an email can't be sent, the person who asked for it sees an
   error and can retry. The failure is logged. A failed invitation keeps the
-  `invited` account, so the admin can resend it (D129).
+  `invited` account, so the admin can resend it (D129). The sign-in email is
+  the exception: it is sent after the reply, and a failure is only logged
+  (D172).
 - **FR-ACC-22**: Emails follow the format and structure in 06.05 (D159).

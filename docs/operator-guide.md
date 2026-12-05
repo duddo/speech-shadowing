@@ -12,6 +12,7 @@ version, and grows with the app.
 - [Put the app online](#put-the-app-online)
 - [Set up](#set-up)
 - [Public URL and email](#public-url-and-email)
+- [Admin sign-in from the command line](#admin-sign-in-from-the-command-line)
 - [Logs and health](#logs-and-health)
 - [Upgrade](#upgrade)
 
@@ -180,18 +181,21 @@ the `podman-restart` service enabled.
 
 ```
 speech-shadowing [serve] [--addr ADDR] [--data-dir DIR]
+speech-shadowing admin-login [--data-dir DIR]
 speech-shadowing version
 speech-shadowing help
 ```
 
 - `serve` runs the web server. It's the default command.
+- `admin-login` prints a sign-in link for the admin: see
+  [Admin sign-in from the command line](#admin-sign-in-from-the-command-line).
 - `version` prints the version, the commit and the build date.
 - `help` prints the commands and flags.
 
-| Flag of `serve` | Default | Meaning |
-|-----------------|---------|---------|
-| `--addr` | `127.0.0.1:8080` | Address to listen on. |
-| `--data-dir` | `./data` | Data directory, created if missing. |
+| Flag | Default | Meaning |
+|------|---------|---------|
+| `--addr` | `127.0.0.1:8080` | Address to listen on (`serve`). |
+| `--data-dir` | `./data` | Data directory (`serve`, `admin-login`). `serve` creates it if missing. |
 
 Nothing else is configured at start: no config file, no environment
 variables.
@@ -311,6 +315,36 @@ Saving the email settings again turns email off until a new test succeeds.
 The SMTP password is stored in the database in readable form, since it must
 be sent to the provider. The data directory is readable only by the app's
 user: keep it that way, and in backups too.
+
+## Admin sign-in from the command line
+
+Authors and the admin sign in with a link sent by email. If the admin can't,
+e.g. because email stopped working, `admin-login` prints a sign-in link for
+the admin. Run it on the app's machine while the app runs, as the app's
+user, with the app's data directory:
+
+```sh
+# Native
+sudo -u speech-shadowing speech-shadowing admin-login --data-dir /var/lib/speech-shadowing
+# Container
+podman exec speech-shadowing speech-shadowing admin-login --data-dir /data
+# Compose
+podman compose exec app speech-shadowing admin-login --data-dir /data
+```
+
+The data directory is readable only by the app's user, so other users can't
+run the command. Inside the container, commands already run as that user.
+
+Open the link in any browser and press **Sign in**. The link works once,
+within 15 minutes (**Admin → Settings → Parameters**, "Recovery link
+validity"). If the public URL isn't set, the command prints only the path,
+e.g. `/auth/IZGOTCEFF6VVGUW45OHVML27FA`: open it on the app's address.
+
+Anyone with the link can sign in as the admin until it's used or expires:
+don't share it. The link appears only in the terminal, never in the logs.
+The log records its use: `signed in with a link purpose=recovery`. A new
+link, from the command or from the sign-in page, replaces the admin's
+previous unused one.
 
 ## Logs and health
 

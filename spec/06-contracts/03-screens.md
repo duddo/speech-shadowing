@@ -9,7 +9,8 @@ text is translated (FR-I18N).
 
 - **Header**: app name (link to home); "My progress" and the nickname (link to
   profile) once a learner exists; "My exercises" and "Sign out" for a signed-in
-  account, plus "Admin" for the admin; the language switch (IT / EN).
+  account, plus "Admin" for the admin; "Sign in" for anyone not signed in
+  (D171); the language switch (IT / EN).
 - **Footer**: link to the About page (`/about`, D86).
 - Mobile first: every screen works at phone width (about 400 px).
 - Style (D90): a classless stylesheet (Pico.css to start), plus one small

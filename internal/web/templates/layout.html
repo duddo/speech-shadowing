@@ -35,6 +35,9 @@
         </form>
       </li>
       {{- end}}
+      {{- if and (not .Account) (not .SetupMode)}}
+      <li><a href="/sign-in">{{t "nav.sign_in"}}</a></li>
+      {{- end}}
       {{- if not .SetupMode}}
       <li>
         <form class="lang-switch" method="post" action="/lang">

@@ -1,0 +1,14 @@
+{{define "main"}}
+{{- if .Data.Valid}}
+<h1>{{t "auth.title"}}</h1>
+<p>{{t "auth.intro"}}</p>
+{{/* Only pressing the button uses the link: loading this page doesn't (FR-ACC-07). */}}
+<form method="post">
+  <button>{{t "auth.submit"}}</button>
+</form>
+{{- else}}
+<h1>{{t "auth.invalid.title"}}</h1>
+<p>{{t "auth.invalid.text"}}</p>
+<p><a href="/sign-in">{{t "auth.new_link"}}</a></p>
+{{- end}}
+{{end}}

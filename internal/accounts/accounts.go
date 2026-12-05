@@ -1,5 +1,6 @@
-// Package accounts holds the author and admin accounts and their sessions
-// (04.07 ACC). Accounts are separate from learners (FR-ACC-02).
+// Package accounts holds the author and admin accounts, their sessions and
+// their sign-in links (04.07 ACC). Accounts are separate from learners
+// (FR-ACC-02).
 package accounts
 
 import (
