@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/duddo/speech-shadowing/internal/accounts"
+	"github.com/duddo/speech-shadowing/internal/settings"
 )
 
 // do sends a request to h, from the site itself, with the session cookie if
@@ -41,6 +42,10 @@ func sessionToken(rec *httptest.ResponseRecorder) string {
 }
 
 const setupInProgress = "<h1>Setup in progress</h1>"
+
+// defaultLifetime is the session lifetime of a new app: a session created
+// with it isn't renewed by the next request.
+var defaultLifetime = settings.DefaultParams().SessionLifetime()
 
 func TestSetup(t *testing.T) {
 	db := newTestDB(t)
@@ -163,7 +168,7 @@ func TestRoleChecks(t *testing.T) {
 			}
 			id, _ = res.LastInsertId()
 		}
-		token, err := accounts.NewSession(ctx, db, id, now)
+		token, err := accounts.NewSession(ctx, db, id, now, defaultLifetime)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -217,7 +222,7 @@ func TestRoleChecks(t *testing.T) {
 
 func TestSignOut(t *testing.T) {
 	h, db := newHandlerDB(t)
-	token, err := accounts.NewSession(context.Background(), db, 1, time.Now())
+	token, err := accounts.NewSession(context.Background(), db, 1, time.Now(), defaultLifetime)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,7 +240,7 @@ func TestSignOut(t *testing.T) {
 
 func TestSessionCookie(t *testing.T) {
 	rec := httptest.NewRecorder()
-	setSessionCookie(rec, "TOKEN")
+	setSessionCookie(rec, "TOKEN", 30*24*time.Hour)
 	want := "session=TOKEN; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax"
 	if got := rec.Header().Get("Set-Cookie"); got != want {
 		t.Errorf("Set-Cookie %q, want %q", got, want)

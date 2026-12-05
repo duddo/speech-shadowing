@@ -95,7 +95,8 @@ func (a *app) createAdmin(w http.ResponseWriter, r *http.Request) {
 		a.serverError(w, r, err)
 		return
 	}
-	token, err := accounts.NewSession(ctx, tx, id, now)
+	lifetime := a.settings.Get().Params.SessionLifetime()
+	token, err := accounts.NewSession(ctx, tx, id, now, lifetime)
 	if err != nil {
 		a.serverError(w, r, err)
 		return
@@ -107,6 +108,6 @@ func (a *app) createAdmin(w http.ResponseWriter, r *http.Request) {
 
 	a.setupDone.Store(true)
 	a.logger.Info("setup finished: admin account created")
-	setSessionCookie(w, token)
+	setSessionCookie(w, token, lifetime)
 	http.Redirect(w, r, "/admin/settings", http.StatusSeeOther)
 }

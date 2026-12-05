@@ -15,12 +15,14 @@ import (
 // separate from the learner cookie.
 const sessionCookie = "session"
 
-func setSessionCookie(w http.ResponseWriter, token string) {
+// setSessionCookie sets the session cookie, to last as long as the session
+// in the database.
+func setSessionCookie(w http.ResponseWriter, token string, lifetime time.Duration) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     sessionCookie,
 		Value:    token,
 		Path:     "/",
-		MaxAge:   int(accounts.SessionLifetime / time.Second),
+		MaxAge:   int(lifetime / time.Second),
 		Secure:   true,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
@@ -57,7 +59,8 @@ func (a *app) loadSession(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		acc, renewed, err := accounts.SessionAccount(r.Context(), a.db, c.Value, time.Now())
+		lifetime := a.settings.Get().Params.SessionLifetime()
+		acc, renewed, err := accounts.SessionAccount(r.Context(), a.db, c.Value, time.Now(), lifetime)
 		switch {
 		case errors.Is(err, accounts.ErrNoSession):
 			clearSessionCookie(w)
@@ -66,7 +69,7 @@ func (a *app) loadSession(next http.Handler) http.Handler {
 			return
 		default:
 			if renewed {
-				setSessionCookie(w, c.Value)
+				setSessionCookie(w, c.Value, lifetime)
 			}
 			r = r.WithContext(context.WithValue(r.Context(), accountKey{}, acc))
 		}

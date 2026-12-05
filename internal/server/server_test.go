@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"html/template"
 	"io"
 	"log/slog"
@@ -270,7 +271,8 @@ func TestLanguageSwitch(t *testing.T) {
 	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/exercises/3?q=a" {
 		t.Errorf("switch: status %d, Location %q; want 303 back to /exercises/3?q=a", rec.Code, rec.Header().Get("Location"))
 	}
-	want := "lang=it; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax"
+	// 12 months, the default (D141).
+	want := fmt.Sprintf("lang=it; Path=/; Max-Age=%d; HttpOnly; Secure; SameSite=Lax", monthsInSeconds(time.Now(), 12))
 	if got := rec.Header().Get("Set-Cookie"); got != want {
 		t.Errorf("switch: Set-Cookie %q, want %q", got, want)
 	}

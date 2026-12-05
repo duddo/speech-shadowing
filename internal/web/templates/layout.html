@@ -50,6 +50,9 @@
   </nav>
 </header>
 <main>
+{{- if .EmailBanner}}
+<p class="banner" role="status">{{t "banner.email"}}</p>
+{{- end}}
 {{- template "main" .}}
 </main>
 </body>

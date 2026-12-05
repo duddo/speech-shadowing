@@ -20,6 +20,7 @@ import (
 	"github.com/duddo/speech-shadowing/internal/accounts"
 	"github.com/duddo/speech-shadowing/internal/database"
 	"github.com/duddo/speech-shadowing/internal/i18n"
+	"github.com/duddo/speech-shadowing/internal/settings"
 	"github.com/duddo/speech-shadowing/internal/web"
 )
 
@@ -106,10 +107,11 @@ func Handler(ctx context.Context, logger *slog.Logger, db *sql.DB) (http.Handler
 
 // app holds what the handlers share.
 type app struct {
-	logger  *slog.Logger
-	db      *sql.DB
-	catalog *i18n.Catalog
-	pages   *pages
+	logger   *slog.Logger
+	db       *sql.DB
+	catalog  *i18n.Catalog
+	pages    *pages
+	settings *settings.Store
 
 	// setupDone is false until the admin account exists (D127). Once true,
 	// it stays true: the admin can't be deleted.
@@ -128,7 +130,11 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB) (*app, error) 
 	if err != nil {
 		return nil, err
 	}
-	a := &app{logger: logger, db: db, catalog: catalog, pages: pages}
+	store, err := settings.Load(ctx, db)
+	if err != nil {
+		return nil, err
+	}
+	a := &app{logger: logger, db: db, catalog: catalog, pages: pages, settings: store}
 	done, err := accounts.AdminExists(ctx, db)
 	if err != nil {
 		return nil, fmt.Errorf("check setup: %w", err)
@@ -146,14 +152,16 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB) (*app, error) 
 func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.home)
-	mux.HandleFunc("POST /lang", setLang(a.catalog))
+	mux.HandleFunc("POST /lang", a.setLang)
 	mux.HandleFunc("GET /health", health(a.logger, a.db))
 	mux.Handle("GET /static/", http.StripPrefix("/static", staticFiles()))
 
 	mux.HandleFunc("GET /setup/{secret}", a.setupPage)
 	mux.HandleFunc("POST /setup/{secret}", a.createAdmin)
 	mux.Handle("POST /sign-out", a.requireAccount(a.signOut))
-	mux.Handle("GET /admin/settings", a.requireAdmin(a.settings))
+	mux.Handle("GET /admin/settings", a.requireAdmin(a.settingsPage))
+	mux.Handle("POST /admin/settings/{group}", a.requireAdmin(a.saveSettings))
+	mux.Handle("POST /admin/settings/smtp/test", a.requireAdmin(a.testEmail))
 
 	mux.HandleFunc("/", a.notFound) // everything else
 
@@ -163,13 +171,6 @@ func (a *app) routes() http.Handler {
 
 func (a *app) home(w http.ResponseWriter, r *http.Request) {
 	a.render(w, r, http.StatusOK, "home", nil)
-}
-
-// settings is the settings panel, S14, where the admin lands after setup
-// (FR-ACC-18). For now it only asks to set the public URL and configure
-// email; T10 adds the settings themselves.
-func (a *app) settings(w http.ResponseWriter, r *http.Request) {
-	a.render(w, r, http.StatusOK, "settings", nil)
 }
 
 // health reports whether the app and the database work: 200 if they do,
@@ -238,13 +239,27 @@ type view struct {
 	// SetupMode is true until setup is finished. The layout then hides the
 	// language switch: POST /lang would show "setup in progress" too.
 	SetupMode bool
-	Data      any // the page's own data
+	// EmailBanner: an admin page, while email features are disabled
+	// (FR-ACC-19, S14).
+	EmailBanner bool
+	Data        any // the page's own data
 }
 
 // render writes a full page in the request's language, with the given
-// status. It renders into a buffer first, so a template error gives a clean
-// 500 instead of half a page.
+// status.
 func (a *app) render(w http.ResponseWriter, r *http.Request, status int, name string, data any) {
+	a.execute(w, r, status, name, "layout", data)
+}
+
+// renderFragment writes only the template block of a page, for htmx
+// (D83).
+func (a *app) renderFragment(w http.ResponseWriter, r *http.Request, status int, page, block string, data any) {
+	a.execute(w, r, status, page, block, data)
+}
+
+// execute writes the template block of a page. It renders into a buffer
+// first, so a template error gives a clean 500 instead of half a page.
+func (a *app) execute(w http.ResponseWriter, r *http.Request, status int, name, block string, data any) {
 	lang := requestLang(a.catalog, r)
 	v := view{
 		Lang:      lang,
@@ -255,9 +270,11 @@ func (a *app) render(w http.ResponseWriter, r *http.Request, status int, name st
 	}
 	if acc, ok := signedIn(r); ok {
 		v.Account = &acc
+		v.EmailBanner = acc.IsAdmin() && strings.HasPrefix(r.URL.Path, "/admin/") &&
+			!a.settings.Get().EmailReady()
 	}
 	var buf bytes.Buffer
-	if err := a.pages.byLang[lang.Code][name].ExecuteTemplate(&buf, "layout", v); err != nil {
+	if err := a.pages.byLang[lang.Code][name].ExecuteTemplate(&buf, block, v); err != nil {
 		slog.Error("render page", "page", name, "lang", lang.Code, "err", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
