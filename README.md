@@ -1,12 +1,16 @@
 # Speech Shadowing
 
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fspeechshadowing.eu&label=speechshadowing.eu)](https://speechshadowing.eu)
 [![CI](https://github.com/duddo/speech-shadowing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/duddo/speech-shadowing/actions/workflows/ci.yml?query=branch%3Amain)
 [![Release](https://img.shields.io/github/v/release/duddo/speech-shadowing)](https://github.com/duddo/speech-shadowing/releases/latest)
 [![Licence](https://img.shields.io/github/license/duddo/speech-shadowing)](LICENSE)
 [![Go version](https://img.shields.io/github/go-mod/go-version/duddo/speech-shadowing)](go.mod)
+[![Milestone](https://img.shields.io/github/milestones/progress/duddo/speech-shadowing/2)](https://github.com/duddo/speech-shadowing/milestone/2)
 
 A web app to practise English pronunciation by *shadowing*: listen to a
 native speaker, repeat right away, and see how close you got.
+
+**Official site**: <https://speechshadowing.eu>
 
 The app plays a sentence, records the learner and scores the words it heard.
 Learners need no account: a nickname is enough. Recordings are deleted right

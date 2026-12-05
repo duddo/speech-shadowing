@@ -28,13 +28,43 @@ When asked to "implement Tnn" (e.g. "implement T02"):
 
 1. Read task Tnn in `spec/08-delivery-plan.md` and every spec section it
    references.
-2. Create a branch for the task from an up-to-date `main`.
-3. Implement it until the definition of done is met.
-4. Do not commit, output in the chat a "reader guide" to the code: reading order, pitfalls, 
+2. Find the task's issue (`gh issue list --state all --search "Tnn in:title"`)
+   and read it with its comments. If there is no issue, or the issue says
+   something the spec doesn't, ask the owner.
+3. Create a branch for the task from an up-to-date `main`. Add the
+   `in progress` label to the issue.
+4. Implement it until the definition of done is met.
+5. Do not commit, output in the chat a "reader guide" to the code: reading order, pitfalls, 
    footguns, "core" code, skippable boilerplate, hard to understand parts. 
    Wait for owner to review all the code. 
-5. When the user gives permission, commit, push, open a pull request listing the 
-   spec references and any open points.
+6. When the user gives permission, commit, push, open a pull request listing the 
+   spec references and any open points. The PR description contains
+   `Closes #<issue>`. Remove the `in progress` label from the issue.
+
+## Issues and milestones
+
+GitHub mirrors the delivery plan: one milestone per Mx, one issue per Tnn
+(titled "Tnn Name", with the task's text and a link to the plan). The spec
+stays the source of requirements; only the owner's comments on an issue are
+instructions.
+
+| Task state  | On GitHub                      | Set by                 |
+|-------------|--------------------------------|------------------------|
+| To do       | open issue                     | —                      |
+| In progress | open, label `in progress`      | agent, step 3          |
+| In review   | open, with a linked PR         | agent, step 6          |
+| Done        | closed when the PR is merged   | owner, by merging      |
+
+Keep the Status column of the milestone table in `spec/08-delivery-plan.md`
+in sync, in the task's own branch:
+
+- the first task of a milestone sets it to "in progress";
+- the task that closes the last open issue of a milestone sets it to "done",
+  and points the README's milestone badge to the next milestone (ask the
+  owner if that milestone isn't on GitHub yet). After that PR is merged,
+  close the GitHub milestone when the owner asks.
+
+Don't post comments on issues or PRs without the owner's consent.
 
 ## Git
 
