@@ -18,11 +18,6 @@ const (
 	RoleAdmin  = "admin"
 )
 
-// SessionLifetime is how long a session lasts after its last use: 30 days
-// (FR-ACC-09, D25, D141). It is an appendix A parameter; T10 makes it
-// configurable.
-const SessionLifetime = 30 * 24 * time.Hour
-
 // renewEvery is how often a session in use is renewed. Renewing on every
 // request would write to the database on every request; once an hour moves
 // the expiry by at most an hour.
@@ -102,15 +97,15 @@ func CreateAdmin(ctx context.Context, db DBTX, email string, now time.Time) (int
 	return res.LastInsertId()
 }
 
-// NewSession signs an account in: it creates a session valid for
-// SessionLifetime and returns its token, for the session cookie. Only the
-// token's hash is stored (FR-ACC-09, NFR-SEC-02).
-func NewSession(ctx context.Context, db DBTX, accountID int64, now time.Time) (string, error) {
+// NewSession signs an account in: it creates a session valid for lifetime
+// (the appendix A parameter) and returns its token, for the session cookie.
+// Only the token's hash is stored (FR-ACC-09, NFR-SEC-02).
+func NewSession(ctx context.Context, db DBTX, accountID int64, now time.Time, lifetime time.Duration) (string, error) {
 	token := rand.Text() // 130 random bits
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO account_sessions (token_hash, account_id, created_at, expires_at)
 		VALUES (?, ?, ?, ?)`,
-		hash(token), accountID, now.Unix(), now.Add(SessionLifetime).Unix())
+		hash(token), accountID, now.Unix(), now.Add(lifetime).Unix())
 	if err != nil {
 		return "", err
 	}
@@ -122,9 +117,11 @@ func NewSession(ctx context.Context, db DBTX, accountID int64, now time.Time) (s
 // account isn't active.
 //
 // A session is renewed on use (FR-ACC-09, D141), at most once every
-// renewEvery: when renewed is true, the session lasts SessionLifetime from
-// now, and the cookie must be set again with that lifetime.
-func SessionAccount(ctx context.Context, db DBTX, token string, now time.Time) (acc Account, renewed bool, err error) {
+// renewEvery: when renewed is true, the session lasts lifetime from now,
+// and the cookie must be set again with that lifetime. A session that would
+// last longer than lifetime, because the parameter was lowered, is
+// shortened the same way.
+func SessionAccount(ctx context.Context, db DBTX, token string, now time.Time, lifetime time.Duration) (acc Account, renewed bool, err error) {
 	var expiresAt int64
 	err = db.QueryRowContext(ctx, `
 		SELECT a.id, a.email, a.role, s.expires_at
@@ -137,11 +134,13 @@ func SessionAccount(ctx context.Context, db DBTX, token string, now time.Time) (
 	if err != nil {
 		return Account{}, false, err
 	}
-	renewed = time.Unix(expiresAt, 0).Before(now.Add(SessionLifetime - renewEvery))
+	target := now.Add(lifetime)
+	expires := time.Unix(expiresAt, 0)
+	renewed = expires.Before(target.Add(-renewEvery)) || expires.After(target)
 	if renewed {
 		_, err = db.ExecContext(ctx,
 			"UPDATE account_sessions SET expires_at = ? WHERE token_hash = ?",
-			now.Add(SessionLifetime).Unix(), hash(token))
+			target.Unix(), hash(token))
 		if err != nil {
 			return Account{}, false, err
 		}

@@ -1,4 +1,181 @@
 {{define "main"}}
+{{- $d := .Data}}
 <h1>{{t "settings.title"}}</h1>
-<p>{{t "settings.next"}}</p>
+
+<section id="general">
+  <h2>{{t "settings.general"}}</h2>
+  {{- template "saved" eq $d.Saved "general"}}
+  <form method="post" action="/admin/settings/general">
+    <label>
+      {{t "settings.public_url"}}
+      <input type="url" name="public_url" value="{{index $d.Values "public_url"}}" placeholder="https://shadowing.example.org"
+        {{- template "invalid" index $d.Errors "public_url"}}>
+      {{- template "field-error" index $d.Errors "public_url"}}
+      <small>{{t "settings.public_url.hint"}}</small>
+    </label>
+    <button>{{t "settings.save"}}</button>
+  </form>
+</section>
+
+<section id="smtp">
+  <h2>{{t "settings.smtp"}}</h2>
+  {{- template "saved" eq $d.Saved "smtp"}}
+  <form method="post" action="/admin/settings/smtp">
+    <label>
+      {{t "settings.smtp.host"}}
+      <input name="smtp_host" value="{{index $d.Values "smtp_host"}}" placeholder="smtp.example.org" required
+        {{- template "invalid" index $d.Errors "smtp_host"}}>
+      {{- template "field-error" index $d.Errors "smtp_host"}}
+    </label>
+    <label>
+      {{t "settings.smtp.security"}}
+      <select name="smtp_security">
+        <option value="starttls"{{if eq (index $d.Values "smtp_security") "starttls"}} selected{{end}}>{{t "settings.smtp.starttls"}}</option>
+        <option value="tls"{{if eq (index $d.Values "smtp_security") "tls"}} selected{{end}}>{{t "settings.smtp.tls"}}</option>
+      </select>
+    </label>
+    <label>
+      {{t "settings.smtp.port"}}
+      <input type="number" name="smtp_port" value="{{index $d.Values "smtp_port"}}" min="1" max="65535" required
+        {{- template "invalid" index $d.Errors "smtp_port"}}>
+      {{- template "field-error" index $d.Errors "smtp_port"}}
+    </label>
+    <label>
+      {{t "settings.smtp.user"}}
+      <input name="smtp_user" value="{{index $d.Values "smtp_user"}}" autocomplete="off">
+    </label>
+    <label>
+      {{t "settings.smtp.password"}}
+      <input type="password" name="smtp_password" autocomplete="new-password">
+      {{- template "secret" (index $d.SecretSet "smtp_password")}}
+    </label>
+    <label>
+      {{t "settings.smtp.sender"}}
+      <input type="email" name="smtp_sender" value="{{index $d.Values "smtp_sender"}}" placeholder="no-reply@example.org" required
+        {{- template "invalid" index $d.Errors "smtp_sender"}}>
+      {{- template "field-error" index $d.Errors "smtp_sender"}}
+      <small>{{t "settings.smtp.sender.hint"}}</small>
+    </label>
+    <button>{{t "settings.save"}}</button>
+  </form>
+  {{- template "smtp-test" .}}
+</section>
+
+<section id="stt">
+  <h2>{{t "settings.stt"}}</h2>
+  <p>{{t "settings.stt.note"}}</p>
+  {{- template "saved" eq $d.Saved "stt"}}
+  <form method="post" action="/admin/settings/stt">
+    <label>
+      {{t "settings.endpoint"}}
+      <input type="url" name="stt_endpoint" value="{{index $d.Values "stt_endpoint"}}" placeholder="http://127.0.0.1:8000"
+        {{- template "invalid" index $d.Errors "stt_endpoint"}}>
+      {{- template "field-error" index $d.Errors "stt_endpoint"}}
+      <small>{{t "settings.endpoint.hint"}}</small>
+    </label>
+    <label>
+      {{t "settings.model"}}
+      <input name="stt_model" value="{{index $d.Values "stt_model"}}">
+    </label>
+    <label>
+      {{t "settings.api_key"}}
+      <input type="password" name="stt_api_key" autocomplete="new-password">
+      {{- template "secret" (index $d.SecretSet "stt_api_key")}}
+    </label>
+    <button>{{t "settings.save"}}</button>
+  </form>
+</section>
+
+<section id="tts">
+  <h2>{{t "settings.tts"}}</h2>
+  {{- template "saved" eq $d.Saved "tts"}}
+  <form method="post" action="/admin/settings/tts">
+    {{- range $d.Voices}}
+    <fieldset>
+      <legend>{{t (printf "voice.%s" .)}}</legend>
+      <label>
+        {{t "settings.endpoint"}}
+        <input type="url" name="{{.}}.endpoint" value="{{index $d.Values (printf "%s.endpoint" .)}}" placeholder="http://127.0.0.1:8880"
+          {{- template "invalid" index $d.Errors (printf "%s.endpoint" .)}}>
+        {{- template "field-error" index $d.Errors (printf "%s.endpoint" .)}}
+      </label>
+      <label>
+        {{t "settings.model"}}
+        <input name="{{.}}.model" value="{{index $d.Values (printf "%s.model" .)}}">
+      </label>
+      <label>
+        {{t "settings.voice_id"}}
+        <input name="{{.}}.voice_id" value="{{index $d.Values (printf "%s.voice_id" .)}}">
+      </label>
+      <label>
+        {{t "settings.api_key"}}
+        <input type="password" name="{{.}}.api_key" autocomplete="new-password">
+        {{- template "secret" (index $d.SecretSet (printf "%s.api_key" .))}}
+      </label>
+    </fieldset>
+    {{- end}}
+    <button>{{t "settings.save"}}</button>
+  </form>
+</section>
+
+<section id="parameters">
+  <h2>{{t "settings.parameters"}}</h2>
+  {{- template "saved" eq $d.Saved "parameters"}}
+  <form method="post" action="/admin/settings/parameters">
+    {{- range $d.Params}}
+    <label>
+      {{t (printf "param.%s" .Key)}}{{if .Unit}} ({{t (printf "unit.%s" .Unit)}}){{end}}
+      <input type="number" name="{{.Key}}" value="{{.Value}}" min="{{.Min}}" max="{{.Max}}" step="{{.Step}}" required
+        {{- template "invalid" index $d.Errors .Key}}>
+      {{- template "field-error" index $d.Errors .Key}}
+      <small>{{t "settings.param.hint" "default" .Default "min" .Min "max" .Max}}</small>
+    </label>
+    {{- end}}
+    <button>{{t "settings.save"}}</button>
+  </form>
+</section>
 {{end}}
+
+{{/* The test email (FR-ACC-19): replaced in place by htmx after a failure. */}}
+{{define "smtp-test"}}
+{{- $d := .Data}}
+<div id="smtp-test">
+  <h3>{{t "settings.test.title"}}</h3>
+  {{- if $d.TestError}}
+  <p role="alert">{{t "settings.test.failed_because" "error" $d.TestError}}</p>
+  {{- else if $d.TestFailed}}
+  <p role="alert">{{t "settings.test.failed"}}</p>
+  {{- else if $d.SMTPTested}}
+  <p role="status">{{t "settings.test.ok"}}</p>
+  {{- end}}
+  {{- if not $d.SMTPConfigured}}
+  <p>{{t "settings.test.need_smtp"}}</p>
+  {{- else if not $d.PublicURLSet}}
+  <p>{{t "settings.test.need_url"}}</p>
+  {{- else}}
+  <form method="post" action="/admin/settings/smtp/test"
+    hx-post="/admin/settings/smtp/test" hx-target="#smtp-test" hx-swap="outerHTML" hx-disabled-elt="find button">
+    <p>{{t "settings.test.to" "email" $d.AdminEmail}}</p>
+    <button>{{t "settings.test.send"}}</button>
+  </form>
+  {{- end}}
+</div>
+{{- end}}
+
+{{/* "Saved", after a group's save. The argument: whether it was this group. */}}
+{{define "saved"}}{{if .}}
+  <p role="status">{{t "settings.saved"}}</p>
+{{- end}}{{end}}
+
+{{/* A secret's note: the stored value is kept if the field is left empty (S14). */}}
+{{define "secret"}}{{if .}}
+      <small>{{t "settings.secret.stored"}}</small>
+{{- end}}{{end}}
+
+{{/* The attributes of an invalid field. The argument: its FieldError. */}}
+{{define "invalid"}}{{if .Key}} aria-invalid="true" aria-describedby="err-{{.Field}}"{{end}}{{end}}
+
+{{/* The message of an invalid field. The argument: its FieldError. */}}
+{{define "field-error"}}{{if .Key}}
+      <small id="err-{{.Field}}">{{t .Key "min" .Min "max" .Max "step" .Step}}</small>
+{{- end}}{{end}}

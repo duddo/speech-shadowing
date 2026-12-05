@@ -42,6 +42,8 @@ func TestCreateAdminOnce(t *testing.T) {
 	}
 }
 
+const lifetime = 30 * 24 * time.Hour
+
 func TestSessionLifetime(t *testing.T) {
 	db := newTestDB(t)
 	ctx := context.Background()
@@ -50,14 +52,14 @@ func TestSessionLifetime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	token, err := NewSession(ctx, db, id, t0)
+	token, err := NewSession(ctx, db, id, t0, lifetime)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	check := func(name string, now time.Time, wantRenewed bool, wantErr error) {
 		t.Helper()
-		acc, renewed, err := SessionAccount(ctx, db, token, now)
+		acc, renewed, err := SessionAccount(ctx, db, token, now, lifetime)
 		if !errors.Is(err, wantErr) || renewed != wantRenewed {
 			t.Errorf("%s: renewed %v, err %v; want %v, %v", name, renewed, err, wantRenewed, wantErr)
 		}
@@ -68,21 +70,21 @@ func TestSessionLifetime(t *testing.T) {
 	check("just signed in", t0.Add(time.Minute), false, nil)
 	check("after two hours: renewed", t0.Add(2*time.Hour), true, nil)
 	// Renewed at t0+2h, so it lasts until t0+2h+30d, past the first expiry.
-	check("after 30 days", t0.Add(SessionLifetime+time.Hour), true, nil)
-	check("30 days after the last use", t0.Add(2*SessionLifetime+2*time.Hour), false, ErrNoSession)
+	check("after 30 days", t0.Add(lifetime+time.Hour), true, nil)
+	check("30 days after the last use", t0.Add(2*lifetime+2*time.Hour), false, ErrNoSession)
 
-	if _, _, err := SessionAccount(ctx, db, "unknown", t0); !errors.Is(err, ErrNoSession) {
+	if _, _, err := SessionAccount(ctx, db, "unknown", t0, lifetime); !errors.Is(err, ErrNoSession) {
 		t.Errorf("unknown token: err %v, want ErrNoSession", err)
 	}
 
-	token, err = NewSession(ctx, db, id, t0)
+	token, err = NewSession(ctx, db, id, t0, lifetime)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := EndSession(ctx, db, token); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := SessionAccount(ctx, db, token, t0); !errors.Is(err, ErrNoSession) {
+	if _, _, err := SessionAccount(ctx, db, token, t0, lifetime); !errors.Is(err, ErrNoSession) {
 		t.Errorf("after EndSession: err %v, want ErrNoSession", err)
 	}
 }

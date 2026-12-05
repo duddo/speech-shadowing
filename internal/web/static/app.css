@@ -26,3 +26,10 @@
   background: transparent;
   color: inherit;
 }
+
+/* A notice at the top of a page, e.g. "email isn't set up yet" (S14). */
+.banner {
+  padding: 0.75rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: 0.25rem;
+}

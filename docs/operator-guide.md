@@ -11,6 +11,7 @@ version, and grows with the app.
 - [Command line](#command-line)
 - [Put the app online](#put-the-app-online)
 - [Set up](#set-up)
+- [Public URL and email](#public-url-and-email)
 - [Logs and health](#logs-and-health)
 - [Upgrade](#upgrade)
 
@@ -283,6 +284,33 @@ The setup path changes at every start until setup is done, so take it from
 the latest start. Anyone with the path can become the admin: don't share it.
 Once the admin exists, the path stops working, and the log no longer shows
 one.
+
+## Public URL and email
+
+The app sends emails for sign-in links and invitations. Until the public URL
+is set and a test email succeeds, both are disabled, and a banner on the
+admin pages says so. Configure them in **Admin → Settings**.
+
+1. **General**: the public URL, the address people use, e.g.
+   `https://shadowing.example.org`. Links in emails start with it.
+2. **Email (SMTP)**: the server of an email provider. Any provider that
+   offers SMTP works.
+   - **Security**: STARTTLS (usually port 587) or TLS (usually port 465), as
+     the provider says. Unencrypted SMTP isn't offered.
+   - **User name** and **password**: from the provider. Leave the user name
+     empty if the server needs none.
+   - **Sender address**: the address emails come from, with the name
+     "Speech Shadowing". Use a no-reply address on your own domain, e.g.
+     `no-reply@example.org`: no mailbox is needed, since the emails ask mail
+     apps not to send automatic replies.
+3. Press **Send test email**. It goes to the admin's address. If it fails,
+   the page says why.
+
+Saving the email settings again turns email off until a new test succeeds.
+
+The SMTP password is stored in the database in readable form, since it must
+be sent to the provider. The data directory is readable only by the app's
+user: keep it that way, and in backups too.
 
 ## Logs and health
 
