@@ -40,6 +40,14 @@ When asked to "implement Tnn" (e.g. "implement T02"):
 6. When the user gives permission, commit, push, open a pull request listing the 
    spec references and any open points. The PR description contains
    `Closes #<issue>`. Remove the `in progress` label from the issue.
+7. With the same permission, publish a test build (D169): tag the PR's last
+   commit `v<version>-tNN.<build>` and push the tag, e.g. `v0.0.1-t09.1`
+   (version: the current one, now `v0.0.1`; build: from 1). The release
+   workflow publishes a prerelease with the binaries and the image. When it
+   has succeeded, add the install command to the PR description:
+   `curl -fsSL https://github.com/duddo/speech-shadowing/releases/download/<tag>/install.sh | sudo bash -s -- <tag>`.
+   After new commits on the PR, a new build takes the next number, with the
+   owner's permission.
 
 ## Issues and milestones
 
@@ -73,3 +81,4 @@ Don't post comments on issues or PRs without the owner's consent.
 - Commit messages are in English (NFR-MNT-01).
 - Never commit to `main`; work on the task's branch.
 - Never commit or push without asking consent to owner first.
+- Never move or delete a tag: a new build gets a new tag.
