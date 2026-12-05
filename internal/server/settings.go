@@ -278,7 +278,7 @@ func (a *app) testEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	srv := email.Server{SMTP: s.SMTP, PublicURL: s.General.PublicURL, Timeout: s.Params.ExternalTimeout()}
-	err = email.Send(r.Context(), srv, email.Message{To: acc.Email, Subject: subject, Body: body})
+	err = a.sendEmail(r.Context(), srv, email.Message{To: acc.Email, Subject: subject, Body: body})
 	if err != nil {
 		a.logger.Warn("test email failed", "err", email.Redact(err.Error()))
 		if htmx {

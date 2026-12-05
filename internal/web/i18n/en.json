@@ -9,6 +9,7 @@
 
   "nav.admin": "Admin",
   "nav.sign_out": "Sign out",
+  "nav.sign_in": "Sign in",
 
   "setup.title": "Set up Speech Shadowing",
   "setup.intro": "Enter the email address of the administrator. The account is created and signed in without sending an email.",
@@ -18,6 +19,22 @@
 
   "setup_progress.title": "Setup in progress",
   "setup_progress.text": "The site isn't ready yet. Please come back later.",
+
+  "sign_in.title": "Sign in",
+  "sign_in.intro": "Authors and the admin sign in with a link sent by email.",
+  "sign_in.email": "Email",
+  "sign_in.email_invalid": "Enter a valid email address, e.g. name@example.org.",
+  "sign_in.submit": "Send link",
+  "sign_in.sent": "If this email belongs to an account, we've sent a link.",
+  "sign_in.limited": "Too many requests, try later.",
+  "sign_in.unavailable": "Sign-in by email is not available yet.",
+
+  "auth.title": "Sign in",
+  "auth.intro": "Press the button to sign in on this browser.",
+  "auth.submit": "Sign in",
+  "auth.invalid.title": "This link doesn't work",
+  "auth.invalid.text": "It has expired or has already been used.",
+  "auth.new_link": "Send a new link",
 
   "settings.title": "Settings",
 
@@ -120,5 +137,7 @@
   "param.upload_max_mb": "Upload size limit (recordings)",
 
   "email.test.subject": "Test email from Speech Shadowing",
-  "email.test.body": "The email settings of Speech Shadowing work."
+  "email.test.body": "The email settings of Speech Shadowing work.",
+  "email.sign_in.subject": "Your sign-in link",
+  "email.sign_in.body": "To sign in to Speech Shadowing, open this link:\n\n{link}\n\nIt works once, within {minutes} minutes. The page it opens has a \"Sign in\" button: press it to sign in.\n\nIf you didn't ask for this link, ignore this email: nothing changes."
 }

@@ -9,6 +9,7 @@
 
   "nav.admin": "Admin",
   "nav.sign_out": "Esci",
+  "nav.sign_in": "Accedi",
 
   "setup.title": "Configura Speech Shadowing",
   "setup.intro": "Inserisci l'indirizzo email dell'amministratore. L'account viene creato e login attivo. Nessuna email inviata.",
@@ -18,6 +19,22 @@
 
   "setup_progress.title": "Configurazione in corso",
   "setup_progress.text": "Il sito non è ancora pronto. Torna più tardi.",
+
+  "sign_in.title": "Accedi",
+  "sign_in.intro": "Autori e amministratore accedono con un link inviato per email.",
+  "sign_in.email": "Email",
+  "sign_in.email_invalid": "Inserisci un indirizzo email valido, ad esempio nome@example.org.",
+  "sign_in.submit": "Invia link",
+  "sign_in.sent": "Se questa email appartiene a un account, ti abbiamo inviato un link.",
+  "sign_in.limited": "Troppe richieste, riprova più tardi.",
+  "sign_in.unavailable": "L'accesso via email non è ancora disponibile.",
+
+  "auth.title": "Accedi",
+  "auth.intro": "Premi il pulsante per accedere da questo browser.",
+  "auth.submit": "Accedi",
+  "auth.invalid.title": "Questo link non funziona",
+  "auth.invalid.text": "È scaduto o è già stato usato.",
+  "auth.new_link": "Invia un nuovo link",
 
   "settings.title": "Impostazioni",
 
@@ -120,5 +137,7 @@
   "param.upload_max_mb": "Dimensione massima del caricamento (registrazioni)",
 
   "email.test.subject": "Email di prova da Speech Shadowing",
-  "email.test.body": "Le impostazioni email di Speech Shadowing funzionano."
+  "email.test.body": "Le impostazioni email di Speech Shadowing funzionano.",
+  "email.sign_in.subject": "Il tuo link di accesso",
+  "email.sign_in.body": "Per accedere a Speech Shadowing, apri questo link:\n\n{link}\n\nFunziona una sola volta, entro {minutes} minuti. La pagina che si apre ha un pulsante \"Accedi\": premilo per accedere.\n\nSe non hai chiesto questo link, ignora questa email: non cambia nulla."
 }

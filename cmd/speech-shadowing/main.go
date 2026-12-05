@@ -13,6 +13,7 @@ import (
 	"runtime/debug"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/duddo/speech-shadowing/internal/server"
 )
@@ -34,17 +35,21 @@ const (
 
 var usage = fmt.Sprintf(`Usage:
   speech-shadowing [serve] [--addr ADDR] [--data-dir DIR]
+  speech-shadowing admin-login [--data-dir DIR]
   speech-shadowing version
   speech-shadowing help
 
 Commands:
-  serve     Run the web server (default).
-  version   Print the version, build date and commit.
-  help      Print this help.
+  serve         Run the web server (default).
+  admin-login   Print a single-use sign-in link for the admin. Run it as
+                the server's user, with the server's data directory.
+  version       Print the version, build date and commit.
+  help          Print this help.
 
-Flags of serve:
-  --addr ADDR      Address to listen on (default %s).
-  --data-dir DIR   Data directory, created if missing (default %s).
+Flags:
+  --addr ADDR      Address to listen on, for serve (default %s).
+  --data-dir DIR   Data directory, created by serve if missing
+                   (default %s).
 `, defaultAddr, defaultDataDir)
 
 // Exit codes (06.04).
@@ -63,13 +68,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		cmd, args = args[0], args[1:]
 	}
-	if cmd != "serve" && len(args) > 0 {
+	if (cmd == "version" || cmd == "help") && len(args) > 0 {
 		fmt.Fprintf(stderr, "%s takes no arguments\n\n%s", cmd, usage)
 		return exitUsage
 	}
 	switch cmd {
 	case "serve":
 		return serve(args, stderr)
+	case "admin-login":
+		return adminLogin(args, stdout, stderr)
 	case "version":
 		fmt.Fprint(stdout, versionInfo())
 		return exitOK
@@ -114,6 +121,36 @@ func serve(args []string, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return exitError
 	}
+	return exitOK
+}
+
+// adminLogin prints a single-use admin sign-in link (06.04, FR-ACC-20).
+// The link goes only to the terminal, never to the logs.
+func adminLogin(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("admin-login", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() { fmt.Fprint(stderr, usage) }
+	dataDir := fs.String("data-dir", defaultDataDir, "")
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitUsage
+	}
+	if fs.NArg() > 0 {
+		fmt.Fprintf(stderr, "unexpected argument %q\n\n%s", fs.Arg(0), usage)
+		return exitUsage
+	}
+	link, validity, err := server.RecoveryLink(context.Background(), *dataDir, time.Now())
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return exitError
+	}
+	fmt.Fprintf(stdout, "Admin sign-in link, single use, valid for %d minutes:\n", int(validity/time.Minute))
+	if strings.HasPrefix(link, "/") {
+		fmt.Fprintln(stdout, "(the public URL isn't set: open this path on the app's address)")
+	}
+	fmt.Fprintln(stdout, link)
 	return exitOK
 }
 

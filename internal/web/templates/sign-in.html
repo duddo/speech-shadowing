@@ -1,0 +1,25 @@
+{{define "main"}}
+{{- $d := .Data}}
+<h1>{{t "sign_in.title"}}</h1>
+{{- if not $d.Available}}
+<p>{{t "sign_in.unavailable"}}</p>
+{{- else}}
+{{- if $d.Sent}}
+<p role="status">{{t "sign_in.sent"}}</p>
+{{- else if $d.Limited}}
+<p role="alert">{{t "sign_in.limited"}}</p>
+{{- end}}
+<p>{{t "sign_in.intro"}}</p>
+<form method="post" action="/sign-in">
+  <label>
+    {{t "sign_in.email"}}
+    <input type="email" name="email" value="{{$d.Email}}" required maxlength="254" autocomplete="email"
+      {{- if $d.Invalid}} aria-invalid="true" aria-describedby="email-error"{{end}}>
+    {{- if $d.Invalid}}
+    <small id="email-error">{{t "sign_in.email_invalid"}}</small>
+    {{- end}}
+  </label>
+  <button>{{t "sign_in.submit"}}</button>
+</form>
+{{- end}}
+{{end}}

@@ -14,11 +14,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/duddo/speech-shadowing/internal/accounts"
 	"github.com/duddo/speech-shadowing/internal/database"
+	"github.com/duddo/speech-shadowing/internal/email"
 	"github.com/duddo/speech-shadowing/internal/i18n"
 	"github.com/duddo/speech-shadowing/internal/settings"
 	"github.com/duddo/speech-shadowing/internal/web"
@@ -61,7 +63,7 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 		return err
 	}
 
-	handler, err := Handler(ctx, logger, db)
+	a, err := newApp(ctx, logger, db)
 	if err != nil {
 		return err
 	}
@@ -70,7 +72,7 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 		return err
 	}
 	srv := &http.Server{
-		Handler:           handler,
+		Handler:           a.routes(),
 		ReadHeaderTimeout: 10 * time.Second,
 		ErrorLog:          slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
 	}
@@ -90,6 +92,7 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		return fmt.Errorf("shutdown: %w", err)
 	}
+	a.waitBackground(shutdownCtx)
 	logger.Info("stopped")
 	return nil
 }
@@ -112,6 +115,12 @@ type app struct {
 	catalog  *i18n.Catalog
 	pages    *pages
 	settings *settings.Store
+	limiter  *rateLimiter // sign-in requests (FR-ACC-05)
+
+	// sendEmail sends an email: email.Send, replaced in tests.
+	sendEmail func(context.Context, email.Server, email.Message) error
+	// background tracks the emails sent after the reply (D172).
+	background sync.WaitGroup
 
 	// setupDone is false until the admin account exists (D127). Once true,
 	// it stays true: the admin can't be deleted.
@@ -126,7 +135,7 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB) (*app, error) 
 	if err != nil {
 		return nil, err
 	}
-	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings")
+	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth")
 	if err != nil {
 		return nil, err
 	}
@@ -134,7 +143,8 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB) (*app, error) 
 	if err != nil {
 		return nil, err
 	}
-	a := &app{logger: logger, db: db, catalog: catalog, pages: pages, settings: store}
+	a := &app{logger: logger, db: db, catalog: catalog, pages: pages, settings: store,
+		limiter: newRateLimiter(), sendEmail: email.Send}
 	done, err := accounts.AdminExists(ctx, db)
 	if err != nil {
 		return nil, fmt.Errorf("check setup: %w", err)
@@ -158,6 +168,10 @@ func (a *app) routes() http.Handler {
 
 	mux.HandleFunc("GET /setup/{secret}", a.setupPage)
 	mux.HandleFunc("POST /setup/{secret}", a.createAdmin)
+	mux.HandleFunc("GET /sign-in", a.signInPage)
+	mux.HandleFunc("POST /sign-in", a.requestLink)
+	mux.HandleFunc("GET /auth/{token}", a.linkPage)
+	mux.HandleFunc("POST /auth/{token}", a.useLink)
 	mux.Handle("POST /sign-out", a.requireAccount(a.signOut))
 	mux.Handle("GET /admin/settings", a.requireAdmin(a.settingsPage))
 	mux.Handle("POST /admin/settings/{group}", a.requireAdmin(a.saveSettings))
@@ -167,6 +181,20 @@ func (a *app) routes() http.Handler {
 
 	return logRequests(a.logger, securityHeaders(recoverPanics(a.logger,
 		checkOrigin(a.setupGate(a.loadSession(mux))))))
+}
+
+// waitBackground waits for the emails being sent, until ctx ends.
+func (a *app) waitBackground(ctx context.Context) {
+	done := make(chan struct{})
+	go func() {
+		a.background.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-ctx.Done():
+		a.logger.Warn("shutdown: stopped waiting for emails being sent")
+	}
 }
 
 func (a *app) home(w http.ResponseWriter, r *http.Request) {

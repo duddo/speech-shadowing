@@ -58,8 +58,8 @@ var ParamList = []Param{
 	{"segment_text_max_chars", Characters, 200, 20, 500, 1},   // FR-AUT-06
 	{"segments_max", Count, 50, 1, 200, 1},                    // FR-AUT-06
 	{"author_recording_max_s", Seconds, 30, 5, 120, 1},        // FR-AUT-11
-	{"magic_link_minutes", Minutes, 15, 1, 120, 1},            // D53, FR-ACC-04
-	{"recovery_link_minutes", Minutes, 15, 1, 120, 1},         // D76, FR-ACC-20
+	{"magic_link_minutes", Minutes, 15, 5, 120, 1},            // D53, FR-ACC-04; at least 5, a mailbox can be slow
+	{"recovery_link_minutes", Minutes, 15, 5, 120, 1},         // D76, FR-ACC-20
 	{"invitation_days", Days, 7, 1, 30, 1},                    // D53, FR-ACC-11
 	{"sign_in_per_hour", PerHour, 5, 1, 100, 1},               // D53, FR-ACC-05
 	{"transcriptions_max", Count, 2, 1, 16, 1},                // D73
