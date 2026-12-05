@@ -14,8 +14,10 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
+	"github.com/duddo/speech-shadowing/internal/accounts"
 	"github.com/duddo/speech-shadowing/internal/database"
 	"github.com/duddo/speech-shadowing/internal/i18n"
 	"github.com/duddo/speech-shadowing/internal/web"
@@ -58,7 +60,7 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 		return err
 	}
 
-	handler, err := Handler(logger, db)
+	handler, err := Handler(ctx, logger, db)
 	if err != nil {
 		return err
 	}
@@ -91,26 +93,83 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 	return nil
 }
 
-// Handler returns the app's routes wrapped in the common middleware.
-func Handler(logger *slog.Logger, db *sql.DB) (http.Handler, error) {
+// Handler returns the app's routes wrapped in the common middleware. If
+// setup isn't finished, it creates the setup secret and logs the setup path
+// (06.04 start-up step 4, FR-ACC-16).
+func Handler(ctx context.Context, logger *slog.Logger, db *sql.DB) (http.Handler, error) {
+	a, err := newApp(ctx, logger, db)
+	if err != nil {
+		return nil, err
+	}
+	return a.routes(), nil
+}
+
+// app holds what the handlers share.
+type app struct {
+	logger  *slog.Logger
+	db      *sql.DB
+	catalog *i18n.Catalog
+	pages   *pages
+
+	// setupDone is false until the admin account exists (D127). Once true,
+	// it stays true: the admin can't be deleted.
+	setupDone atomic.Bool
+	// setupSecret is the secret in the setup path, created at start while
+	// setup isn't finished. It is kept only in memory (D57).
+	setupSecret string
+}
+
+func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB) (*app, error) {
 	catalog, err := i18n.Load(web.I18n)
 	if err != nil {
 		return nil, err
 	}
-	pages, err := parsePages(catalog, "home")
+	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings")
 	if err != nil {
 		return nil, err
 	}
+	a := &app{logger: logger, db: db, catalog: catalog, pages: pages}
+	done, err := accounts.AdminExists(ctx, db)
+	if err != nil {
+		return nil, fmt.Errorf("check setup: %w", err)
+	}
+	a.setupDone.Store(done)
+	if !done {
+		a.setupSecret = newSetupSecret()
+		logger.Info("setup isn't finished: open the setup path to create the admin",
+			"path", setupPath(a.setupSecret))
+	}
+	return a, nil
+}
 
+// routes returns the routes of 06.02 wrapped in the common middleware.
+func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		pages.render(w, r, "home", nil)
-	})
-	mux.HandleFunc("POST /lang", setLang(catalog))
-	mux.HandleFunc("GET /health", health(logger, db))
+	mux.HandleFunc("GET /{$}", a.home)
+	mux.HandleFunc("POST /lang", setLang(a.catalog))
+	mux.HandleFunc("GET /health", health(a.logger, a.db))
 	mux.Handle("GET /static/", http.StripPrefix("/static", staticFiles()))
 
-	return logRequests(logger, securityHeaders(recoverPanics(logger, checkOrigin(mux)))), nil
+	mux.HandleFunc("GET /setup/{secret}", a.setupPage)
+	mux.HandleFunc("POST /setup/{secret}", a.createAdmin)
+	mux.Handle("POST /sign-out", a.requireAccount(a.signOut))
+	mux.Handle("GET /admin/settings", a.requireAdmin(a.settings))
+
+	mux.HandleFunc("/", a.notFound) // everything else
+
+	return logRequests(a.logger, securityHeaders(recoverPanics(a.logger,
+		checkOrigin(a.setupGate(a.loadSession(mux))))))
+}
+
+func (a *app) home(w http.ResponseWriter, r *http.Request) {
+	a.render(w, r, http.StatusOK, "home", nil)
+}
+
+// settings is the settings panel, S14, where the admin lands after setup
+// (FR-ACC-18). For now it only asks to set the public URL and configure
+// email; T10 adds the settings themselves.
+func (a *app) settings(w http.ResponseWriter, r *http.Request) {
+	a.render(w, r, http.StatusOK, "settings", nil)
 }
 
 // health reports whether the app and the database work: 200 if they do,
@@ -146,12 +205,11 @@ func staticFiles() http.Handler {
 // pages holds every page's template, parsed once per UI language, each
 // with that language's template functions: t, date, datetime.
 type pages struct {
-	catalog *i18n.Catalog
-	byLang  map[string]map[string]*template.Template // language code → page name → template
+	byLang map[string]map[string]*template.Template // language code → page name → template
 }
 
 func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
-	p := &pages{catalog: catalog, byLang: map[string]map[string]*template.Template{}}
+	p := &pages{byLang: map[string]map[string]*template.Template{}}
 	for _, lang := range catalog.Languages() {
 		funcs := template.FuncMap{
 			"t":        lang.T,
@@ -174,24 +232,32 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 // the layout shows on every page.
 type view struct {
 	Lang      *i18n.Lang
-	Languages []*i18n.Lang // for the language switch
-	Return    string       // the current page, where the switch goes back to (D99)
-	Data      any          // the page's own data
+	Languages []*i18n.Lang      // for the language switch
+	Return    string            // the current page, where the switch goes back to (D99)
+	Account   *accounts.Account // the signed-in account, or nil
+	// SetupMode is true until setup is finished. The layout then hides the
+	// language switch: POST /lang would show "setup in progress" too.
+	SetupMode bool
+	Data      any // the page's own data
 }
 
-// render writes a full page in the request's language. It renders into a
-// buffer first, so a template error gives a clean 500 instead of half a
-// page.
-func (p *pages) render(w http.ResponseWriter, r *http.Request, name string, data any) {
-	lang := requestLang(p.catalog, r)
+// render writes a full page in the request's language, with the given
+// status. It renders into a buffer first, so a template error gives a clean
+// 500 instead of half a page.
+func (a *app) render(w http.ResponseWriter, r *http.Request, status int, name string, data any) {
+	lang := requestLang(a.catalog, r)
 	v := view{
 		Lang:      lang,
-		Languages: p.catalog.Languages(),
+		Languages: a.catalog.Languages(),
 		Return:    r.URL.RequestURI(),
+		SetupMode: !a.setupDone.Load(),
 		Data:      data,
 	}
+	if acc, ok := signedIn(r); ok {
+		v.Account = &acc
+	}
 	var buf bytes.Buffer
-	if err := p.byLang[lang.Code][name].ExecuteTemplate(&buf, "layout", v); err != nil {
+	if err := a.pages.byLang[lang.Code][name].ExecuteTemplate(&buf, "layout", v); err != nil {
 		slog.Error("render page", "page", name, "lang", lang.Code, "err", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
@@ -201,5 +267,32 @@ func (p *pages) render(w http.ResponseWriter, r *http.Request, name string, data
 	// The language comes from the cookie or the header: a cache must not
 	// give this page to a browser that would get another language.
 	h.Set("Vary", "Accept-Language, Cookie")
+	w.WriteHeader(status)
 	buf.WriteTo(w)
+}
+
+// errorPage is an error page's title and text: message keys (S17).
+type errorPage struct {
+	Title, Text string
+}
+
+var errorPages = map[int]errorPage{
+	http.StatusForbidden:           {"error.forbidden.title", "error.forbidden.text"},
+	http.StatusNotFound:            {"error.not_found.title", "error.not_found.text"},
+	http.StatusInternalServerError: {"error.server.title", "error.server.text"},
+}
+
+// renderError writes the error page of a status in errorPages (S17).
+func (a *app) renderError(w http.ResponseWriter, r *http.Request, status int) {
+	a.render(w, r, status, "error", errorPages[status])
+}
+
+func (a *app) notFound(w http.ResponseWriter, r *http.Request) {
+	a.renderError(w, r, http.StatusNotFound)
+}
+
+// serverError logs err and writes the "something went wrong" page.
+func (a *app) serverError(w http.ResponseWriter, r *http.Request, err error) {
+	a.logger.Error("request failed", "method", r.Method, "path", redactPath(r.URL.Path), "err", err)
+	a.renderError(w, r, http.StatusInternalServerError)
 }

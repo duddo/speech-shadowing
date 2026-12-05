@@ -64,7 +64,7 @@ Milestones follow the rollout stages (D1).
 | Milestone | Outcome | Enables | Status |
 |-----------|---------|---------|--------|
 | M0 Foundations | The skeleton runs and deploys | — | done |
-| M1 Content | The admin can create exercises with TTS | — | to do |
+| M1 Content | The admin can create exercises with TTS | — | in progress |
 | M2 Practice | Learners can practise and see progress | Testers stage | to do |
 | M3 Authors | The admin invites authors who create content | Pilot (teacher) | to do |
 | M4 Public | Privacy review applied, polish from feedback | Public | to do |

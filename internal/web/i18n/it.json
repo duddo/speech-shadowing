@@ -5,5 +5,28 @@
   "format.date": "{day} {month} {year}",
   "format.datetime": "{day} {month} {year}, {hour}:{minute}",
 
-  "home.intro": "Ascolta una frase in inglese e ripetila subito, come un'eco. Si chiama shadowing. Scegli un esercizio, registra la tua voce e l'app ti dirà come è andata."
+  "home.intro": "Ascolta una frase in inglese e ripetila subito, come un'eco. Si chiama shadowing. Scegli un esercizio, registra la tua voce e l'app ti dirà come è andata.",
+
+  "nav.admin": "Admin",
+  "nav.sign_out": "Esci",
+
+  "setup.title": "Configura Speech Shadowing",
+  "setup.intro": "Inserisci l'indirizzo email dell'amministratore. L'account viene creato e login attivo. Nessuna email inviata.",
+  "setup.email": "Email dell'amministratore",
+  "setup.email_invalid": "Inserisci un indirizzo email valido, ad esempio nome@example.org.",
+  "setup.submit": "Crea amministratore",
+
+  "setup_progress.title": "Configurazione in corso",
+  "setup_progress.text": "Il sito non è ancora pronto. Torna più tardi.",
+
+  "settings.title": "Impostazioni",
+  "settings.next": "Configurazione completata. Ora imposta l'indirizzo pubblico del sito e configura l'email.",
+
+  "error.home": "Torna alla pagina iniziale",
+  "error.forbidden.title": "Accesso non consentito",
+  "error.forbidden.text": "Non hai accesso a questa pagina.",
+  "error.not_found.title": "Pagina non trovata",
+  "error.not_found.text": "Questa pagina non esiste o non è disponibile.",
+  "error.server.title": "Qualcosa è andato storto",
+  "error.server.text": "Riprova tra poco."
 }

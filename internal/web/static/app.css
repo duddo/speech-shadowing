@@ -17,3 +17,12 @@
   background: transparent;
   color: inherit;
 }
+
+/* Sign-out button in the header: outlined, like the languages not chosen. */
+.sign-out {
+  margin: 0;
+}
+.sign-out button {
+  background: transparent;
+  color: inherit;
+}

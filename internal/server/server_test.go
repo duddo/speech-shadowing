@@ -13,21 +13,38 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/duddo/speech-shadowing/internal/accounts"
 	"github.com/duddo/speech-shadowing/internal/database"
 	"github.com/duddo/speech-shadowing/internal/i18n"
 	"github.com/duddo/speech-shadowing/internal/web"
 )
 
+// newHandler returns the handler of an app whose setup is finished.
 func newHandler(t *testing.T) http.Handler {
 	t.Helper()
 	h, _ := newHandlerDB(t)
 	return h
 }
 
-// newHandlerDB returns the handler and its database, a new one in a
-// temporary directory.
+// newHandlerDB returns the handler of an app whose setup is finished, and
+// its database. The admin is account 1.
 func newHandlerDB(t *testing.T) (http.Handler, *sql.DB) {
+	t.Helper()
+	db := newTestDB(t)
+	if _, err := accounts.CreateAdmin(context.Background(), db, "admin@example.org", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	h, err := Handler(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)), db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h, db
+}
+
+// newTestDB returns a new, migrated database in a temporary directory.
+func newTestDB(t *testing.T) *sql.DB {
 	t.Helper()
 	db, err := database.Open(filepath.Join(t.TempDir(), database.FileName))
 	if err != nil {
@@ -37,11 +54,7 @@ func newHandlerDB(t *testing.T) (http.Handler, *sql.DB) {
 	if _, _, err := database.Migrate(context.Background(), db); err != nil {
 		t.Fatal(err)
 	}
-	h, err := Handler(slog.New(slog.NewTextHandler(io.Discard, nil)), db)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return h, db
+	return db
 }
 
 func TestRoutes(t *testing.T) {
