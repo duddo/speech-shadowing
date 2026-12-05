@@ -5,5 +5,28 @@
   "format.date": "{day} {month} {year}",
   "format.datetime": "{day} {month} {year}, {hour}:{minute}",
 
-  "home.intro": "Listen to a sentence in English and repeat it straight away, like an echo. It's called shadowing. Pick an exercise, record your voice and the app will tell you how close you got."
+  "home.intro": "Listen to a sentence in English and repeat it straight away, like an echo. It's called shadowing. Pick an exercise, record your voice and the app will tell you how close you got.",
+
+  "nav.admin": "Admin",
+  "nav.sign_out": "Sign out",
+
+  "setup.title": "Set up Speech Shadowing",
+  "setup.intro": "Enter the email address of the administrator. The account is created and signed in without sending an email.",
+  "setup.email": "Admin email",
+  "setup.email_invalid": "Enter a valid email address, e.g. name@example.org.",
+  "setup.submit": "Create admin",
+
+  "setup_progress.title": "Setup in progress",
+  "setup_progress.text": "The site isn't ready yet. Please come back later.",
+
+  "settings.title": "Settings",
+  "settings.next": "Setup is done. Next, set the public URL of the site and configure email.",
+
+  "error.home": "Back to the home page",
+  "error.forbidden.title": "Not allowed",
+  "error.forbidden.text": "You don't have access to this page.",
+  "error.not_found.title": "Page not found",
+  "error.not_found.text": "This page doesn't exist or isn't available.",
+  "error.server.title": "Something went wrong",
+  "error.server.text": "Please try again in a moment."
 }

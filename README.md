@@ -53,7 +53,8 @@ podman run -d --name speech-shadowing --restart always \
 [`deploy/compose.yaml`](deploy/compose.yaml) runs the app together with
 speech engines.
 
-The app listens on `127.0.0.1:8080`. See the operator guide.
+The app listens on `127.0.0.1:8080`. See the operator guide to put it
+online and finish the setup.
 
 ## Documentation
 

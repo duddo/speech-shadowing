@@ -10,6 +10,7 @@ version, and grows with the app.
 - [Container install](#container-install)
 - [Command line](#command-line)
 - [Put the app online](#put-the-app-online)
+- [Set up](#set-up)
 - [Logs and health](#logs-and-health)
 - [Upgrade](#upgrade)
 
@@ -252,6 +253,36 @@ scripts into the pages:
 - **Web Analytics**: injects a tracking script. The app has no analytics.
 - **Email Address Obfuscation**: rewrites pages and injects a script.
 - **Rocket Loader**: rewrites how pages load their scripts.
+
+## Set up
+
+A new install starts in setup mode: every page shows "Setup in progress"
+until you create the admin account. There is one admin.
+
+1. Put the app online first (see above): set up on the address people will
+   use, because you stay signed in only on the address where you set up.
+2. Find the setup path in the log, in the last line that mentions it:
+
+   ```sh
+   # Native
+   journalctl -u speech-shadowing | grep 'setup path' | tail -1
+   # Container
+   podman logs speech-shadowing 2>&1 | grep 'setup path' | tail -1
+   # Compose
+   podman compose logs app | grep 'setup path' | tail -1
+   ```
+
+   The line ends with the path, e.g.
+   `path=/setup/IZGOTCEFF6VVGUW45OHVML27FA`.
+3. Open the path on the app's address, e.g.
+   `https://shadowing.example.org/setup/IZGOTCEFF6VVGUW45OHVML27FA`.
+4. Enter the admin's email address and press **Create admin**. No email is
+   sent: you're signed in at once, and the app shows the settings page.
+
+The setup path changes at every start until setup is done, so take it from
+the latest start. Anyone with the path can become the admin: don't share it.
+Once the admin exists, the path stops working, and the log no longer shows
+one.
 
 ## Logs and health
 

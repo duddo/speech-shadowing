@@ -25,6 +25,17 @@
   <nav>
     <ul><li><a href="/"><strong>Speech Shadowing</strong></a></li></ul>
     <ul>
+      {{- with .Account}}
+      {{- if .IsAdmin}}
+      <li><a href="/admin/settings">{{t "nav.admin"}}</a></li>
+      {{- end}}
+      <li>
+        <form class="sign-out" method="post" action="/sign-out">
+          <button>{{t "nav.sign_out"}}</button>
+        </form>
+      </li>
+      {{- end}}
+      {{- if not .SetupMode}}
       <li>
         <form class="lang-switch" method="post" action="/lang">
           <input type="hidden" name="return" value="{{.Return}}">
@@ -34,6 +45,7 @@
           {{- end}}
         </form>
       </li>
+      {{- end}}
     </ul>
   </nav>
 </header>
