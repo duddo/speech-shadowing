@@ -41,10 +41,11 @@ When asked to "implement Tnn" (e.g. "implement T02"):
    spec references and any open points. The PR description contains
    `Closes #<issue>`. Remove the `in progress` label from the issue.
 7. With the same permission, publish a test build (D169): tag the PR's last
-   commit `v<version>-tNN.<build>` and push the tag, e.g. `v0.0.1-t09.1`
-   (version: the current one, now `v0.0.1`; build: from 1). The release
-   workflow publishes a prerelease with the binaries and the image. When it
-   has succeeded, add the install command to the PR description:
+   commit `v<version>-tNN.<build>` and push the tag, e.g. `v0.1.0-t15.1`
+   (version: the current milestone's, now `v0.1.0`, D178; build: from 1).
+   The release workflow publishes a prerelease with the binaries and the
+   image. When it has succeeded, add the install command to the PR
+   description:
    `curl -fsSL https://github.com/duddo/speech-shadowing/releases/download/<tag>/install.sh | sudo bash -s -- <tag>`.
    After new commits on the PR, a new build takes the next number, with the
    owner's permission.
