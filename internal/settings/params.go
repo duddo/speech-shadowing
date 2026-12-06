@@ -62,7 +62,7 @@ var ParamList = []Param{
 	{"author_recording_max_s", Seconds, 30, 5, 120, 1},        // FR-AUT-11
 	{"silence_threshold_dbfs", DBFS, -50, -80, -20, 1},        // D52, D175, FR-AUT-13
 	{"silence_kept_s", Seconds, 0.1, 0, 1, 0.05},              // D175, FR-AUT-13
-	{"loudness_lufs", LUFS, -16, -30, -10, 1},                 // D52, D175, FR-AUT-13
+	{"loudness_lufs", LUFS, -19, -30, -10, 1},                 // D52, D175, FR-AUT-13
 	{"magic_link_minutes", Minutes, 15, 5, 120, 1},            // D53, FR-ACC-04; at least 5, a mailbox can be slow
 	{"recovery_link_minutes", Minutes, 15, 5, 120, 1},         // D76, FR-ACC-20
 	{"invitation_days", Days, 7, 1, 30, 1},                    // D53, FR-ACC-11

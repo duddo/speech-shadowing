@@ -55,8 +55,8 @@ func TestReference(t *testing.T) {
 			if d := decodedLength(t, name) - length; d < -50*time.Millisecond || d > 50*time.Millisecond {
 				t.Errorf("the MP3 lasts %v more than the length returned, %v", d, length)
 			}
-			if lufs := loudnessOf(t, name); lufs < -17 || lufs > -15 {
-				t.Errorf("loudness %v LUFS, want -16", lufs)
+			if lufs, want := loudnessOf(t, name), settings.DefaultParams().Loudness(); lufs < want-1 || lufs > want+1 {
+				t.Errorf("loudness %v LUFS, want %v", lufs, want)
 			}
 			tags := ffmpegOut(t, "-i", name, "-f", "ffmetadata", "-")
 			if got := strings.Contains(tags, "\ncomment="+aiTag+"\n"); got != c.synthetic {
@@ -133,7 +133,7 @@ func loudnessOf(t *testing.T, name string) float64 {
 	t.Helper()
 	pcm := filepath.Join(t.TempDir(), "decoded.pcm")
 	ffmpegOut(t, "-i", name, "-ac", "1", "-ar", strconv.Itoa(sampleRate), "-f", "s16le", pcm)
-	m, err := measure(context.Background(), time.Minute, pcm, -16)
+	m, err := measure(context.Background(), time.Minute, pcm, settings.DefaultParams().Loudness())
 	if err != nil {
 		t.Fatal(err)
 	}
