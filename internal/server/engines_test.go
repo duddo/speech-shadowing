@@ -151,6 +151,10 @@ func TestTTSTest(t *testing.T) {
 		!strings.Contains(rec.Body.String(), "Enter a text.") {
 		t.Errorf("voice test without text: status %d, body:\n%s", rec.Code, rec.Body)
 	}
+	if rec := post(h, "/admin/settings/tts/test", admin, formType, form(strings.Repeat("a", 201)), true); rec.Code != http.StatusBadRequest ||
+		!strings.Contains(rec.Body.String(), "Enter at most 200 characters.") {
+		t.Errorf("voice test with a text over the limit: status %d, body:\n%s", rec.Code, rec.Body)
+	}
 	// Without htmx: the whole page, with what was entered and the result.
 	fake.err = errors.New("no reply within 1m0s")
 	rec = post(h, "/admin/settings/tts/test", admin, formType, form("Hello."), false)
