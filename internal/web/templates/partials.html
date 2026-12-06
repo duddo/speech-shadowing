@@ -1,0 +1,35 @@
+{{/* Pieces shared by several pages. */}}
+
+{{/* The attributes of an invalid field. The argument: its FieldError. */}}
+{{define "invalid"}}{{if .Key}} aria-invalid="true" aria-describedby="err-{{.Field}}"{{end}}{{end}}
+
+{{/* The message of an invalid field. The argument: its FieldError. */}}
+{{define "field-error"}}{{if .Key}}
+      <small id="err-{{.Field}}">{{t .Key "min" .Min "max" .Max "step" .Step}}</small>
+{{- end}}{{end}}
+
+{{/* An exercise's fields (FR-AUT-03), in the new exercise form and the
+   editor. The argument: an exerciseForm. */}}
+{{define "exercise-fields"}}
+    <label>
+      {{t "author.field.title"}}
+      <input name="title" value="{{.Title}}" maxlength="{{.TitleMax}}" required
+        {{- template "invalid" index .Errors "title"}}>
+      {{- template "field-error" index .Errors "title"}}
+    </label>
+    <label>
+      {{t "author.field.description"}}
+      <textarea name="description" rows="3" maxlength="{{.DescriptionMax}}"
+        {{- template "invalid" index .Errors "description"}}>{{.Description}}</textarea>
+      {{- template "field-error" index .Errors "description"}}
+    </label>
+    <label>
+      {{t "author.field.voice"}}
+      <select name="voice"{{template "invalid" index .Errors "voice"}}>
+        {{- range .Voices}}
+        <option value="{{.}}"{{if eq . $.Voice}} selected{{end}}>{{t (printf "voice.%s" .)}}</option>
+        {{- end}}
+      </select>
+      {{- template "field-error" index .Errors "voice"}}
+    </label>
+{{- end}}

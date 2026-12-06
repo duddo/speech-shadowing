@@ -33,3 +33,65 @@
   border: 2px solid currentColor;
   border-radius: 0.25rem;
 }
+
+/* Tables wider than a phone scroll on their own, not the page. */
+.table {
+  overflow-x: auto;
+}
+
+/* The exercise page's header actions (S11, S12): one row that wraps. A
+ * confirmation step opens under its <summary>. */
+.exercise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: start;
+}
+.exercise-actions form,
+.exercise-actions details {
+  margin: 0;
+}
+
+/* The segments of an exercise (S11): numbered, each a block with its
+ * player and its actions. */
+.segments > li {
+  margin-bottom: 1.5rem;
+}
+.segment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: start;
+}
+.segment-actions form,
+.segment-actions details,
+.segment-actions .recorder {
+  margin: 0;
+}
+.segment-actions details {
+  flex-basis: 100%;
+}
+.segment-actions button,
+.segment-actions summary {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  width: auto;
+}
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* The author's recorder (FR-AUT-11): its panel shows the elapsed time and
+ * Stop, then the take with Keep and Discard. */
+.recorder-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.recorder-panel p {
+  margin: 0;
+}
