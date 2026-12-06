@@ -69,7 +69,8 @@ the v1 hardware (Intel N100, D67).
   D148);
   `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`.
   Watch out (D138): the policy must allow `media-src 'self' blob:`, or the
-  learner can't play back their own recording (FR-PRA-13); and htmx and the
+  learner can't play back their own recording (FR-PRA-13); it also allows
+  `media-src data:`, for the admin's voice test (D174); and htmx and the
   waveform code must not inject styles at run time (turn off htmx's
   `includeIndicatorStyles`; pick or configure the waveform code
   accordingly).

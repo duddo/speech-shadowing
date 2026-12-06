@@ -21,6 +21,7 @@ import (
 	"github.com/duddo/speech-shadowing/internal/accounts"
 	"github.com/duddo/speech-shadowing/internal/database"
 	"github.com/duddo/speech-shadowing/internal/email"
+	"github.com/duddo/speech-shadowing/internal/engine"
 	"github.com/duddo/speech-shadowing/internal/i18n"
 	"github.com/duddo/speech-shadowing/internal/settings"
 	"github.com/duddo/speech-shadowing/internal/web"
@@ -119,6 +120,10 @@ type app struct {
 
 	// sendEmail sends an email: email.Send, replaced in tests.
 	sendEmail func(context.Context, email.Server, email.Message) error
+	// The speech engines (05): the OpenAI-compatible adapter, replaced in
+	// tests.
+	stt engine.STT
+	tts engine.TTS
 	// background tracks the emails sent after the reply (D172).
 	background sync.WaitGroup
 
@@ -143,8 +148,9 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB) (*app, error) 
 	if err != nil {
 		return nil, err
 	}
+	engines := engine.New(store, logger)
 	a := &app{logger: logger, db: db, catalog: catalog, pages: pages, settings: store,
-		limiter: newRateLimiter(), sendEmail: email.Send}
+		limiter: newRateLimiter(), sendEmail: email.Send, stt: engines, tts: engines}
 	done, err := accounts.AdminExists(ctx, db)
 	if err != nil {
 		return nil, fmt.Errorf("check setup: %w", err)
@@ -176,6 +182,8 @@ func (a *app) routes() http.Handler {
 	mux.Handle("GET /admin/settings", a.requireAdmin(a.settingsPage))
 	mux.Handle("POST /admin/settings/{group}", a.requireAdmin(a.saveSettings))
 	mux.Handle("POST /admin/settings/smtp/test", a.requireAdmin(a.testEmail))
+	mux.Handle("POST /admin/settings/stt/test", a.requireAdmin(a.testSTT))
+	mux.Handle("POST /admin/settings/tts/test", a.requireAdmin(a.testTTS))
 
 	mux.HandleFunc("/", a.notFound) // everything else
 
@@ -232,7 +240,7 @@ func staticFiles() http.Handler {
 }
 
 // pages holds every page's template, parsed once per UI language, each
-// with that language's template functions: t, date, datetime.
+// with that language's template functions: t, date, datetime, decimal.
 type pages struct {
 	byLang map[string]map[string]*template.Template // language code → page name → template
 }
@@ -244,6 +252,7 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 			"t":        lang.T,
 			"date":     lang.Date,
 			"datetime": lang.DateTime,
+			"decimal":  lang.Decimal,
 		}
 		p.byLang[lang.Code] = map[string]*template.Template{}
 		for _, name := range names {
