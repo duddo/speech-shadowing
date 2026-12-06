@@ -22,6 +22,9 @@ settings panel (D65). The value below is the default.
 | Segment text max length | 200 characters | FR-AUT-06 |
 | Segments per exercise | 50 | FR-AUT-06 |
 | Author recording max length | 30 s | FR-AUT-11 |
+| Reference audio: silence threshold | -50 dBFS | D52, D175, FR-AUT-13 |
+| Reference audio: silence kept at each end | 0.1 s | D175, FR-AUT-13 |
+| Reference audio: loudness | -19 LUFS | D52, D175, FR-AUT-13 |
 | Magic link validity | 15 minutes, single use | D53, FR-ACC-04 |
 | Recovery link validity (`admin-login`) | 15 minutes, single use | D76, FR-ACC-20 |
 | Invitation link validity | 7 days | D53, FR-ACC-11 |

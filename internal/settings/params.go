@@ -21,7 +21,9 @@ const (
 	Characters Unit = "characters"
 	PerHour    Unit = "per_hour"
 	Megabytes  Unit = "megabytes"
-	Count      Unit = "" // a plain number, no unit
+	DBFS       Unit = "dbfs" // decibels relative to digital full scale
+	LUFS       Unit = "lufs" // loudness, EBU R128
+	Count      Unit = ""     // a plain number, no unit
 )
 
 // Param is one appendix A parameter (D50).
@@ -58,6 +60,9 @@ var ParamList = []Param{
 	{"segment_text_max_chars", Characters, 200, 20, 500, 1},   // FR-AUT-06
 	{"segments_max", Count, 50, 1, 200, 1},                    // FR-AUT-06
 	{"author_recording_max_s", Seconds, 30, 5, 120, 1},        // FR-AUT-11
+	{"silence_threshold_dbfs", DBFS, -50, -80, -20, 1},        // D52, D175, FR-AUT-13
+	{"silence_kept_s", Seconds, 0.1, 0, 1, 0.05},              // D175, FR-AUT-13
+	{"loudness_lufs", LUFS, -19, -30, -10, 1},                 // D52, D175, FR-AUT-13
 	{"magic_link_minutes", Minutes, 15, 5, 120, 1},            // D53, FR-ACC-04; at least 5, a mailbox can be slow
 	{"recovery_link_minutes", Minutes, 15, 5, 120, 1},         // D76, FR-ACC-20
 	{"invitation_days", Days, 7, 1, 30, 1},                    // D53, FR-ACC-11
@@ -227,6 +232,17 @@ func (p Params) SegmentsMax() int { return p.int("segments_max") }
 
 // AuthorRecordingMax is the longest author recording (FR-AUT-11).
 func (p Params) AuthorRecordingMax() time.Duration { return p.seconds("author_recording_max_s") }
+
+// SilenceThreshold: reference audio quieter than this, in dBFS, is
+// silence, trimmed at both ends (D52).
+func (p Params) SilenceThreshold() float64 { return p.values["silence_threshold_dbfs"] }
+
+// SilenceKept is how much of the trimmed silence stays at each end of
+// reference audio (D175).
+func (p Params) SilenceKept() time.Duration { return p.seconds("silence_kept_s") }
+
+// Loudness is the loudness of reference audio, in LUFS (D52).
+func (p Params) Loudness() float64 { return p.values["loudness_lufs"] }
 
 // MagicLinkValidity, RecoveryLinkValidity and InvitationValidity are how
 // long sign-in links work (FR-ACC-04, 11, 20).

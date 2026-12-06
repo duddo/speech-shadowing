@@ -124,6 +124,8 @@
   "unit.characters": "characters",
   "unit.per_hour": "per hour",
   "unit.megabytes": "MB",
+  "unit.dbfs": "dBFS",
+  "unit.lufs": "LUFS",
 
   "param.recording_max_factor": "Learner recording: max length, times the reference audio",
   "param.recording_max_floor_s": "Learner recording: max length, at least",
@@ -142,6 +144,9 @@
   "param.segment_text_max_chars": "Segment text: max length",
   "param.segments_max": "Segments per exercise",
   "param.author_recording_max_s": "Author recording: max length",
+  "param.silence_threshold_dbfs": "Reference audio: silence threshold",
+  "param.silence_kept_s": "Reference audio: silence kept at each end",
+  "param.loudness_lufs": "Reference audio: loudness",
   "param.magic_link_minutes": "Sign-in link validity",
   "param.recovery_link_minutes": "Recovery link validity (admin-login)",
   "param.invitation_days": "Invitation link validity",
