@@ -19,9 +19,11 @@ import (
 	"time"
 
 	"github.com/duddo/speech-shadowing/internal/accounts"
+	"github.com/duddo/speech-shadowing/internal/audio"
 	"github.com/duddo/speech-shadowing/internal/database"
 	"github.com/duddo/speech-shadowing/internal/email"
 	"github.com/duddo/speech-shadowing/internal/engine"
+	"github.com/duddo/speech-shadowing/internal/exercises"
 	"github.com/duddo/speech-shadowing/internal/i18n"
 	"github.com/duddo/speech-shadowing/internal/settings"
 	"github.com/duddo/speech-shadowing/internal/web"
@@ -64,7 +66,7 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 		return err
 	}
 
-	a, err := newApp(ctx, logger, db)
+	a, err := newApp(ctx, logger, db, cfg.DataDir)
 	if err != nil {
 		return err
 	}
@@ -78,6 +80,18 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 		ErrorLog:          slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
 	}
 	logger.Info("listening", "addr", ln.Addr().String(), "version", cfg.Version, "data_dir", cfg.DataDir)
+
+	// The TTS queue (D79) runs until the server stops.
+	queueCtx, stopQueue := context.WithCancel(context.Background())
+	queueDone := make(chan struct{})
+	go func() {
+		a.queue.Run(queueCtx)
+		close(queueDone)
+	}()
+	defer func() {
+		stopQueue()
+		<-queueDone
+	}()
 
 	served := make(chan error, 1)
 	go func() { served <- srv.Serve(ln) }()
@@ -100,9 +114,9 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 
 // Handler returns the app's routes wrapped in the common middleware. If
 // setup isn't finished, it creates the setup secret and logs the setup path
-// (06.04 start-up step 4, FR-ACC-16).
-func Handler(ctx context.Context, logger *slog.Logger, db *sql.DB) (http.Handler, error) {
-	a, err := newApp(ctx, logger, db)
+// (06.04 start-up step 4, FR-ACC-16). The TTS queue doesn't run.
+func Handler(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string) (http.Handler, error) {
+	a, err := newApp(ctx, logger, db, dataDir)
 	if err != nil {
 		return nil, err
 	}
@@ -127,6 +141,13 @@ type app struct {
 	// background tracks the emails sent after the reply (D172).
 	background sync.WaitGroup
 
+	// Reference audio (D72): its folder, the processing (T13), and the TTS
+	// queue (D79).
+	audioDir string
+	tmpDir   string
+	audio    exercises.Processor // audio.FFmpeg, replaced in tests
+	queue    *exercises.Queue
+
 	// setupDone is false until the admin account exists (D127). Once true,
 	// it stays true: the admin can't be deleted.
 	setupDone atomic.Bool
@@ -135,12 +156,15 @@ type app struct {
 	setupSecret string
 }
 
-func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB) (*app, error) {
+// newApp returns the app. dataDir must hold the audio and tmp folders
+// (prepareDataDir).
+func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string) (*app, error) {
 	catalog, err := i18n.Load(web.I18n)
 	if err != nil {
 		return nil, err
 	}
-	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth")
+	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth",
+		"author", "exercise-new", "exercise")
 	if err != nil {
 		return nil, err
 	}
@@ -149,8 +173,12 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB) (*app, error) 
 		return nil, err
 	}
 	engines := engine.New(store, logger)
+	audioDir, tmpDir := filepath.Join(dataDir, audioFolder), filepath.Join(dataDir, tmpFolder)
+	processor := audio.New(store, tmpDir)
 	a := &app{logger: logger, db: db, catalog: catalog, pages: pages, settings: store,
-		limiter: newRateLimiter(), sendEmail: email.Send, stt: engines, tts: engines}
+		limiter: newRateLimiter(), sendEmail: email.Send, stt: engines, tts: engines,
+		audioDir: audioDir, tmpDir: tmpDir, audio: processor,
+		queue: exercises.NewQueue(db, store, engines, processor, audioDir, tmpDir, logger)}
 	done, err := accounts.AdminExists(ctx, db)
 	if err != nil {
 		return nil, fmt.Errorf("check setup: %w", err)
@@ -184,6 +212,28 @@ func (a *app) routes() http.Handler {
 	mux.Handle("POST /admin/settings/smtp/test", a.requireAdmin(a.testEmail))
 	mux.Handle("POST /admin/settings/stt/test", a.requireAdmin(a.testSTT))
 	mux.Handle("POST /admin/settings/tts/test", a.requireAdmin(a.testTTS))
+	mux.Handle("POST /admin/settings/tts/regenerate-all", a.requireAdmin(a.regenerateAll))
+	mux.HandleFunc("GET /audio/{file}", a.audioFile)
+
+	// Authoring (06.02): every route needs an account; each checks that the
+	// exercise is the account's own, or that it is the admin (D20).
+	author := func(pattern string, h http.HandlerFunc) { mux.Handle(pattern, a.requireAccount(h)) }
+	author("GET /author", a.myExercises)
+	author("GET /author/exercises/new", a.newExercise)
+	author("POST /author/exercises", a.createExercise)
+	author("GET /author/exercises/{id}", a.exercisePage)
+	author("POST /author/exercises/{id}", a.updateExercise)
+	author("POST /author/exercises/{id}/publish", a.publish)
+	author("POST /author/exercises/{id}/unpublish", a.unpublish)
+	author("POST /author/exercises/{id}/delete", a.deleteExercise)
+	author("POST /author/exercises/{id}/segments", a.addSegment)
+	author("POST /author/exercises/{id}/segments/{sid}", a.updateSegment)
+	author("POST /author/exercises/{id}/segments/{sid}/move", a.moveSegment)
+	author("POST /author/exercises/{id}/segments/{sid}/delete", a.deleteSegment)
+	author("POST /author/exercises/{id}/segments/{sid}/recording", a.uploadRecording)
+	author("POST /author/exercises/{id}/segments/{sid}/use-tts", a.useTTS)
+	author("POST /author/exercises/{id}/segments/{sid}/retry-tts", a.retryTTS)
+	author("GET /author/exercises/{id}/segments/{sid}/status", a.segmentStatus)
 
 	mux.HandleFunc("/", a.notFound) // everything else
 
@@ -256,7 +306,7 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 		}
 		p.byLang[lang.Code] = map[string]*template.Template{}
 		for _, name := range names {
-			t, err := template.New("layout.html").Funcs(funcs).ParseFS(web.Templates, "layout.html", name+".html")
+			t, err := template.New("layout.html").Funcs(funcs).ParseFS(web.Templates, "layout.html", "partials.html", name+".html")
 			if err != nil {
 				return nil, err
 			}
@@ -332,6 +382,7 @@ type errorPage struct {
 
 var errorPages = map[int]errorPage{
 	http.StatusForbidden:           {"error.forbidden.title", "error.forbidden.text"},
+	http.StatusConflict:            {"error.busy.title", "error.busy.text"},
 	http.StatusNotFound:            {"error.not_found.title", "error.not_found.text"},
 	http.StatusInternalServerError: {"error.server.title", "error.server.text"},
 }

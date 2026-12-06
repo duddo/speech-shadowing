@@ -37,11 +37,21 @@ func newHandlerDB(t *testing.T) (http.Handler, *sql.DB) {
 	if _, err := accounts.CreateAdmin(context.Background(), db, "admin@example.org", time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	h, err := Handler(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)), db)
+	h, err := Handler(context.Background(), slog.New(slog.NewTextHandler(io.Discard, nil)), db, newDataDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return h, db
+}
+
+// newDataDir returns a temporary data directory with its folders.
+func newDataDir(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	if err := prepareDataDir(dir); err != nil {
+		t.Fatal(err)
+	}
+	return dir
 }
 
 // newTestDB returns a new, migrated database in a temporary directory.

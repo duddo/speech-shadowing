@@ -50,7 +50,7 @@ var defaultLifetime = settings.DefaultParams().SessionLifetime()
 func TestSetup(t *testing.T) {
 	db := newTestDB(t)
 	var logs bytes.Buffer
-	a, err := newApp(context.Background(), slog.New(slog.NewTextHandler(&logs, nil)), db)
+	a, err := newApp(context.Background(), slog.New(slog.NewTextHandler(&logs, nil)), db, newDataDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestSetup(t *testing.T) {
 
 	// A restart finds setup finished: no setup path.
 	logs.Reset()
-	a, err = newApp(context.Background(), slog.New(slog.NewTextHandler(&logs, nil)), db)
+	a, err = newApp(context.Background(), slog.New(slog.NewTextHandler(&logs, nil)), db, newDataDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,11 +138,11 @@ func TestSetup(t *testing.T) {
 func TestSetupSecretPerStart(t *testing.T) {
 	db := newTestDB(t)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	first, err := newApp(context.Background(), logger, db)
+	first, err := newApp(context.Background(), logger, db, newDataDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := newApp(context.Background(), logger, db)
+	second, err := newApp(context.Background(), logger, db, newDataDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}

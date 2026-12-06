@@ -27,8 +27,11 @@ type settingsData struct {
 	// SecretSet tells which secret fields have a stored value.
 	SecretSet map[string]bool
 	Saved     string // the group just saved, from ?saved=
-	Params    []paramRow
-	Voices    []string
+	// Regenerated is how many segments "Regenerate all TTS" queued, from
+	// ?regenerated= (D64).
+	Regenerated string
+	Params      []paramRow
+	Voices      []string
 
 	SMTPConfigured bool
 	PublicURLSet   bool
@@ -100,6 +103,7 @@ func (a *app) newSettingsData(r *http.Request, values map[string]string, errs ma
 			"stt_api_key":   s.STT.APIKey != "",
 		},
 		Saved:          r.URL.Query().Get("saved"),
+		Regenerated:    r.URL.Query().Get("regenerated"),
 		Voices:         settings.Voices,
 		SMTPConfigured: s.SMTP.Configured(),
 		PublicURLSet:   s.General.PublicURL != "",

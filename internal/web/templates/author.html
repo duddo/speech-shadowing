@@ -1,0 +1,41 @@
+{{/* My exercises (S10, FR-AUT-01). .Data: the exercises. The admin sees
+   every exercise, with its author. */}}
+{{define "main"}}
+{{- $admin := .Account.IsAdmin}}
+<h1>{{t "author.title"}}</h1>
+<form method="get" action="/author/exercises/new">
+  <button>{{t "author.new"}}</button>
+</form>
+{{- if .Data}}
+<div class="table">
+<table>
+  <thead>
+    <tr>
+      <th>{{t "author.col.title"}}</th>
+      <th>{{t "author.col.status"}}</th>
+      <th>{{t "author.col.segments"}}</th>
+      <th>{{t "author.col.changed"}}</th>
+      {{- if $admin}}
+      <th>{{t "author.col.author"}}</th>
+      {{- end}}
+    </tr>
+  </thead>
+  <tbody>
+    {{- range .Data}}
+    <tr>
+      <td><a href="/author/exercises/{{.ID}}">{{.Title}}</a></td>
+      <td>{{t (printf "author.status.%s" .Status)}}</td>
+      <td>{{.Segments}}</td>
+      <td>{{datetime .UpdatedAt}}</td>
+      {{- if $admin}}
+      <td>{{.AuthorEmail}}</td>
+      {{- end}}
+    </tr>
+    {{- end}}
+  </tbody>
+</table>
+</div>
+{{- else}}
+<p>{{t "author.none"}}</p>
+{{- end}}
+{{- end}}

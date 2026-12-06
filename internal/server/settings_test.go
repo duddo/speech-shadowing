@@ -26,7 +26,7 @@ func newAdminApp(t *testing.T) (*app, http.Handler, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a, err := newApp(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)), db)
+	a, err := newApp(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)), db, newDataDir(t))
 	if err != nil {
 		t.Fatal(err)
 	}

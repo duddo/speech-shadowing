@@ -118,6 +118,16 @@
     <button>{{t "settings.save"}}</button>
   </form>
   {{- template "tts-test" .}}
+  <div id="regenerate">
+    <h3>{{t "settings.regenerate.title"}}</h3>
+    <p>{{t "settings.regenerate.hint"}}</p>
+    {{- with $d.Regenerated}}
+    <p role="status">{{t "settings.regenerate.done" "count" .}}</p>
+    {{- end}}
+    <form method="post" action="/admin/settings/tts/regenerate-all">
+      <button>{{t "settings.regenerate.run"}}</button>
+    </form>
+  </div>
 </section>
 
 <section id="parameters">
@@ -260,10 +270,3 @@
       <small>{{t "settings.secret.stored"}}</small>
 {{- end}}{{end}}
 
-{{/* The attributes of an invalid field. The argument: its FieldError. */}}
-{{define "invalid"}}{{if .Key}} aria-invalid="true" aria-describedby="err-{{.Field}}"{{end}}{{end}}
-
-{{/* The message of an invalid field. The argument: its FieldError. */}}
-{{define "field-error"}}{{if .Key}}
-      <small id="err-{{.Field}}">{{t .Key "min" .Min "max" .Max "step" .Step}}</small>
-{{- end}}{{end}}

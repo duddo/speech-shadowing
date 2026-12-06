@@ -11,7 +11,7 @@
   "responseHandling": [
     {"code": "204", "swap": false},
     {"code": "[23]..", "swap": true},
-    {"code": "(400|422|429|503)", "swap": true},
+    {"code": "(400|409|422|429|503)", "swap": true},
     {"code": "[45]..", "swap": false, "error": true}
   ]
 }'>
@@ -26,6 +26,7 @@
     <ul><li><a href="/"><strong>Speech Shadowing</strong></a></li></ul>
     <ul>
       {{- with .Account}}
+      <li><a href="/author">{{t "nav.my_exercises"}}</a></li>
       {{- if .IsAdmin}}
       <li><a href="/admin/settings">{{t "nav.admin"}}</a></li>
       {{- end}}
