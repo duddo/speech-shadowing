@@ -96,7 +96,7 @@
       <legend>{{t (printf "voice.%s" .)}}</legend>
       <label>
         {{t "settings.endpoint"}}
-        <input type="url" name="{{.}}.endpoint" value="{{index $d.Values (printf "%s.endpoint" .)}}" placeholder="http://127.0.0.1:8880"
+        <input type="url" name="{{.}}.endpoint" value="{{index $d.Values (printf "%s.endpoint" .)}}" placeholder="http://127.0.0.1:9000"
           {{- template "invalid" index $d.Errors (printf "%s.endpoint" .)}}>
         {{- template "field-error" index $d.Errors (printf "%s.endpoint" .)}}
       </label>

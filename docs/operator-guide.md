@@ -366,24 +366,22 @@ voices to a third party.
 
 ### Next to a native install
 
-Run the engines as containers, with Podman or Docker, on the app's machine.
-They publish their ports on `127.0.0.1` only, so only the app reaches them:
+[`deploy/engines/compose.yaml`](../deploy/engines/compose.yaml) runs the two
+engines alone, as containers on the app's machine. It needs Podman or Docker
+and a compose provider, as in
+[The app with speech engines](#the-app-with-speech-engines). The engines
+publish their ports on `127.0.0.1` only, so only the app's machine reaches
+them. In an empty folder:
 
 ```sh
-sudo podman run -d --name stt --restart always \
-  -p 127.0.0.1:8000:8000 -v stt-models:/models \
-  ghcr.io/ggml-org/whisper.cpp:main \
-  'test -f /models/ggml-small.en.bin || { rm -f /tmp/ggml-small.en.bin && ./models/download-ggml-model.sh small.en /tmp && mv /tmp/ggml-small.en.bin /models/; } && exec whisper-server --model /models/ggml-small.en.bin --host 0.0.0.0 --port 8000 --request-path /v1/audio --inference-path /transcriptions'
-
-sudo podman run -d --name tts --restart always \
-  -p 127.0.0.1:8880:8880 -e DOWNLOAD_MODEL=false \
-  ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
+curl -fsSLO https://raw.githubusercontent.com/duddo/speech-shadowing/main/deploy/engines/compose.yaml
+podman compose up -d
 ```
 
-- The first start of `stt` downloads the model (about 500 MB) into the volume
-  `stt-models`. Its log shows no progress until the end:
-  `sudo podman logs -f stt`. The command is the one of the compose example.
-- On arm64, use the `stt` image's tag `main-arm64` instead of `main`.
+- The first start downloads the whisper model (about 500 MB) into a volume.
+  Its log shows no progress until the end: `podman compose logs -f stt`.
+- On arm64, edit the `stt` image's tag first: `main-arm64` instead of
+  `main`.
 - To start them after a reboot, see [Start after a reboot](#start-after-a-reboot).
 
 With the [compose example](#the-app-with-speech-engines) the engines already
@@ -397,7 +395,7 @@ In **Admin → Settings**:
 |-------|----------------|-----------------|
 | Speech-to-text: server URL | `http://127.0.0.1:8000` | `http://stt:8000` |
 | Speech-to-text: model | `small.en` | `small.en` |
-| Voices: server URL | `http://127.0.0.1:8880` | `http://tts:8880` |
+| Voices: server URL | `http://127.0.0.1:9000` | `http://tts:8880` |
 | Voices: model | `kokoro` | `kokoro` |
 
 The server URL is the server's base address: the app adds the
