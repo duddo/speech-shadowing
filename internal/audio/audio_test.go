@@ -1,0 +1,159 @@
+package audio
+
+import (
+	"context"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/duddo/speech-shadowing/internal/database"
+	"github.com/duddo/speech-shadowing/internal/settings"
+)
+
+// The test audio: quiet noise throughout, and a tone from 0.5 s to 2.5 s,
+// standing in for speech. The tone is at -30 dBFS, far from the loudness
+// of reference audio; the noise is at -66 dBFS, below the silence
+// threshold.
+const (
+	speech  = "if(between(t,0.5,2.5),0.03*sin(2*PI*440*t),0)+0.0005*(2*random(0)-1)"
+	silence = "0.0005*(2*random(0)-1)"
+)
+
+// TestReference checks the acceptance criteria of T13: TTS output and a
+// browser recording become trimmed, normalised MP3s with the right
+// length, and only TTS output carries the tag.
+func TestReference(t *testing.T) {
+	f := newFFmpeg(t)
+	// The tone, plus the silence kept at each end.
+	want := 2*time.Second + 2*settings.DefaultParams().SilenceKept()
+	for _, c := range []struct {
+		name      string
+		codec     []string // how the input is encoded
+		synthetic bool
+	}{
+		{"TTS output, WAV", []string{"-c:a", "pcm_s16le", "-ar", "24000", "-f", "wav"}, true},
+		{"Chrome or Firefox recording, WebM/Opus", []string{"-c:a", "libopus", "-f", "webm"}, false},
+		{"Safari recording, MP4/AAC", []string{"-c:a", "aac", "-f", "mp4"}, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			mp3, length, err := f.Reference(context.Background(), sample(t, speech, c.codec...), c.synthetic)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if d := length - want; d < -50*time.Millisecond || d > 50*time.Millisecond {
+				t.Errorf("length %v, want %v", length, want)
+			}
+			name := filepath.Join(t.TempDir(), "out.mp3")
+			if err := os.WriteFile(name, mp3, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if d := decodedLength(t, name) - length; d < -50*time.Millisecond || d > 50*time.Millisecond {
+				t.Errorf("the MP3 lasts %v more than the length returned, %v", d, length)
+			}
+			if lufs := loudnessOf(t, name); lufs < -17 || lufs > -15 {
+				t.Errorf("loudness %v LUFS, want -16", lufs)
+			}
+			tags := ffmpegOut(t, "-i", name, "-f", "ffmetadata", "-")
+			if got := strings.Contains(tags, "\ncomment="+aiTag+"\n"); got != c.synthetic {
+				t.Errorf("AI-generated tag: %v, want %v; tags:\n%s", got, c.synthetic, tags)
+			}
+		})
+	}
+}
+
+func TestReferenceSilence(t *testing.T) {
+	f := newFFmpeg(t)
+	_, _, err := f.Reference(context.Background(), sample(t, silence, "-c:a", "libopus", "-f", "webm"), false)
+	if !errors.Is(err, ErrNoSpeech) {
+		t.Errorf("silence: error %v, want ErrNoSpeech", err)
+	}
+}
+
+func TestReferenceNotAudio(t *testing.T) {
+	f := newFFmpeg(t)
+	_, _, err := f.Reference(context.Background(), []byte("not audio"), false)
+	if err == nil || errors.Is(err, ErrNoSpeech) {
+		t.Errorf("not audio: error %v, want ffmpeg's", err)
+	}
+	if left, _ := os.ReadDir(f.tmpDir); len(left) > 0 {
+		t.Errorf("tmp: %d files left", len(left))
+	}
+}
+
+// newFFmpeg returns a processor with the default settings. It skips the
+// test if ffmpeg isn't installed; CI installs it.
+func newFFmpeg(t *testing.T) *FFmpeg {
+	t.Helper()
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		t.Skip("ffmpeg isn't installed")
+	}
+	ctx := context.Background()
+	db, err := database.Open(filepath.Join(t.TempDir(), database.FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	if _, _, err := database.Migrate(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	store, err := settings.Load(ctx, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return New(store, t.TempDir())
+}
+
+// sample returns 3.2 s of audio of the expression expr, mono at 48 kHz,
+// encoded with the given ffmpeg arguments.
+func sample(t *testing.T, expr string, codec ...string) []byte {
+	t.Helper()
+	name := filepath.Join(t.TempDir(), "sample")
+	ffmpegOut(t, append([]string{"-f", "lavfi", "-i", "aevalsrc='" + expr + "':s=48000:d=3.2"}, append(codec, name)...)...)
+	b, err := os.ReadFile(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// decodedLength returns the length of an audio file, decoded.
+func decodedLength(t *testing.T, name string) time.Duration {
+	t.Helper()
+	pcm := ffmpegOut(t, "-i", name, "-ac", "1", "-ar", strconv.Itoa(sampleRate), "-f", "s16le", "-")
+	return time.Duration(len(pcm)/2) * time.Second / sampleRate
+}
+
+// loudnessOf returns the integrated loudness of an audio file, in LUFS.
+func loudnessOf(t *testing.T, name string) float64 {
+	t.Helper()
+	pcm := filepath.Join(t.TempDir(), "decoded.pcm")
+	ffmpegOut(t, "-i", name, "-ac", "1", "-ar", strconv.Itoa(sampleRate), "-f", "s16le", pcm)
+	m, err := measure(context.Background(), time.Minute, pcm, -16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lufs, err := strconv.ParseFloat(m.I, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return lufs
+}
+
+// ffmpegOut runs ffmpeg and returns what it wrote to its standard output.
+func ffmpegOut(t *testing.T, args ...string) string {
+	t.Helper()
+	out, err := exec.Command("ffmpeg", append([]string{"-nostdin", "-v", "error", "-y"}, args...)...).Output()
+	if err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) {
+			t.Fatalf("ffmpeg %v: %v: %s", args, err, exit.Stderr)
+		}
+		t.Fatal(err)
+	}
+	return string(out)
+}

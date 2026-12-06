@@ -124,6 +124,8 @@
   "unit.characters": "caratteri",
   "unit.per_hour": "all'ora",
   "unit.megabytes": "MB",
+  "unit.dbfs": "dBFS",
+  "unit.lufs": "LUFS",
 
   "param.recording_max_factor": "Registrazione dello studente: durata massima, in multipli dell'audio di riferimento",
   "param.recording_max_floor_s": "Registrazione dello studente: durata massima, almeno",
@@ -142,6 +144,9 @@
   "param.segment_text_max_chars": "Testo del segmento: lunghezza massima",
   "param.segments_max": "Segmenti per esercizio",
   "param.author_recording_max_s": "Registrazione dell'autore: durata massima",
+  "param.silence_threshold_dbfs": "Audio di riferimento: soglia del silenzio",
+  "param.silence_kept_s": "Audio di riferimento: silenzio lasciato a ogni estremità",
+  "param.loudness_lufs": "Audio di riferimento: volume percepito",
   "param.magic_link_minutes": "Validità del link di accesso",
   "param.recovery_link_minutes": "Validità del link di recupero (admin-login)",
   "param.invitation_days": "Validità del link d'invito",
