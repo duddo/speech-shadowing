@@ -15,6 +15,7 @@ func file(name string, extra ...string) *fstest.MapFile {
 		`"format.months": "1 2 3 4 5 6 7 8 9 10 11 12"`,
 		`"format.date": "{day}/{month}/{year}"`,
 		`"format.datetime": "{day}/{month}/{year} {hour}:{minute}"`,
+		`"format.decimal": ","`,
 	}, extra...)
 	return &fstest.MapFile{Data: []byte("{" + strings.Join(lines, ",") + "}")}
 }
@@ -71,5 +72,13 @@ func TestDateTime(t *testing.T) {
 		if got, err := en.DateTime(tm); err != nil || got != want {
 			t.Errorf("DateTime(%v) = %q, %v; want %q", tm, got, err, want)
 		}
+	}
+}
+
+func TestDecimal(t *testing.T) {
+	c := load(t, fstest.MapFS{"en.json": file("English")})
+	en, _ := c.Lookup("en")
+	if got := en.Decimal(1.5, 1); got != "1,5" {
+		t.Errorf("Decimal(1.5, 1) = %q, want 1,5", got)
 	}
 }

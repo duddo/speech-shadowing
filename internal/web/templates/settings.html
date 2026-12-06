@@ -84,6 +84,7 @@
     </label>
     <button>{{t "settings.save"}}</button>
   </form>
+  {{- template "stt-test" .}}
 </section>
 
 <section id="tts">
@@ -95,7 +96,7 @@
       <legend>{{t (printf "voice.%s" .)}}</legend>
       <label>
         {{t "settings.endpoint"}}
-        <input type="url" name="{{.}}.endpoint" value="{{index $d.Values (printf "%s.endpoint" .)}}" placeholder="http://127.0.0.1:8880"
+        <input type="url" name="{{.}}.endpoint" value="{{index $d.Values (printf "%s.endpoint" .)}}" placeholder="http://127.0.0.1:9000"
           {{- template "invalid" index $d.Errors (printf "%s.endpoint" .)}}>
         {{- template "field-error" index $d.Errors (printf "%s.endpoint" .)}}
       </label>
@@ -116,6 +117,7 @@
     {{- end}}
     <button>{{t "settings.save"}}</button>
   </form>
+  {{- template "tts-test" .}}
 </section>
 
 <section id="parameters">
@@ -158,6 +160,92 @@
     <p>{{t "settings.test.to" "email" $d.AdminEmail}}</p>
     <button>{{t "settings.test.send"}}</button>
   </form>
+  {{- end}}
+</div>
+{{- end}}
+
+{{/* The speech-to-text test (D96, D173): a WAV file in, the transcript out.
+   htmx replaces only the result, so the file stays chosen for the next test. */}}
+{{define "stt-test"}}
+{{- $d := .Data}}
+<div id="stt-test">
+  <h3>{{t "settings.stt_test.title"}}</h3>
+  {{- if not $d.STTConfigured}}
+  <p>{{t "settings.stt_test.need_stt"}}</p>
+  {{- else}}
+  <form method="post" action="/admin/settings/stt/test" enctype="multipart/form-data"
+    hx-post="/admin/settings/stt/test" hx-encoding="multipart/form-data"
+    hx-target="#stt-test-result" hx-swap="outerHTML" hx-disabled-elt="find button">
+    <label>
+      {{t "settings.stt_test.file"}}
+      <input type="file" name="audio" accept=".wav,audio/wav,audio/x-wav" required>
+      <small>{{t "settings.stt_test.hint" "max" $d.UploadMaxMB}}</small>
+    </label>
+    <button>{{t "settings.engine_test.run"}}</button>
+  </form>
+  {{- end}}
+  {{- template "stt-test-result" .}}
+</div>
+{{- end}}
+
+{{define "stt-test-result"}}
+{{- $d := .Data}}
+<div id="stt-test-result">
+  {{- with $d.STTTest}}
+  {{- if .ErrorKey}}
+  <p role="alert">{{t .ErrorKey "max" $d.UploadMaxMB}}</p>
+  {{- else if .Error}}
+  <p role="alert">{{t "settings.engine_test.failed" "took" (decimal .Took.Seconds 1) "error" .Error}}</p>
+  {{- else}}
+  <p role="status">{{t "settings.stt_test.ok" "audio" (decimal .Audio.Seconds 1) "took" (decimal .Took.Seconds 1)}}</p>
+  <blockquote>{{if .Text}}{{.Text}}{{else}}{{t "settings.stt_test.nothing"}}{{end}}</blockquote>
+  {{- end}}
+  {{- end}}
+</div>
+{{- end}}
+
+{{/* The voice test (D96): a voice and a text in, a player out (D174).
+   htmx replaces only the result, so the voice and the text stay. */}}
+{{define "tts-test"}}
+{{- $d := .Data}}
+<div id="tts-test">
+  <h3>{{t "settings.tts_test.title"}}</h3>
+  {{- if not $d.TestVoices}}
+  <p>{{t "settings.tts_test.need_voice"}}</p>
+  {{- else}}
+  <form method="post" action="/admin/settings/tts/test"
+    hx-post="/admin/settings/tts/test" hx-target="#tts-test-result" hx-swap="outerHTML" hx-disabled-elt="find button">
+    <label>
+      {{t "settings.tts_test.voice"}}
+      <select name="voice">
+        {{- range $d.TestVoices}}
+        <option value="{{.}}"{{if eq . $d.TestVoice}} selected{{end}}>{{t (printf "voice.%s" .)}}</option>
+        {{- end}}
+      </select>
+    </label>
+    <label>
+      {{t "settings.tts_test.text"}}
+      <input name="text" value="{{$d.TestText}}" maxlength="{{$d.TextMax}}" required>
+    </label>
+    <button>{{t "settings.engine_test.run"}}</button>
+  </form>
+  {{- end}}
+  {{- template "tts-test-result" .}}
+</div>
+{{- end}}
+
+{{define "tts-test-result"}}
+{{- $d := .Data}}
+<div id="tts-test-result">
+  {{- with $d.TTSTest}}
+  {{- if .ErrorKey}}
+  <p role="alert">{{t .ErrorKey "max" $d.TextMax}}</p>
+  {{- else if .Error}}
+  <p role="alert">{{t "settings.engine_test.failed" "took" (decimal .Took.Seconds 1) "error" .Error}}</p>
+  {{- else}}
+  <p role="status">{{t "settings.tts_test.ok" "audio" (decimal .Audio.Seconds 1) "took" (decimal .Took.Seconds 1)}}</p>
+  <audio controls src="{{.AudioURL}}"></audio>
+  {{- end}}
   {{- end}}
 </div>
 {{- end}}

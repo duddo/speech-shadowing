@@ -140,7 +140,7 @@ One form per group (D65), each with Save:
   admin page until the test succeeds and the public URL is set (FR-ACC-19).
 - **Speech-to-text**: endpoint, model, API key (optional); a note that the
   endpoint must run on a server we control, never a cloud service (D153);
-  "Test" with a recording.
+  "Test" with a WAV file (D173).
 - **Voices**: for each of the four voices, endpoint + model + voice id + API
   key (optional) (D119); "Test" with a sample sentence; "Regenerate all TTS".
 - Passwords and API keys are never sent back to the form; leaving the field

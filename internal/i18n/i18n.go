@@ -13,6 +13,7 @@ import (
 	"maps"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	_ "time/tzdata" // Europe/Rome even where the system has no time zone files
@@ -33,6 +34,7 @@ const (
 	keyMonths   = "format.months"   // 12 month names, separated by spaces
 	keyDate     = "format.date"     // placeholders {day} {month} {year}
 	keyDateTime = "format.datetime" // the same, plus {hour} {minute}
+	keyDecimal  = "format.decimal"  // the decimal separator, e.g. ","
 )
 
 var (
@@ -99,7 +101,7 @@ func loadLang(fsys fs.FS, file string) (*Lang, error) {
 	if err := json.Unmarshal(data, &messages); err != nil {
 		return nil, err
 	}
-	for _, key := range []string{keyName, keyMonths, keyDate, keyDateTime} {
+	for _, key := range []string{keyName, keyMonths, keyDate, keyDateTime, keyDecimal} {
 		if _, ok := messages[key]; !ok {
 			return nil, fmt.Errorf("missing %q", key)
 		}
@@ -203,6 +205,12 @@ func (l *Lang) Date(t time.Time) (string, error) {
 // "2 Dec 2026, 14:30" (FR-I18N-06, D131).
 func (l *Lang) DateTime(t time.Time) (string, error) {
 	return l.formatTime(keyDateTime, t)
+}
+
+// Decimal formats v with the given number of decimal places, e.g. "1,5"
+// in Italian (FR-I18N-06).
+func (l *Lang) Decimal(v float64, places int) string {
+	return strings.Replace(strconv.FormatFloat(v, 'f', places, 64), ".", l.messages[keyDecimal], 1)
 }
 
 func (l *Lang) formatTime(key string, t time.Time) (string, error) {

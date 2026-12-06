@@ -109,8 +109,8 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | GET | `/admin/settings` | Settings panel: public URL, SMTP, STT, TTS voices, parameters (D65). |
 | POST | `/admin/settings/{group}` | Saves one group: `general`, `smtp`, `stt`, `tts`, `parameters`. |
 | POST | `/admin/settings/smtp/test` | Sends a test email to the admin (FR-ACC-19). |
-| POST | `/admin/settings/stt/test` | Multipart `audio`: returns the transcript. |
-| POST | `/admin/settings/tts/test` | Fields `voice`, `text`: returns an audio player fragment. |
+| POST | `/admin/settings/stt/test` | Multipart `audio`, a WAV file (D173): returns the transcript. |
+| POST | `/admin/settings/tts/test` | Fields `voice`, `text`: returns an audio player fragment, its audio as a `data:` URL (D174). |
 | POST | `/admin/settings/tts/regenerate-all` | Queues TTS for every segment without an author recording (D64). Published segments keep their audio until the new one is ready (D114). |
 
 ## Setup

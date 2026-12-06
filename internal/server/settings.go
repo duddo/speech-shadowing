@@ -36,6 +36,16 @@ type settingsData struct {
 	TestFailed     bool   // ?test=failed: a test email failed, without htmx
 	TestError      string // why the test email failed, with htmx
 	AdminEmail     string
+
+	// The engines' tests (D96).
+	STTConfigured bool
+	TestVoices    []string // the voices with a server
+	TestVoice     string   // the voice chosen for the voice test
+	TestText      string   // the voice test's text
+	UploadMaxMB   int
+	TextMax       int         // characters of the voice test's text
+	STTTest       *engineTest // the result of a test, or nil
+	TTSTest       *engineTest
 }
 
 // paramRow is one parameter's field.
@@ -96,9 +106,16 @@ func (a *app) newSettingsData(r *http.Request, values map[string]string, errs ma
 		SMTPTested:     s.SMTPTested,
 		TestFailed:     r.URL.Query().Get("test") == "failed",
 		AdminEmail:     acc.Email,
+		STTConfigured:  s.STT.Endpoint != "",
+		TestText:       sampleText,
+		UploadMaxMB:    int(s.Params.UploadMax() >> 20),
+		TextMax:        s.Params.SegmentTextMax(),
 	}
 	for _, code := range settings.Voices {
 		d.SecretSet[code+".api_key"] = s.TTS[code].APIKey != ""
+		if s.TTS[code].Endpoint != "" {
+			d.TestVoices = append(d.TestVoices, code)
+		}
 	}
 	for _, p := range settings.ParamList {
 		d.Params = append(d.Params, paramRow{

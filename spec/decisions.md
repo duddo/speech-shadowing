@@ -179,6 +179,8 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D170 | 2026-12-05 | The operator guide doesn't explain SPF and DKIM for the sender's domain: setting up the domain is the mail administrator's job. Narrows D167 and T10. | Out of the app's scope; the email provider documents it. |
 | D171 | 2026-12-05 | The header shows "Sign in", a link to `/sign-in`, to whoever isn't signed in. Revises 06.03's header. | Without it, no page leads to the sign-in page. |
 | D172 | 2026-12-05 | The sign-in email is sent after the reply: the sign-in page always answers at once, the same way, and a failure to send is only logged. Narrows FR-ACC-21, which still applies to the test email and invitations. | Sending takes about a second. Waiting for it would show, by the reply's timing, which emails have accounts (FR-ACC-03). |
+| D173 | 2026-12-06 | The speech-to-text test in the settings panel (S14) takes a WAV file chosen by the admin and sends it to the server as it is, in English (D126). No recording in the browser, no conversion. Narrows S14's "Test with a recording". | Needs neither a recorder (T14, T17) nor ffmpeg (T13) yet. The same file can be sent to each engine, so the timings compare (D96). |
+| D174 | 2026-12-06 | The voice test's audio comes back in the reply as a `data:` URL, and the CSP allows `media-src data:`. Widens NFR-SEC-05. | No stored file and no extra route. A `data:` URL in a media element can't run scripts. |
 
 ## Open issues
 

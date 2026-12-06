@@ -22,6 +22,9 @@
 # Both servers answer on the OpenAI paths, /v1/audio/transcriptions and
 # /v1/audio/speech.
 #
+# deploy/engines/compose.yaml runs the same engines alone, next to a native
+# install of the app: keep the two in step.
+#
 # The restart policy is `always`: at boot, Podman's podman-restart.service
 # starts `always` containers, but on many versions not `unless-stopped` ones.
 # See docs/operator-guide.md, "Start after a reboot".

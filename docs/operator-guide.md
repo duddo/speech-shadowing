@@ -13,6 +13,7 @@ version, and grows with the app.
 - [Set up](#set-up)
 - [Public URL and email](#public-url-and-email)
 - [Admin sign-in from the command line](#admin-sign-in-from-the-command-line)
+- [Speech engines](#speech-engines)
 - [Logs and health](#logs-and-health)
 - [Upgrade](#upgrade)
 
@@ -72,7 +73,7 @@ curl -fsSL https://github.com/duddo/speech-shadowing/releases/download/v1.2.3/in
 6. Installs the executable and the systemd unit, then enables and starts the
    service.
 
-It doesn't install speech engines.
+It doesn't install speech engines: see [Speech engines](#speech-engines).
 
 | Path | What |
 |------|------|
@@ -345,6 +346,102 @@ don't share it. The link appears only in the terminal, never in the logs.
 The log records its use: `signed in with a link purpose=recovery`. A new
 link, from the command or from the sign-in page, replaces the admin's
 previous unused one.
+
+## Speech engines
+
+The app uses two speech engines, each an HTTP server with the
+OpenAI-compatible API:
+
+- **speech-to-text** (STT), for scoring learners' recordings, on
+  `/v1/audio/transcriptions`. The reference is the
+  [whisper.cpp](https://github.com/ggml-org/whisper.cpp) server with the
+  `small.en` model.
+- **text-to-speech** (TTS), for the exercises' reference audio, on
+  `/v1/audio/speech`. The reference is
+  [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI).
+
+Any other server with the same API works too. Run speech-to-text on a
+machine you control, never on a cloud service: it would send learners'
+voices to a third party.
+
+### Next to a native install
+
+[`deploy/engines/compose.yaml`](../deploy/engines/compose.yaml) runs the two
+engines alone, as containers on the app's machine. It needs Podman or Docker
+and a compose provider, as in
+[The app with speech engines](#the-app-with-speech-engines). The engines
+publish their ports on `127.0.0.1` only, so only the app's machine reaches
+them. In an empty folder:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/duddo/speech-shadowing/main/deploy/engines/compose.yaml
+podman compose up -d
+```
+
+- The first start downloads the whisper model (about 500 MB) into a volume.
+  Its log shows no progress until the end: `podman compose logs -f stt`.
+- On arm64, edit the `stt` image's tag first: `main-arm64` instead of
+  `main`.
+- To start them after a reboot, see [Start after a reboot](#start-after-a-reboot).
+
+With the [compose example](#the-app-with-speech-engines) the engines already
+run next to the app.
+
+### Settings
+
+In **Admin → Settings**:
+
+| Field | Native install | Compose example |
+|-------|----------------|-----------------|
+| Speech-to-text: server URL | `http://127.0.0.1:8000` | `http://stt:8000` |
+| Speech-to-text: model | `small.en` | `small.en` |
+| Voices: server URL | `http://127.0.0.1:9000` | `http://tts:8880` |
+| Voices: model | `kokoro` | `kokoro` |
+
+The server URL is the server's base address: the app adds the
+`/v1/audio/...` path. The whisper.cpp server uses the model it started with
+and ignores the model field.
+
+Each of the four voices has its own server, model and voice id, so voices
+can come from different engines. Kokoro's voice ids:
+
+| Voice | Voice id |
+|-------|----------|
+| British female | `bf_emma` |
+| British male | `bm_george` |
+| American female | `af_heart` |
+| American male | `am_michael` |
+
+The API key is optional: for a server that needs one, the app sends it as a
+Bearer token. Like the SMTP password, it is stored in the database in
+readable form. Leave the field empty to keep the stored key.
+
+### Test the engines
+
+Each engine has a **Test** button under its settings. Tests use the saved
+settings.
+
+- **Speech-to-text**: choose a recording as a WAV file. The page shows the
+  transcript, the length of the recording, and how long the server took.
+  To make a WAV file from another recording:
+  `ffmpeg -i recording.m4a -ac 1 -ar 16000 sample.wav`.
+- **Voices**: choose a voice and enter a text. The page shows a player, the
+  length of the audio, and how long the server took. In most browsers the
+  player's menu saves the audio as a WAV file, to test speech-to-text with.
+
+The times show whether the machine is fast enough. The goals: a recording of
+10 seconds transcribed within 10 seconds, and a segment's audio generated
+within 30 seconds. If the machine misses them, try a smaller model, e.g.
+`base.en` instead of `small.en`: faster, but less accurate.
+
+Every call to an engine has a time limit: 60 seconds by default
+(**Parameters**, "Timeout for external calls"). The log records each call
+with how long it took and the length of the audio, never the text:
+
+```
+time=2026-12-06T10:15:02.114+01:00 level=INFO msg=transcription duration=1.84s audio=4.2s
+time=2026-12-06T10:16:40.530+01:00 level=INFO msg=speech voice=en-GB-f duration=2.95s audio=3.1s
+```
 
 ## Logs and health
 
