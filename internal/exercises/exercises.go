@@ -117,7 +117,7 @@ func Get(ctx context.Context, db *sql.DB, id int64) (Exercise, error) {
 func Create(ctx context.Context, db *sql.DB, authorID int64, title, description, voice string, now time.Time) (int64, error) {
 	res, err := db.ExecContext(ctx, `INSERT INTO exercises
 		(author_id, title, description, voice, status, created_at, updated_at)
-		VALUES (?, ?, ?, ?, 'draft', ?, ?)`, authorID, title, description, voice, now.Unix(), now.Unix())
+		VALUES (?, ?, ?, ?, ?, ?, ?)`, authorID, title, description, voice, Draft, now.Unix(), now.Unix())
 	if err != nil {
 		return 0, err
 	}
@@ -138,9 +138,9 @@ func Update(ctx context.Context, db *sql.DB, id int64, title, description, voice
 			if busy, err := anyPending(ctx, tx, id); err != nil || busy {
 				return orBusy(err)
 			}
-			res, err := tx.ExecContext(ctx, `UPDATE segments SET audio_status = 'pending', audio_file = NULL,
+			res, err := tx.ExecContext(ctx, `UPDATE segments SET audio_status = ?, audio_file = NULL,
 				audio_ms = NULL, audio_error = NULL, audio_retries = 0
-				WHERE exercise_id = ? AND audio_source = 'tts'`, id)
+				WHERE exercise_id = ? AND audio_source = ?`, Pending, id, SourceTTS)
 			if err != nil {
 				return err
 			}
@@ -162,8 +162,8 @@ func Publish(ctx context.Context, db *sql.DB, id int64, now time.Time) error {
 			return err
 		}
 		var total, ready int
-		if err := tx.QueryRowContext(ctx, `SELECT count(*), coalesce(sum(audio_status = 'ready'), 0)
-			FROM segments WHERE exercise_id = ?`, id).Scan(&total, &ready); err != nil {
+		if err := tx.QueryRowContext(ctx, `SELECT count(*), coalesce(sum(audio_status = ?), 0)
+			FROM segments WHERE exercise_id = ?`, Ready, id).Scan(&total, &ready); err != nil {
 			return err
 		}
 		switch {
@@ -172,8 +172,8 @@ func Publish(ctx context.Context, db *sql.DB, id int64, now time.Time) error {
 		case ready < total:
 			return ErrNotReady
 		}
-		_, err := tx.ExecContext(ctx, `UPDATE exercises SET status = 'published', published_at = ?, updated_at = ?
-			WHERE id = ?`, now.Unix(), now.Unix(), id)
+		_, err := tx.ExecContext(ctx, `UPDATE exercises SET status = ?, published_at = ?, updated_at = ?
+			WHERE id = ?`, Published, now.Unix(), now.Unix(), id)
 		return err
 	})
 }
@@ -181,8 +181,8 @@ func Publish(ctx context.Context, db *sql.DB, id int64, now time.Time) error {
 // Unpublish turns a published exercise back into a draft (D16); a draft
 // stays as it is. Learners' past scores stay.
 func Unpublish(ctx context.Context, db *sql.DB, id int64, now time.Time) error {
-	_, err := db.ExecContext(ctx, `UPDATE exercises SET status = 'draft', updated_at = ?
-		WHERE id = ? AND status = 'published'`, now.Unix(), id)
+	_, err := db.ExecContext(ctx, `UPDATE exercises SET status = ?, updated_at = ?
+		WHERE id = ? AND status = ?`, Draft, now.Unix(), id, Published)
 	return err
 }
 
@@ -255,7 +255,7 @@ func AddSegment(ctx context.Context, db *sql.DB, exerciseID int64, text string, 
 			return ErrTooMany
 		}
 		res, err := tx.ExecContext(ctx, `INSERT INTO segments (exercise_id, position, text, audio_source, audio_status)
-			VALUES (?, ?, ?, 'tts', 'pending')`, exerciseID, n+1, text)
+			VALUES (?, ?, ?, ?, ?)`, exerciseID, n+1, text, SourceTTS, Pending)
 		if err != nil {
 			return err
 		}
@@ -274,8 +274,9 @@ func UpdateText(ctx context.Context, db *sql.DB, exerciseID, id int64, text stri
 			return nil
 		}
 		queued = true
-		_, err := tx.ExecContext(ctx, `UPDATE segments SET text = ?, audio_source = 'tts', audio_status = 'pending',
-			audio_file = NULL, audio_ms = NULL, audio_error = NULL, audio_retries = 0 WHERE id = ?`, text, id)
+		_, err := tx.ExecContext(ctx, `UPDATE segments SET text = ?, audio_source = ?, audio_status = ?,
+			audio_file = NULL, audio_ms = NULL, audio_error = NULL, audio_retries = 0 WHERE id = ?`,
+			text, SourceTTS, Pending, id)
 		return err
 	})
 	return queued, err
@@ -286,9 +287,9 @@ func UpdateText(ctx context.Context, db *sql.DB, exerciseID, id int64, text stri
 // (D116).
 func SetRecording(ctx context.Context, db *sql.DB, exerciseID, id int64, file string, length time.Duration, now time.Time) error {
 	return changeSegment(ctx, db, exerciseID, id, now, func(tx *sql.Tx, _ Segment) error {
-		_, err := tx.ExecContext(ctx, `UPDATE segments SET audio_source = 'author', audio_status = 'ready',
+		_, err := tx.ExecContext(ctx, `UPDATE segments SET audio_source = ?, audio_status = ?,
 			audio_file = ?, audio_ms = ?, audio_error = NULL, audio_retries = 0 WHERE id = ?`,
-			file, length.Milliseconds(), id)
+			SourceAuthor, Ready, file, length.Milliseconds(), id)
 		return err
 	})
 }
@@ -301,8 +302,9 @@ func UseTTS(ctx context.Context, db *sql.DB, exerciseID, id int64, now time.Time
 			return nil
 		}
 		queued = true
-		_, err := tx.ExecContext(ctx, `UPDATE segments SET audio_source = 'tts', audio_status = 'pending',
-			audio_file = NULL, audio_ms = NULL, audio_error = NULL, audio_retries = 0 WHERE id = ?`, id)
+		_, err := tx.ExecContext(ctx, `UPDATE segments SET audio_source = ?, audio_status = ?,
+			audio_file = NULL, audio_ms = NULL, audio_error = NULL, audio_retries = 0 WHERE id = ?`,
+			SourceTTS, Pending, id)
 		return err
 	})
 	return queued, err
@@ -316,8 +318,8 @@ func RetryTTS(ctx context.Context, db *sql.DB, exerciseID, id int64, now time.Ti
 			return nil
 		}
 		queued = true
-		_, err := tx.ExecContext(ctx, `UPDATE segments SET audio_status = 'pending', audio_error = NULL,
-			audio_retries = 0 WHERE id = ?`, id)
+		_, err := tx.ExecContext(ctx, `UPDATE segments SET audio_status = ?, audio_error = NULL,
+			audio_retries = 0 WHERE id = ?`, Pending, id)
 		return err
 	})
 	return queued, err
@@ -374,8 +376,8 @@ func MoveSegment(ctx context.Context, db *sql.DB, exerciseID, id int64, up bool,
 // ready, and stays if it fails (D114, D176). It returns how many segments
 // were queued.
 func RegenerateAll(ctx context.Context, db *sql.DB) (int, error) {
-	res, err := db.ExecContext(ctx, `UPDATE segments SET audio_status = 'pending', audio_error = NULL,
-		audio_retries = 0 WHERE audio_source = 'tts' AND audio_status != 'pending'`)
+	res, err := db.ExecContext(ctx, `UPDATE segments SET audio_status = ?, audio_error = NULL,
+		audio_retries = 0 WHERE audio_source = ? AND audio_status != ?`, Pending, SourceTTS, Pending)
 	if err != nil {
 		return 0, err
 	}
@@ -427,8 +429,8 @@ func draftVoice(ctx context.Context, tx *sql.Tx, id int64) (string, error) {
 // anyPending reports whether a segment of the exercise is generating.
 func anyPending(ctx context.Context, tx *sql.Tx, exerciseID int64) (bool, error) {
 	var n int
-	err := tx.QueryRowContext(ctx, `SELECT count(*) FROM segments WHERE exercise_id = ? AND audio_status = 'pending'`,
-		exerciseID).Scan(&n)
+	err := tx.QueryRowContext(ctx, `SELECT count(*) FROM segments WHERE exercise_id = ? AND audio_status = ?`,
+		exerciseID, Pending).Scan(&n)
 	return n > 0, err
 }
 

@@ -135,7 +135,7 @@ type job struct {
 func (q *Queue) claim(ctx context.Context) (*job, error) {
 	rows, err := q.db.QueryContext(ctx, `SELECT s.id, s.text, e.voice FROM segments s
 		JOIN exercises e ON e.id = s.exercise_id
-		WHERE s.audio_status = 'pending' ORDER BY s.id`)
+		WHERE s.audio_status = ? ORDER BY s.id`, Pending)
 	if err != nil {
 		return nil, err
 	}
@@ -181,10 +181,10 @@ func (q *Queue) generate(ctx context.Context, j job) {
 		q.fail(ctx, j, err)
 		return
 	}
-	res, err := q.db.ExecContext(ctx, `UPDATE segments SET audio_status = 'ready', audio_file = ?, audio_ms = ?,
+	res, err := q.db.ExecContext(ctx, `UPDATE segments SET audio_status = ?, audio_file = ?, audio_ms = ?,
 		audio_error = NULL, audio_retries = 0
-		WHERE id = ? AND audio_status = 'pending' AND audio_source = 'tts' AND text = ?`,
-		file, length.Milliseconds(), j.segment, j.text)
+		WHERE id = ? AND audio_status = ? AND audio_source = ? AND text = ?`,
+		Ready, file, length.Milliseconds(), j.segment, Pending, SourceTTS, j.text)
 	if err != nil {
 		q.logger.Error("tts job: save the result", "segment", j.segment, "err", err)
 		q.removeAudio(file)
@@ -217,11 +217,11 @@ func (q *Queue) fail(ctx context.Context, j job, cause error) {
 			_, err = tx.ExecContext(ctx, `UPDATE segments SET audio_retries = audio_retries + 1 WHERE id = ?`, j.segment)
 		case file != "":
 			q.logger.Warn("tts job failed, the segment keeps its audio", "segment", j.segment, "err", cause)
-			_, err = tx.ExecContext(ctx, `UPDATE segments SET audio_status = 'ready', audio_retries = 0 WHERE id = ?`, j.segment)
+			_, err = tx.ExecContext(ctx, `UPDATE segments SET audio_status = ?, audio_retries = 0 WHERE id = ?`, Ready, j.segment)
 		default:
 			q.logger.Warn("tts job failed", "segment", j.segment, "err", cause)
-			_, err = tx.ExecContext(ctx, `UPDATE segments SET audio_status = 'failed', audio_error = ?, audio_retries = 0
-				WHERE id = ?`, cause.Error(), j.segment)
+			_, err = tx.ExecContext(ctx, `UPDATE segments SET audio_status = ?, audio_error = ?, audio_retries = 0
+				WHERE id = ?`, Failed, cause.Error(), j.segment)
 		}
 		return err
 	})
