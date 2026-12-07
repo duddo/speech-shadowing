@@ -1,5 +1,50 @@
+{{/* Home (S1): the intro and the catalogue (FR-CAT). .Data: a homeData.
+   The search works as a plain GET form; with htmx, typing sends it and
+   only the list comes back (the "catalogue" block). */}}
 {{define "main"}}
 <div class="paper home">
   <p class="lead">{{t "home.intro"}}</p>
 </div>
+<section class="catalogue" aria-labelledby="catalogue-title">
+  <div class="page-head">
+    <h1 id="catalogue-title">{{t "home.exercises"}}</h1>
+    <form class="search" method="get" action="/" role="search"
+      hx-get="/" hx-trigger="submit, input delay:300ms" hx-target="#catalogue" hx-swap="outerHTML"
+      hx-replace-url="true" hx-sync="this:replace">
+      <label for="q" class="visually-hidden">{{t "home.search"}}</label>
+      <input type="search" id="q" name="q" value="{{.Data.Query}}" autocomplete="off">
+      <button>{{t "home.search.submit"}}</button>
+    </form>
+  </div>
+  {{- template "catalogue" .}}
+</section>
 {{end}}
+
+{{define "catalogue"}}
+{{- with .Data}}
+<div id="catalogue">
+  {{- if .Entries}}
+  <ul class="entries">
+    {{- range .Entries}}
+    <li>
+      <h2><a href="/exercises/{{.ID}}">{{.Title}}</a></h2>
+      {{- with .Description}}
+      <p class="description">{{.}}</p>
+      {{- end}}
+      <p class="meta">
+        <span>{{template "sentences" .Segments}}</span>
+        {{- if .Attempted}}
+        <span>{{template "score" .Shown}} · {{t "learner.attempted" "done" .Attempted "total" .Segments}}</span>
+        {{- end}}
+      </p>
+    </li>
+    {{- end}}
+  </ul>
+  {{- else if .Empty}}
+  <p>{{t "home.empty"}}</p>
+  {{- else}}
+  <p>{{t "home.no_match"}}</p>
+  {{- end}}
+</div>
+{{- end}}
+{{- end}}

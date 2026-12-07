@@ -25,6 +25,7 @@ import (
 	"github.com/duddo/speech-shadowing/internal/engine"
 	"github.com/duddo/speech-shadowing/internal/exercises"
 	"github.com/duddo/speech-shadowing/internal/i18n"
+	"github.com/duddo/speech-shadowing/internal/learners"
 	"github.com/duddo/speech-shadowing/internal/settings"
 	"github.com/duddo/speech-shadowing/internal/web"
 )
@@ -164,7 +165,7 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 		return nil, err
 	}
 	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth",
-		"author", "exercise-new", "exercise")
+		"author", "exercise-new", "exercise", "start")
 	if err != nil {
 		return nil, err
 	}
@@ -196,6 +197,8 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.home)
+	mux.HandleFunc("GET /exercises/{id}", a.exerciseStart)
+	mux.HandleFunc("POST /exercises/{id}/start", a.start)
 	mux.HandleFunc("POST /lang", a.setLang)
 	mux.HandleFunc("POST /theme", a.setTheme)
 	mux.HandleFunc("GET /health", health(a.logger, a.db))
@@ -239,7 +242,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("/", a.notFound) // everything else
 
 	return logRequests(a.logger, securityHeaders(recoverPanics(a.logger,
-		checkOrigin(a.setupGate(a.loadSession(mux))))))
+		checkOrigin(a.setupGate(a.loadSession(a.loadLearner(mux)))))))
 }
 
 // waitBackground waits for the emails being sent, until ctx ends.
@@ -254,10 +257,6 @@ func (a *app) waitBackground(ctx context.Context) {
 	case <-ctx.Done():
 		a.logger.Warn("shutdown: stopped waiting for emails being sent")
 	}
-}
-
-func (a *app) home(w http.ResponseWriter, r *http.Request) {
-	a.render(w, r, http.StatusOK, "home", nil)
 }
 
 // health reports whether the app and the database work: 200 if they do,
@@ -328,6 +327,7 @@ type view struct {
 	Path      string            // the current page's path, to mark its link in the header
 	Theme     string            // "light" or "dark" if chosen with the switch, "" to follow the device (D184)
 	Account   *accounts.Account // the signed-in account, or nil
+	Learner   *learners.Learner // the learner of the cookie, or nil
 	// SetupMode is true until setup is finished. The layout then hides the
 	// language switch: POST /lang would show "setup in progress" too.
 	SetupMode bool
@@ -362,6 +362,9 @@ func (a *app) execute(w http.ResponseWriter, r *http.Request, status int, name, 
 		SetupMode: !a.setupDone.Load(),
 		Data:      data,
 	}
+	if l, ok := currentLearner(r); ok {
+		v.Learner = &l
+	}
 	if acc, ok := signedIn(r); ok {
 		v.Account = &acc
 		v.EmailBanner = acc.IsAdmin() && strings.HasPrefix(r.URL.Path, "/admin/") &&
@@ -376,8 +379,9 @@ func (a *app) execute(w http.ResponseWriter, r *http.Request, status int, name, 
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	// The language comes from the cookie or the header: a cache must not
-	// give this page to a browser that would get another language.
-	h.Set("Vary", "Accept-Language, Cookie")
+	// give this page to a browser that would get another language. htmx
+	// gets only a part of some pages, at the same URL (D83).
+	h.Set("Vary", "Accept-Language, Cookie, HX-Request")
 	w.WriteHeader(status)
 	buf.WriteTo(w)
 }

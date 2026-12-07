@@ -48,10 +48,15 @@
 </html>
 {{- end}}
 
-{{/* The header's links (06.03, Common layout). "Sign in" says who it is
-   for, so learners don't look for an account (D180). */}}
+{{/* The header's links (06.03, Common layout). A learner's come once the
+   learner exists, the nickname leading to the profile. "Sign in" says who
+   it is for, so learners don't look for an account (D180). */}}
 {{define "nav-links"}}
 <ul class="nav-list">
+  {{- with .Learner}}
+  <li><a href="/progress"{{if eq $.Path "/progress"}} aria-current="page"{{end}}>{{t "nav.progress"}}</a></li>
+  <li><a href="/me"{{if or (eq $.Path "/me") (hasPrefix $.Path "/me/")}} aria-current="page"{{end}}><span class="visually-hidden">{{t "nav.profile"}}: </span>{{.Nickname}}</a></li>
+  {{- end}}
   {{- with .Account}}
   <li><a href="/author"{{if hasPrefix $.Path "/author"}} aria-current="page"{{end}}>{{t "nav.my_exercises"}}</a></li>
   {{- if .IsAdmin}}

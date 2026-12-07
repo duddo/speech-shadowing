@@ -1,0 +1,25 @@
+{{/* Exercise page (S2, FR-PRA-00): what the learner sees before Start.
+   .Data: a startData. Without a learner, one line under Start says what
+   the cookie is for (D151). */}}
+{{define "title"}}{{.Data.Exercise.Title}} – {{end}}
+{{define "main"}}
+{{- $learner := .Learner}}
+{{- with .Data}}
+<div class="narrow">
+  <h1>{{.Exercise.Title}}{{if .Preview}} <span class="status status-draft">{{t "start.preview"}}</span>{{end}}</h1>
+  {{- with .Exercise.Description}}
+  <p class="description">{{.}}</p>
+  {{- end}}
+  <p class="meta">
+    <span>{{template "sentences" .Exercise.Segments}}</span>
+    <span>{{t "start.voice" "voice" (t (printf "voice.%s" .Exercise.Voice))}}</span>
+  </p>
+  <form method="post" action="/exercises/{{.Exercise.ID}}/start">
+    <button>{{t "start.submit"}}</button>
+  </form>
+  {{- if not $learner}}
+  <p class="hint">{{t "start.cookie" "months" .CookieMonths}} <a href="/about">{{t "start.cookie.link"}}</a></p>
+  {{- end}}
+</div>
+{{- end}}
+{{end}}

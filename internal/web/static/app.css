@@ -57,6 +57,14 @@
   --highlight: #ffe36e; /* a highlighter mark, e.g. "Draft" */
   --on-highlight: #1c2436;
   --paper: #fff;
+  /* Score colours (D37): a mark behind the number, which stays the main
+   * signal. Not the error red: a low score isn't an error. */
+  --score-red: #c62828;
+  --on-score-red: #fff;
+  --score-yellow: #ffd54f;
+  --on-score-yellow: #1c2436;
+  --score-green: #2e7d32;
+  --on-score-green: #fff;
   --radius: 6px;
   --wide: 70rem;        /* the page's width cap */
   color-scheme: light;
@@ -86,6 +94,12 @@
   --grid: #1c2438;
   --tint: #1f2940;
   --paper: #141b2b;
+  --score-red: #ff8f87;
+  --on-score-red: #10172a;
+  --score-yellow: #ffd75e;
+  --on-score-yellow: #10172a;
+  --score-green: #86d993;
+  --on-score-green: #10172a;
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -107,6 +121,12 @@
     --grid: #1c2438;
     --tint: #1f2940;
     --paper: #141b2b;
+    --score-red: #ff8f87;
+    --on-score-red: #10172a;
+    --score-yellow: #ffd75e;
+    --on-score-yellow: #10172a;
+    --score-green: #86d993;
+    --on-score-green: #10172a;
     color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -453,6 +473,34 @@ td a { font-weight: 700; }
   .stack td[data-label]::before { content: attr(data-label) ": "; }
   .stack td:first-child { font-size: 1.1rem; }
 }
+
+/* ---- Catalogue (S1) and exercise page (S2) ------------------------------ */
+
+.catalogue { margin-top: 2rem; }
+.catalogue > .page-head { margin-bottom: 0.75rem; }
+
+/* The search: the field and its button in a row. */
+.search { flex: 0 1 24rem; flex-direction: row; align-items: stretch; gap: 0.5rem; }
+.search input { flex: 1; min-width: 0; }
+@media (max-width: 47.99rem) { .search { flex-basis: 100%; } }
+
+/* The exercises: a list, not a carousel (D39). */
+.entries { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--frame); }
+.entries > li { padding: 1rem 0; border-bottom: 1px solid var(--rule-strong); }
+.entries h2 { margin: 0 0 0.35rem; font-size: 1.25rem; }
+.entries h2 a { text-decoration: none; }
+.entries h2 a:hover { text-decoration: underline; }
+.entries p { margin: 0 0 0.35rem; }
+.entries > li > :last-child { margin-bottom: 0; }
+
+.description { white-space: pre-line; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; color: var(--pencil); }
+.hint { color: var(--pencil); font-size: 0.94rem; }
+
+.score { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 2px; font-weight: 700; white-space: nowrap; }
+.score-red { background: var(--score-red); color: var(--on-score-red); }
+.score-yellow { background: var(--score-yellow); color: var(--on-score-yellow); }
+.score-green { background: var(--score-green); color: var(--on-score-green); }
 
 /* ---- Exercise editor (S11, S12) ----------------------------------------- */
 

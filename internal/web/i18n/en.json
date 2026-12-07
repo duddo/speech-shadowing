@@ -8,6 +8,25 @@
 
   "home.intro": "Listen to a sentence in English and repeat it straight away, like an echo. It's called shadowing. Pick an exercise, record your voice and the app will tell you how close you got.",
 
+  "home.exercises": "Exercises",
+  "home.search": "Search exercises",
+  "home.search.submit": "Search",
+  "home.empty": "There are no exercises yet. Come back soon!",
+  "home.no_match": "No exercise matches your search.",
+
+  "learner.sentences.one": "1 sentence",
+  "learner.sentences": "{count} sentences",
+  "learner.score": "{percent} %",
+  "learner.attempted": "{done} / {total} attempted",
+
+  "start.preview": "Preview",
+  "start.voice": "Voice: {voice}",
+  "start.submit": "Start exercise",
+  "start.cookie": "Starting keeps your progress on this browser for {months} months, using a cookie.",
+  "start.cookie.link": "More information",
+
+  "nav.progress": "My progress",
+  "nav.profile": "Profile",
   "nav.admin": "Admin",
   "nav.sign_out": "Sign out",
   "nav.sign_in": "Sign in",
