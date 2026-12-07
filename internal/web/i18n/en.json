@@ -6,7 +6,7 @@
   "format.datetime": "{day} {month} {year}, {hour}:{minute}",
   "format.decimal": ".",
 
-  "home.intro": "Listen to a sentence in English and repeat it straight away, like an echo. It's called shadowing. Pick an exercise, record your voice and the app will tell you how close you got.",
+  "home.intro": "You hear a sentence in English and say it back out loud, trying to sound the way you heard it. Then you see which words came through and which didn't, and you can try again as often as you like. This way of practising is called shadowing.",
 
   "home.exercises": "Exercises",
   "home.search": "Search exercises",

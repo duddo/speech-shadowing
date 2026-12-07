@@ -6,7 +6,7 @@
   "format.datetime": "{day} {month} {year}, {hour}:{minute}",
   "format.decimal": ",",
 
-  "home.intro": "Ascolta una frase in inglese e ripetila subito, come un'eco. Si chiama shadowing. Scegli un esercizio, registra la tua voce e l'app ti dirà come è andata.",
+  "home.intro": "Ascolti una frase in inglese e la ripeti ad alta voce, cercando di dirla come l'hai sentita. Poi vedi quali parole sono state capite e quali no, e puoi riprovare quante volte vuoi. Questo modo di esercitarsi si chiama shadowing.",
 
   "home.exercises": "Esercizi",
   "home.search": "Cerca negli esercizi",
