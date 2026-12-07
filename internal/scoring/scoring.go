@@ -8,6 +8,9 @@
 // choosing for each written word the reading that fits best (D108), and
 // counts the errors (FR-SCO-08, D36). The diff marks the written words of
 // the reference (FR-SCO-10, D107).
+//
+// The algorithm, the options considered and its sources are described in
+// spec/adr/009-scoring-word-alignment.md.
 package scoring
 
 import (

@@ -60,6 +60,7 @@ online and finish the setup.
 
 - [Operator guide](docs/operator-guide.md): install, containers, flags,
   putting the app online, upgrades.
+- [How scoring works](docs/scoring.md): for teachers and authors.
 - [Specification](spec/00-index.md): requirements, architecture and the
   decision log.
 
