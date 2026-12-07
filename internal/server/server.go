@@ -197,6 +197,7 @@ func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.home)
 	mux.HandleFunc("POST /lang", a.setLang)
+	mux.HandleFunc("POST /theme", a.setTheme)
 	mux.HandleFunc("GET /health", health(a.logger, a.db))
 	mux.Handle("GET /static/", http.StripPrefix("/static", staticFiles()))
 
@@ -325,6 +326,7 @@ type view struct {
 	Languages []*i18n.Lang      // for the language switch
 	Return    string            // the current page, where the switch goes back to (D99)
 	Path      string            // the current page's path, to mark its link in the header
+	Theme     string            // "light" or "dark" if chosen with the switch, "" to follow the device (D184)
 	Account   *accounts.Account // the signed-in account, or nil
 	// SetupMode is true until setup is finished. The layout then hides the
 	// language switch: POST /lang would show "setup in progress" too.
@@ -356,6 +358,7 @@ func (a *app) execute(w http.ResponseWriter, r *http.Request, status int, name, 
 		Languages: a.catalog.Languages(),
 		Return:    r.URL.RequestURI(),
 		Path:      r.URL.Path,
+		Theme:     requestTheme(r),
 		SetupMode: !a.setupDone.Load(),
 		Data:      data,
 	}

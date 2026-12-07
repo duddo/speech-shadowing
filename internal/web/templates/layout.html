@@ -1,6 +1,6 @@
 {{define "layout" -}}
 <!doctype html>
-<html lang="{{.Lang.Code}}">
+<html lang="{{.Lang.Code}}"{{with .Theme}} data-theme="{{.}}"{{end}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -65,7 +65,19 @@
   {{- else}}
   <li><a href="/sign-in"{{if eq $.Path "/sign-in"}} aria-current="page"{{end}}>{{t "nav.sign_in"}} <small>{{t "nav.sign_in.who"}}</small></a></li>
   {{- end}}
+  <li>{{template "theme-switch" $}}</li>
 </ul>
+{{- end}}
+
+{{/* The theme switch (D184): a button for each theme. The stylesheet shows
+   the one for the theme not in use, also while the page follows the
+   device. Its word is hidden in the header row, shown in the menu. */}}
+{{define "theme-switch"}}
+<form class="theme-switch" method="post" action="/theme">
+  <input type="hidden" name="return" value="{{.Return}}">
+  <button name="theme" value="dark" title="{{t "theme.dark"}}">{{template "icon-moon"}}<span>{{t "theme.dark"}}</span></button>
+  <button name="theme" value="light" title="{{t "theme.light"}}">{{template "icon-sun"}}<span>{{t "theme.light"}}</span></button>
+</form>
 {{- end}}
 
 {{/* The language switch (FR-I18N-02, D99): one button per language. */}}

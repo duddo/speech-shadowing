@@ -10,8 +10,9 @@ text is translated (FR-I18N).
 - **Header**: app name (link to home); "My progress" and the nickname (link to
   profile) once a learner exists; "My exercises" and "Sign out" for a signed-in
   account, plus "Admin" for the admin; "Sign in", for teachers, for anyone
-  not signed in (D171, D180); the language switch (IT / EN). On a phone the
-  links fold into a menu; the language switch stays (D180).
+  not signed in (D171, D180); the language switch (IT / EN); the theme switch,
+  light or dark (D184). On a phone the links and the theme switch fold into a
+  menu; the language switch stays (D180).
 - **Footer**: link to the About page (`/about`, D86).
 - Mobile first: every screen works at phone width (about 400 px).
 - Style (D179): one stylesheet of our own, the squared school notebook look,

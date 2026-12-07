@@ -55,6 +55,7 @@ baseline (D82).
 | GET | `/me/forget` | L | Confirmation page for "forget me". |
 | POST | `/me/forget` | L | Deletes the learner (FR-LRN-10), clears the cookie, redirects to `/`. |
 | POST | `/lang` | — | Fields `lang` = `it` or `en`, and `return` = the current path (D99). Sets the `lang` cookie, redirects to `return` (only same-site paths are accepted). |
+| POST | `/theme` | — | Fields `theme` = `light` or `dark`, and `return` = the current path. Sets the `theme` cookie, redirects to `return`, as `/lang` does (D184). |
 | GET | `/about` | — | About page: privacy notes, contacts, author (D86, D157). |
 | GET | `/terms` | — | Author terms (D156). |
 | GET | `/audio/{file}` | — | Reference audio (MP3). Cached forever: file names change when audio changes. |

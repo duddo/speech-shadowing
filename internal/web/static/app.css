@@ -2,7 +2,8 @@
  * The app's only stylesheet (D179, which revises D90): the "Quaderno" look,
  * a squared school notebook written in biro blue. It styles the semantic
  * HTML of the templates, plus our own classes for the pieces HTML has no
- * element for. Light only.
+ * element for. Two themes, light and dark (D184): every colour is a token
+ * below, so a theme is a set of token values.
  */
 
 /* Atkinson Hyperlegible, served by the app (NOTICE). Two weights, each in
@@ -42,16 +43,74 @@
   --ink: #1c2436;       /* text, strong borders */
   --pencil: #5d6677;    /* secondary text: 5.9:1 on white */
   --biro: #2340b0;      /* links, primary buttons, focus */
-  --biro-dark: #182e85;
+  --biro-dark: #182e85; /* their hover */
+  --on-accent: #fff;    /* text on a biro or red button */
   --red: #b3261e;       /* errors and destructive actions only */
+  --frame: #1c2436;     /* boxes and strong dividers: the ink */
+  --field: #5d6677;     /* the outline of an input */
+  --selected: #1c2436;  /* the fill of a chosen item, e.g. the language */
+  --on-selected: #fff;
   --rule: #dce5f2;      /* light dividers */
   --rule-strong: #c9d6ea;
   --grid: #e3ebf6;      /* the squares of the paper */
+  --tint: #eef2fb;      /* the hover of an outlined button */
   --highlight: #ffe36e; /* a highlighter mark, e.g. "Draft" */
+  --on-highlight: #1c2436;
   --paper: #fff;
   --radius: 6px;
   --wide: 70rem;        /* the page's width cap */
   color-scheme: light;
+}
+
+/* The dark theme: the same notebook at night. Ink-blue paper, off-white
+ * text, a brighter biro and a softer red, each at least 7:1 on the paper.
+ * Light lines and text on a dark ground look thicker than dark ones on
+ * white, so the frames are a muted blue-grey (3:1) instead of the ink, a
+ * chosen item is filled with a muted blue, and the text is smoothed thinner
+ * on macOS.
+ * It applies when chosen with the switch, or when the device asks for it
+ * and the switch hasn't chosen light. The two blocks must stay the same. */
+:root[data-theme="dark"] {
+  --ink: #e6ebf5;
+  --pencil: #a3adc2;
+  --biro: #8fa8ff;
+  --biro-dark: #b5c6ff;
+  --on-accent: #10172a;
+  --red: #ff8f87;
+  --frame: #5f6b86;
+  --field: #7883a0;
+  --selected: #3a4a72;
+  --on-selected: #e6ebf5;
+  --rule: #263048;
+  --rule-strong: #34405c;
+  --grid: #1c2438;
+  --tint: #1f2940;
+  --paper: #141b2b;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e6ebf5;
+    --pencil: #a3adc2;
+    --biro: #8fa8ff;
+    --biro-dark: #b5c6ff;
+    --on-accent: #10172a;
+    --red: #ff8f87;
+    --frame: #5f6b86;
+    --field: #7883a0;
+    --selected: #3a4a72;
+    --on-selected: #e6ebf5;
+    --rule: #263048;
+    --rule-strong: #34405c;
+    --grid: #1c2438;
+    --tint: #1f2940;
+    --paper: #141b2b;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }
 
 /* ---- Base -------------------------------------------------------------- */
@@ -141,7 +200,7 @@ input:not([type="hidden"], [type="file"]), select, textarea {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.45rem 0.75rem;
-  border: 1.5px solid var(--pencil);
+  border: 1.5px solid var(--field);
   border-radius: var(--radius);
   background: var(--paper);
   font-weight: 400;
@@ -152,7 +211,7 @@ input[type="file"] { font-weight: 400; }
 select {
   appearance: none;
   padding-right: 2.25rem;
-  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231c2436' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.75rem center;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a93a6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.75rem center;
 }
 [aria-invalid="true"] { border-color: var(--red) !important; }
 
@@ -181,16 +240,16 @@ button, .button {
   border: 1.5px solid var(--biro);
   border-radius: var(--radius);
   background: var(--biro);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
-button:hover, .button:hover { background: var(--biro-dark); border-color: var(--biro-dark); color: #fff; }
+button:hover, .button:hover { background: var(--biro-dark); border-color: var(--biro-dark); color: var(--on-accent); }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .secondary, .button.secondary { background: var(--paper); color: var(--biro); }
-.secondary:hover, .button.secondary:hover { background: #eef2fb; color: var(--biro-dark); }
+.secondary:hover, .button.secondary:hover { background: var(--tint); color: var(--biro-dark); }
 
 .quiet {
   min-height: 2.25rem;
@@ -206,7 +265,7 @@ summary.quiet { list-style: none; display: inline-flex; align-items: center; fon
 summary.quiet::-webkit-details-marker { display: none; }
 
 .danger, .danger:hover { color: var(--red); }
-button.danger:not(.quiet) { background: var(--red); border-color: var(--red); color: #fff; }
+button.danger:not(.quiet) { background: var(--red); border-color: var(--red); color: var(--on-accent); }
 
 /* An icon-only button, e.g. "Move up": square, outlined. */
 .icon-button {
@@ -217,7 +276,7 @@ button.danger:not(.quiet) { background: var(--red); border-color: var(--red); co
   background: var(--paper);
   color: var(--ink);
 }
-.icon-button:hover { background: #eef2fb; color: var(--ink); border-color: var(--biro); }
+.icon-button:hover { background: var(--tint); color: var(--ink); border-color: var(--biro); }
 
 svg.icon { width: 1.1em; height: 1.1em; flex: none; }
 
@@ -227,14 +286,14 @@ details.confirm > summary { list-style: none; display: inline-flex; align-items:
 details.confirm > summary::-webkit-details-marker { display: none; }
 details.confirm[open] {
   padding: 0 1rem 1rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
 }
 details.confirm[open] > summary { margin-bottom: 0.25rem; }
 
 /* ---- Header ------------------------------------------------------------ */
 
-.site-header { position: relative; border-bottom: 2px solid var(--ink); background: var(--paper); }
+.site-header { position: relative; border-bottom: 2px solid var(--frame); background: var(--paper); }
 .site-header > div {
   max-width: var(--wide);
   margin: 0 auto;
@@ -258,14 +317,27 @@ details.confirm[open] > summary { margin-bottom: 0.25rem; }
 }
 .nav-list small { color: var(--pencil); }
 .nav-list form { margin: 0; }
-.nav-list button { min-height: 2.5rem; padding: 0 0.9rem; border-color: var(--ink); background: var(--paper); color: var(--ink); }
-.nav-list button:hover { background: #eef2fb; color: var(--ink); }
+.nav-list button { min-height: 2.5rem; padding: 0 0.9rem; border-color: var(--frame); background: var(--paper); color: var(--ink); }
+.nav-list button:hover { background: var(--tint); color: var(--ink); }
 
 /* The language switch (FR-I18N-02): the current language filled. */
-.lang-switch { flex: none; display: flex; flex-direction: row; gap: 0; margin: 0; border: 1.5px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+.lang-switch { flex: none; display: flex; flex-direction: row; gap: 0; margin: 0; border: 1.5px solid var(--frame); border-radius: var(--radius); overflow: hidden; }
 .lang-switch button { min-height: 2.5rem; padding: 0 0.65rem; border: 0; border-radius: 0; background: var(--paper); color: var(--ink); text-transform: uppercase; }
-.lang-switch button[aria-current] { background: var(--ink); color: #fff; }
-.lang-switch button:not([aria-current]):hover { background: #eef2fb; }
+.lang-switch button[aria-current] { background: var(--selected); color: var(--on-selected); }
+.lang-switch button:not([aria-current]):hover { background: var(--tint); }
+
+/* The theme switch (D184): of its two buttons, the one for the theme not in
+ * use shows. In the header row only its icon (the word is for screen
+ * readers); in the phone menu the word too. */
+.theme-switch button { padding: 0 0.6rem; }
+.theme-switch [value="light"] { display: none; }
+:root[data-theme="dark"] .theme-switch [value="dark"] { display: none; }
+:root[data-theme="dark"] .theme-switch [value="light"] { display: inline-flex; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-switch [value="dark"] { display: none; }
+  :root:not([data-theme="light"]) .theme-switch [value="light"] { display: inline-flex; }
+}
+.nav-wide .theme-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* On a phone the links fold into a menu under the header; the wide list is
  * hidden. Both come from the same template. */
@@ -277,12 +349,12 @@ details.confirm[open] > summary { margin-bottom: 0.25rem; }
   gap: 0.4rem;
   min-height: 2.75rem;
   padding: 0 0.75rem;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--frame);
   border-radius: var(--radius);
   font-weight: 700;
 }
 .nav-menu > summary::-webkit-details-marker { display: none; }
-.nav-menu[open] > summary { background: var(--ink); color: #fff; }
+.nav-menu[open] > summary { background: var(--selected); color: var(--on-selected); }
 .nav-menu > nav {
   position: absolute;
   z-index: 10;
@@ -290,7 +362,7 @@ details.confirm[open] > summary { margin-bottom: 0.25rem; }
   left: 0;
   right: 0;
   background: var(--paper);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid var(--frame);
 }
 .nav-menu .nav-list { flex-direction: column; align-items: stretch; gap: 0; }
 .nav-menu .nav-list > li { border-top: 1px solid var(--rule); }
@@ -323,7 +395,7 @@ main { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 main > p, main > form, .narrow { max-width: 40rem; }
 
 /* Squared paper (the notebook): behind the home intro and the segments. */
-.home { padding: 1.5rem; border: 2px solid var(--ink); border-radius: var(--radius); }
+.home { padding: 1.5rem; border: 2px solid var(--frame); border-radius: var(--radius); }
 .home > :last-child { margin-bottom: 0; }
 
 .paper {
@@ -342,7 +414,7 @@ main > p, main > form, .narrow { max-width: 40rem; }
   align-items: center;
   gap: 0.5rem 1rem;
   padding: 0.75rem 1rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   font-weight: 400;
 }
@@ -361,14 +433,14 @@ main > p, main > form, .narrow { max-width: 40rem; }
 /* An exercise's status: a highlighter mark for a draft, an outline once
  * published. The word says it, not the colour. */
 .status { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 2px; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
-.status-draft { background: var(--highlight); }
-.status-published { border: 1.5px solid var(--ink); }
+.status-draft { background: var(--highlight); color: var(--on-highlight); }
+.status-published { border: 1.5px solid var(--frame); }
 
 /* ---- Tables ------------------------------------------------------------ */
 
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.7rem 0.75rem; text-align: left; vertical-align: top; }
-th { font-size: 0.9rem; color: var(--pencil); border-bottom: 2px solid var(--ink); }
+th { font-size: 0.9rem; color: var(--pencil); border-bottom: 2px solid var(--frame); }
 td { border-bottom: 1px solid var(--rule); }
 td a { font-weight: 700; }
 
@@ -391,7 +463,7 @@ td a { font-weight: 700; }
 .editor > aside { flex: 1 1 17rem; min-width: 0; }
 .editor > aside form, .editor > aside .facts {
   padding: 1.25rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
 }
 
@@ -403,7 +475,7 @@ td a { font-weight: 700; }
   counter-reset: segment;
   list-style: none;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--frame);
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -478,20 +550,20 @@ td a { font-weight: 700; }
  * groups are a row of links above. */
 .settings { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 3rem; }
 .settings > nav { flex: 1 1 12rem; }
-.settings > nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+.settings > nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 2px solid var(--frame); border-radius: var(--radius); overflow: hidden; }
 .settings > nav li + li { border-top: 1px solid var(--rule); }
 .settings > nav a { display: block; padding: 0.7rem 1rem; color: var(--ink); text-decoration: none; }
-.settings > nav a:hover { background: #eef2fb; }
-.settings > nav a[aria-current="page"] { background: var(--ink); color: #fff; font-weight: 700; }
+.settings > nav a:hover { background: var(--tint); }
+.settings > nav a[aria-current="page"] { background: var(--selected); color: var(--on-selected); font-weight: 700; }
 .settings > div { flex: 999 1 30rem; min-width: 0; }
 .settings > div > form, .settings section > form, .settings section > p { max-width: 40rem; }
-.settings section + section { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+.settings section + section { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--frame); }
 
 @media (max-width: 47.99rem) {
   .settings > nav { flex-basis: 100%; }
   .settings > nav ul { flex-direction: row; flex-wrap: wrap; border: 0; gap: 0.4rem; }
   .settings > nav li + li { border: 0; }
-  .settings > nav a { padding: 0.45rem 0.8rem; border: 1.5px solid var(--ink); border-radius: var(--radius); }
+  .settings > nav a { padding: 0.45rem 0.8rem; border: 1.5px solid var(--frame); border-radius: var(--radius); }
 }
 
 /* A voice: folded to one line that says whether it has a server. */

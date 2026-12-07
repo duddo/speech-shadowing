@@ -14,6 +14,8 @@
   "nav.sign_in.who": "for teachers",
   "nav.menu": "Menu",
   "nav.label": "Main",
+  "theme.dark": "Dark theme",
+  "theme.light": "Light theme",
 
   "setup.title": "Set up Speech Shadowing",
   "setup.intro": "Enter the email address of the administrator. The account is created and signed in without sending an email.",
@@ -143,7 +145,7 @@
   "param.nickname_min_chars": "Nickname: min length",
   "param.nickname_max_chars": "Nickname: max length",
   "param.session_lifetime_days": "Author and admin session lifetime",
-  "param.lang_cookie_months": "Language cookie lifetime",
+  "param.lang_cookie_months": "Language and theme cookies lifetime",
   "param.title_max_chars": "Exercise title: max length",
   "param.description_max_chars": "Exercise description: max length",
   "param.segment_text_max_chars": "Segment text: max length",

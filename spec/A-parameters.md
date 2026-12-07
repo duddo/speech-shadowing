@@ -16,7 +16,7 @@ settings panel (D65). The value below is the default.
 | Learner cookie lifetime | 12 months, renewed on each visit | FR-LRN-04 |
 | Nickname length | 3–20 characters | D44, FR-LRN-07 |
 | Author/admin session lifetime | 30 days, renewed on use | D25, D141 |
-| Language cookie lifetime | 12 months | D141, FR-I18N-04 |
+| Language and theme cookies lifetime | 12 months | D141, FR-I18N-04, D184 |
 | Exercise title max length | 100 characters | FR-AUT-03 |
 | Exercise description max length | 500 characters | FR-AUT-03 |
 | Segment text max length | 200 characters | FR-AUT-06 |
