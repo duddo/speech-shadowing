@@ -4,7 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"strings"
-	"unicode"
+
+	"github.com/duddo/speech-shadowing/internal/fold"
 )
 
 // Entry is one exercise in the catalogue (FR-CAT-03), with the learner's
@@ -61,51 +62,15 @@ func Catalogue(ctx context.Context, db *sql.DB, learnerID int64) ([]Entry, error
 // Search returns the entries whose title or description contains query,
 // ignoring case and accents (FR-CAT-05). An empty query keeps every entry.
 func Search(list []Entry, query string) []Entry {
-	q := fold(strings.TrimSpace(query))
+	q := fold.String(strings.TrimSpace(query))
 	if q == "" {
 		return list
 	}
 	var found []Entry
 	for _, e := range list {
-		if strings.Contains(fold(e.Title), q) || strings.Contains(fold(e.Description), q) {
+		if strings.Contains(fold.String(e.Title), q) || strings.Contains(fold.String(e.Description), q) {
 			found = append(found, e)
 		}
 	}
 	return found
 }
-
-// fold returns s in lower case, without the accents of Latin letters, e.g.
-// "Perché" → "perche".
-func fold(s string) string {
-	return strings.Map(func(r rune) rune {
-		r = unicode.ToLower(r)
-		if plain, ok := unaccented[r]; ok {
-			return plain
-		}
-		return r
-	}, s)
-}
-
-// unaccented maps the lower-case accented Latin letters of Western European
-// languages, Italian's included, to their plain letter. The standard library
-// has no Unicode decomposition, and these are the letters titles use.
-var unaccented = func() map[rune]rune {
-	m := map[rune]rune{}
-	for plain, accented := range map[rune]string{
-		'a': "àáâãäåāăą",
-		'c': "çćĉċč",
-		'e': "èéêëēĕėęě",
-		'i': "ìíîïĩīĭįı",
-		'n': "ñńņňŉ",
-		'o': "òóôõöøōŏő",
-		'u': "ùúûüũūŭůűų",
-		'y': "ýÿŷ",
-		's': "śŝşš",
-		'z': "źżž",
-	} {
-		for _, r := range accented {
-			m[r] = plain
-		}
-	}
-	return m
-}()

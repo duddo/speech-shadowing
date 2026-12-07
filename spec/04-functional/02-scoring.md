@@ -32,6 +32,8 @@ Applied to both the reference text and the transcript before comparing.
 
   An ambiguous contraction matches any of its expansions: "he's" = "he is"
   or "he has", "I'd" = "I would" or "I had" (D108).
+
+  D185 lists the forms covered and adds accents: "café" = "cafe".
 - **FR-SCO-07**: Normalisation is language-specific: v1 implements English
   only (D2).
 
@@ -60,7 +62,7 @@ Applied to both the reference text and the transcript before comparing.
   Each normalised word keeps a link to the original word it came from (e.g.
   "don't" → "do", "not"). The diff marks original words: an original word is
   matched only if all its normalised words match. What was heard is shown as
-  the transcript's original words (D107).
+  the transcript's original words (D107). Details in D185.
 
 ## Errors
 
