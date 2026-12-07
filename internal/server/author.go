@@ -52,6 +52,9 @@ type editorData struct {
 	Segments     []segmentView
 	Add          addForm
 	RecordingMax int // seconds, for the recorder (FR-AUT-11)
+	// VoiceMissing: a draft whose voice has no server, so no audio can be
+	// generated. The page says it once, at the top (D182).
+	VoiceMissing bool
 }
 
 // addForm is the "Add segment" form (FR-AUT-06).
@@ -425,7 +428,7 @@ func (a *app) regenerateAll(w http.ResponseWriter, r *http.Request) {
 	}
 	a.queue.Wake()
 	a.logger.Info("regenerate all tts", "segments", n)
-	http.Redirect(w, r, fmt.Sprintf("/admin/settings?regenerated=%d#tts", n), http.StatusSeeOther)
+	http.Redirect(w, r, fmt.Sprintf("/admin/settings?group=tts&regenerated=%d", n), http.StatusSeeOther)
 }
 
 // audioName is the form of a reference audio file's name (SaveAudio).
@@ -565,12 +568,14 @@ func (a *app) editorData(r *http.Request, ex exercises.Exercise) (editorData, er
 	if err != nil {
 		return editorData{}, err
 	}
-	p := a.settings.Get().Params
+	s := a.settings.Get()
+	p := s.Params
 	draft := ex.Status == exercises.Draft
 	recMax := int(p.AuthorRecordingMax() / time.Second)
 	d := editorData{
 		Exercise:     ex,
 		Draft:        draft,
+		VoiceMissing: draft && s.TTS[ex.Voice].Endpoint == "",
 		Form:         a.exerciseForm(ex.Title, ex.Description, ex.Voice, nil),
 		RecordingMax: recMax,
 		Add: addForm{Base: exercisePath(ex.ID), Max: p.SegmentsMax(), TextMax: p.SegmentTextMax(),

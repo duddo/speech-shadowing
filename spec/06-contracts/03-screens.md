@@ -9,15 +9,17 @@ text is translated (FR-I18N).
 
 - **Header**: app name (link to home); "My progress" and the nickname (link to
   profile) once a learner exists; "My exercises" and "Sign out" for a signed-in
-  account, plus "Admin" for the admin; "Sign in" for anyone not signed in
-  (D171); the language switch (IT / EN).
+  account, plus "Admin" for the admin; "Sign in", for teachers, for anyone
+  not signed in (D171, D180); the language switch (IT / EN); the theme switch,
+  light or dark (D184). On a phone the links and the theme switch fold into a
+  menu; the language switch stays (D180).
 - **Footer**: link to the About page (`/about`, D86).
 - Mobile first: every screen works at phone width (about 400 px).
-- Style (D90): a classless stylesheet (Pico.css to start), plus one small
-  stylesheet of our own for the custom pieces (score, word diff, waveform,
-  record button). Templates use semantic HTML and only our own classes, never
-  the framework's classes or special attributes, so the classless sheet can be
-  swapped by replacing one file.
+- Style (D179): one stylesheet of our own, the squared school notebook look,
+  with the Atkinson Hyperlegible font served by the app. Templates use
+  semantic HTML and only our own classes.
+- Every page's title names the page first (WCAG 2.4.2).
+- Learner screens say "sentences" for segments (D181).
 - Colour is never the only signal: scores show the number, and word-diff marks
   also use underline or strike-through.
 
@@ -26,8 +28,8 @@ text is translated (FR-I18N).
 ### S1 — Home
 - Short intro: what shadowing is and how the app works (2–3 lines).
 - Search box; the list filters as the user types.
-- Exercise list (FR-CAT-03): title, description, segment count, exercise score
-  if any (FR-CAT-04).
+- Exercise list (FR-CAT-03): title, description, number of sentences (D181),
+  exercise score if any (FR-CAT-04).
 - States: list · no exercises yet · no matches.
 
 ### S2 — Exercise page
@@ -102,6 +104,8 @@ form: title, description, voice (FR-AUT-04). The admin also sees the author
 column (FR-AUT-01).
 
 ### S11 — Exercise editor (draft)
+- Layout (D182): the segment list on the left, the fields on the right (under
+  the list on a phone). If the voice has no server, one notice at the top.
 - Fields: title, description, voice (FR-AUT-03, 10). Save.
 - Segment list. Each segment shows: position, text, audio status, actions.
 
@@ -132,7 +136,8 @@ Table: email, role, status, last sign-in. Invite form (email). Per author:
 confirmation).
 
 ### S14 — Settings
-One form per group (D65), each with Save:
+One form per group (D65), each with Save. The page shows one group at a
+time, chosen from a menu (D183):
 - **General**: public URL.
 - **Email (SMTP)**: host, port, security (STARTTLS or TLS; default
   STARTTLS; no unencrypted option, D145), user, password, sender address
@@ -142,10 +147,13 @@ One form per group (D65), each with Save:
   endpoint must run on a server we control, never a cloud service (D153);
   "Test" with a WAV file (D173).
 - **Voices**: for each of the four voices, endpoint + model + voice id + API
-  key (optional) (D119); "Test" with a sample sentence; "Regenerate all TTS".
+  key (optional) (D119), each voice folded to one line that says whether it
+  has a server (D183); "Test" with a sample sentence; "Regenerate all TTS",
+  with a confirmation step.
 - Passwords and API keys are never sent back to the form; leaving the field
   empty keeps the stored value.
-- **Parameters**: every appendix A parameter with its default shown.
+- **Parameters**: every appendix A parameter with its default shown, in six
+  blocks (D183).
 
 ## Setup and system pages
 

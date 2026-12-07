@@ -55,6 +55,7 @@ baseline (D82).
 | GET | `/me/forget` | L | Confirmation page for "forget me". |
 | POST | `/me/forget` | L | Deletes the learner (FR-LRN-10), clears the cookie, redirects to `/`. |
 | POST | `/lang` | — | Fields `lang` = `it` or `en`, and `return` = the current path (D99). Sets the `lang` cookie, redirects to `return` (only same-site paths are accepted). |
+| POST | `/theme` | — | Fields `theme` = `light` or `dark`, and `return` = the current path. Sets the `theme` cookie, redirects to `return`, as `/lang` does (D184). |
 | GET | `/about` | — | About page: privacy notes, contacts, author (D86, D157). |
 | GET | `/terms` | — | Author terms (D156). |
 | GET | `/audio/{file}` | — | Reference audio (MP3). Cached forever: file names change when audio changes. |
@@ -106,7 +107,7 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | POST | `/admin/accounts/{aid}/revoke` | Revokes an author (FR-ACC-13). |
 | POST | `/admin/accounts/{aid}/reinstate` | Reinstates a revoked author (FR-ACC-13). |
 | POST | `/admin/accounts/{aid}/delete` | Deletes a revoked author with no exercises (FR-ACC-13, D128). Confirmation is a step in the page. |
-| GET | `/admin/settings` | Settings panel: public URL, SMTP, STT, TTS voices, parameters (D65). |
+| GET | `/admin/settings` | Settings panel: public URL, SMTP, STT, TTS voices, parameters (D65). `?group=` picks the group shown: `general` (default), `smtp`, `stt`, `tts`, `parameters` (D183). |
 | POST | `/admin/settings/{group}` | Saves one group: `general`, `smtp`, `stt`, `tts`, `parameters`. |
 | POST | `/admin/settings/smtp/test` | Sends a test email to the admin (FR-ACC-19). |
 | POST | `/admin/settings/stt/test` | Multipart `audio`, a WAV file (D173): returns the transcript. |

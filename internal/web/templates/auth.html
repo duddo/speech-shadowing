@@ -1,4 +1,6 @@
+{{define "title"}}{{if .Data.Valid}}{{t "auth.title"}}{{else}}{{t "auth.invalid.title"}}{{end}} – {{end}}
 {{define "main"}}
+<div class="narrow">
 {{- if .Data.Valid}}
 <h1>{{t "auth.title"}}</h1>
 <p>{{t "auth.intro"}}</p>
@@ -11,4 +13,5 @@
 <p>{{t "auth.invalid.text"}}</p>
 <p><a href="/sign-in">{{t "auth.new_link"}}</a></p>
 {{- end}}
+</div>
 {{end}}

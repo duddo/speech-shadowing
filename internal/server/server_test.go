@@ -78,7 +78,8 @@ func TestRoutes(t *testing.T) {
 		{"/", http.StatusOK, "text/html; charset=utf-8"},
 		{"/health", http.StatusOK, "text/plain; charset=utf-8"},
 		{"/static/htmx.min.js", http.StatusOK, "text/javascript; charset=utf-8"},
-		{"/static/pico.classless.min.css", http.StatusOK, "text/css; charset=utf-8"},
+		{"/static/app.css", http.StatusOK, "text/css; charset=utf-8"},
+		{"/static/fonts/atkinson-hyperlegible-400-latin.woff2", http.StatusOK, "font/woff2"},
 		{"/static/", http.StatusNotFound, ""},
 		{"/missing", http.StatusNotFound, ""},
 	}
@@ -290,6 +291,50 @@ func TestLanguageSwitch(t *testing.T) {
 	rec = post(url.Values{"lang": {"fr"}, "return": {"/"}})
 	if rec.Code != http.StatusBadRequest || rec.Header().Get("Set-Cookie") != "" {
 		t.Errorf("unknown language: status %d, Set-Cookie %q; want 400 and no cookie", rec.Code, rec.Header().Get("Set-Cookie"))
+	}
+}
+
+func TestThemeSwitch(t *testing.T) {
+	h := newHandler(t)
+	post := func(form url.Values) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodPost, "/theme", strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Sec-Fetch-Site", "same-origin")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, r)
+		return rec
+	}
+
+	rec := post(url.Values{"theme": {"dark"}, "return": {"/sign-in"}})
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/sign-in" {
+		t.Errorf("switch: status %d, Location %q; want 303 back to /sign-in", rec.Code, rec.Header().Get("Location"))
+	}
+	// As long as the language cookie (D184).
+	want := fmt.Sprintf("theme=dark; Path=/; Max-Age=%d; HttpOnly; Secure; SameSite=Lax", monthsInSeconds(time.Now(), 12))
+	if got := rec.Header().Get("Set-Cookie"); got != want {
+		t.Errorf("switch: Set-Cookie %q, want %q", got, want)
+	}
+	if rec = post(url.Values{"theme": {"blue"}, "return": {"/"}}); rec.Code != http.StatusBadRequest || rec.Header().Get("Set-Cookie") != "" {
+		t.Errorf("unknown theme: status %d, Set-Cookie %q; want 400 and no cookie", rec.Code, rec.Header().Get("Set-Cookie"))
+	}
+
+	// The page carries the chosen theme; without the cookie, none.
+	page := func(cookie string) string {
+		r := httptest.NewRequest(http.MethodGet, "/", nil)
+		if cookie != "" {
+			r.AddCookie(&http.Cookie{Name: themeCookie, Value: cookie})
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, r)
+		return rec.Body.String()
+	}
+	if body := page("dark"); !strings.Contains(body, `data-theme="dark"`) {
+		t.Error("the page doesn't carry the theme of the cookie")
+	}
+	for _, cookie := range []string{"", "blue"} {
+		if strings.Contains(page(cookie), "data-theme") {
+			t.Errorf("cookie %q: the page carries a theme, want none", cookie)
+		}
 	}
 }
 

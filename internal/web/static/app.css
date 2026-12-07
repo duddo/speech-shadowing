@@ -1,97 +1,589 @@
 /*
- * Our own styles, on top of the classless stylesheet (D90).
- * Only our own classes here; templates never use the framework's classes.
+ * The app's only stylesheet (D179, which revises D90): the "Quaderno" look,
+ * a squared school notebook written in biro blue. It styles the semantic
+ * HTML of the templates, plus our own classes for the pieces HTML has no
+ * element for. Two themes, light and dark (D184): every colour is a token
+ * below, so a theme is a set of token values.
  */
 
-/* Language switch (FR-I18N-02): the current language filled, the others
- * outlined. */
-.lang-switch {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0;
+/* Atkinson Hyperlegible, served by the app (NOTICE). Two weights, each in
+ * two subsets: a browser downloads latin-ext only for a character in it. */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-.lang-switch button {
-  text-transform: uppercase;
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-.lang-switch button:not([aria-current]) {
-  background: transparent;
-  color: inherit;
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Sign-out button in the header: outlined, like the languages not chosen. */
-.sign-out {
-  margin: 0;
+/* ---- Tokens ------------------------------------------------------------ */
+
+:root {
+  --ink: #1c2436;       /* text, strong borders */
+  --pencil: #5d6677;    /* secondary text: 5.9:1 on white */
+  --biro: #2340b0;      /* links, primary buttons, focus */
+  --biro-dark: #182e85; /* their hover */
+  --on-accent: #fff;    /* text on a biro or red button */
+  --red: #b3261e;       /* errors and destructive actions only */
+  --frame: #1c2436;     /* boxes and strong dividers: the ink */
+  --field: #5d6677;     /* the outline of an input */
+  --selected: #1c2436;  /* the fill of a chosen item, e.g. the language */
+  --on-selected: #fff;
+  --rule: #dce5f2;      /* light dividers */
+  --rule-strong: #c9d6ea;
+  --grid: #e3ebf6;      /* the squares of the paper */
+  --tint: #eef2fb;      /* the hover of an outlined button */
+  --highlight: #ffe36e; /* a highlighter mark, e.g. "Draft" */
+  --on-highlight: #1c2436;
+  --paper: #fff;
+  --radius: 6px;
+  --wide: 70rem;        /* the page's width cap */
+  color-scheme: light;
 }
-.sign-out button {
-  background: transparent;
-  color: inherit;
+
+/* The dark theme: the same notebook at night. Ink-blue paper, off-white
+ * text, a brighter biro and a softer red, each at least 7:1 on the paper.
+ * Light lines and text on a dark ground look thicker than dark ones on
+ * white, so the frames are a muted blue-grey (3:1) instead of the ink, a
+ * chosen item is filled with a muted blue, and the text is smoothed thinner
+ * on macOS.
+ * It applies when chosen with the switch, or when the device asks for it
+ * and the switch hasn't chosen light. The two blocks must stay the same. */
+:root[data-theme="dark"] {
+  --ink: #e6ebf5;
+  --pencil: #a3adc2;
+  --biro: #8fa8ff;
+  --biro-dark: #b5c6ff;
+  --on-accent: #10172a;
+  --red: #ff8f87;
+  --frame: #5f6b86;
+  --field: #7883a0;
+  --selected: #3a4a72;
+  --on-selected: #e6ebf5;
+  --rule: #263048;
+  --rule-strong: #34405c;
+  --grid: #1c2438;
+  --tint: #1f2940;
+  --paper: #141b2b;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e6ebf5;
+    --pencil: #a3adc2;
+    --biro: #8fa8ff;
+    --biro-dark: #b5c6ff;
+    --on-accent: #10172a;
+    --red: #ff8f87;
+    --frame: #5f6b86;
+    --field: #7883a0;
+    --selected: #3a4a72;
+    --on-selected: #e6ebf5;
+    --rule: #263048;
+    --rule-strong: #34405c;
+    --grid: #1c2438;
+    --tint: #1f2940;
+    --paper: #141b2b;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ---- Base -------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: 106.25%; /* 17 px */
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; }
+[hidden] { display: none !important; }
+/* Read by screen readers, not shown. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+h1, h2, h3 { line-height: 1.15; margin: 0 0 0.75rem; }
+h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.35rem); }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; }
+p, ul, ol, blockquote, fieldset { margin: 0 0 1rem; }
+small { font-size: 0.88rem; }
+
+a { color: var(--biro); text-underline-offset: 0.2em; }
+a:hover { color: var(--biro-dark); }
+
+:focus-visible { outline: 3px solid var(--biro); outline-offset: 2px; }
+
+blockquote {
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+audio { display: block; width: min(100%, 22rem); height: 2.5rem; }
+
+/* Messages: an error in red, with the word that says so; a confirmation in
+ * ink. Neither relies on colour alone (NFR-ACC-03). */
+[role="alert"] { color: var(--red); font-weight: 700; }
+[role="status"] { font-weight: 700; }
+
+/* Something in progress, e.g. audio being made: a spinner before the text. */
+[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
+  vertical-align: -0.15em;
+  border: 2.5px solid var(--rule-strong);
+  border-top-color: var(--biro);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  [aria-busy="true"]::before { animation-duration: 3s; }
+}
+
+/* ---- Forms ------------------------------------------------------------- */
+
+/* A form is a column: each label holds its field, its error and its hint. */
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+form > :is(label, fieldset, details, p, div, blockquote, textarea) { align-self: stretch; margin: 0; }
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+label small { font-weight: 400; color: var(--pencil); }
+label small[id^="err-"] { color: var(--red); font-weight: 700; }
+
+input, select, textarea, button { font: inherit; color: inherit; }
+
+input:not([type="hidden"], [type="file"]), select, textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1.5px solid var(--field);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-weight: 400;
+}
+textarea { resize: vertical; line-height: 1.45; }
+input[type="number"] { max-width: 10rem; }
+input[type="file"] { font-weight: 400; }
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a93a6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.75rem center;
+}
+[aria-invalid="true"] { border-color: var(--red) !important; }
+
+fieldset {
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+legend { font-weight: 700; padding: 0 0.35rem; }
+
+/* ---- Buttons ----------------------------------------------------------- */
+
+/* Primary: filled. .secondary: outlined. .quiet: an underlined word, for the
+ * many small actions of a list. .danger: red, for what deletes. A link can
+ * look like a button with .button. */
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--biro);
+  border-radius: var(--radius);
+  background: var(--biro);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover, .button:hover { background: var(--biro-dark); border-color: var(--biro-dark); color: var(--on-accent); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.secondary, .button.secondary { background: var(--paper); color: var(--biro); }
+.secondary:hover, .button.secondary:hover { background: var(--tint); color: var(--biro-dark); }
+
+.quiet {
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--biro);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.quiet:hover { background: none; color: var(--biro-dark); }
+summary.quiet { list-style: none; display: inline-flex; align-items: center; font-weight: 700; cursor: pointer; }
+summary.quiet::-webkit-details-marker { display: none; }
+
+.danger, .danger:hover { color: var(--red); }
+button.danger:not(.quiet) { background: var(--red); border-color: var(--red); color: var(--on-accent); }
+
+/* An icon-only button, e.g. "Move up": square, outlined. */
+.icon-button {
+  width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border-color: var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+.icon-button:hover { background: var(--tint); color: var(--ink); border-color: var(--biro); }
+
+svg.icon { width: 1.1em; height: 1.1em; flex: none; }
+
+/* A confirmation step under a <summary>, e.g. "Delete". */
+details > summary { cursor: pointer; }
+details.confirm > summary { list-style: none; display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+details.confirm > summary::-webkit-details-marker { display: none; }
+details.confirm[open] {
+  padding: 0 1rem 1rem;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+}
+details.confirm[open] > summary { margin-bottom: 0.25rem; }
+
+/* ---- Header ------------------------------------------------------------ */
+
+.site-header { position: relative; border-bottom: 2px solid var(--frame); background: var(--paper); }
+.site-header > div {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+.brand { margin-right: auto; font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand:hover { color: var(--ink); }
+
+.nav-list { display: flex; align-items: center; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.nav-list a { color: var(--ink); text-decoration: none; }
+.nav-list a:hover { text-decoration: underline; }
+.nav-list a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--biro);
+  text-underline-offset: 0.45em;
+}
+.nav-list small { color: var(--pencil); }
+.nav-list form { margin: 0; }
+.nav-list button { min-height: 2.5rem; padding: 0 0.9rem; border-color: var(--frame); background: var(--paper); color: var(--ink); }
+.nav-list button:hover { background: var(--tint); color: var(--ink); }
+
+/* The language switch (FR-I18N-02): the current language filled. */
+.lang-switch { flex: none; display: flex; flex-direction: row; gap: 0; margin: 0; border: 1.5px solid var(--frame); border-radius: var(--radius); overflow: hidden; }
+.lang-switch button { min-height: 2.5rem; padding: 0 0.65rem; border: 0; border-radius: 0; background: var(--paper); color: var(--ink); text-transform: uppercase; }
+.lang-switch button[aria-current] { background: var(--selected); color: var(--on-selected); }
+.lang-switch button:not([aria-current]):hover { background: var(--tint); }
+
+/* The theme switch (D184): of its two buttons, the one for the theme not in
+ * use shows. In the header row only its icon (the word is for screen
+ * readers); in the phone menu the word too. */
+.theme-switch button { padding: 0 0.6rem; }
+.theme-switch [value="light"] { display: none; }
+:root[data-theme="dark"] .theme-switch [value="dark"] { display: none; }
+:root[data-theme="dark"] .theme-switch [value="light"] { display: inline-flex; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-switch [value="dark"] { display: none; }
+  :root:not([data-theme="light"]) .theme-switch [value="light"] { display: inline-flex; }
+}
+.nav-wide .theme-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* On a phone the links fold into a menu under the header; the wide list is
+ * hidden. Both come from the same template. */
+.nav-menu { display: none; flex: none; }
+.nav-menu > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1.5px solid var(--frame);
+  border-radius: var(--radius);
+  font-weight: 700;
+}
+.nav-menu > summary::-webkit-details-marker { display: none; }
+.nav-menu[open] > summary { background: var(--selected); color: var(--on-selected); }
+.nav-menu > nav {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--paper);
+  border-bottom: 2px solid var(--frame);
+}
+.nav-menu .nav-list { flex-direction: column; align-items: stretch; gap: 0; }
+.nav-menu .nav-list > li { border-top: 1px solid var(--rule); }
+.nav-menu .nav-list a, .nav-menu .nav-list form { display: flex; justify-content: space-between; align-items: baseline; padding: 0.85rem 1rem; font-weight: 700; }
+.nav-menu .nav-list a[aria-current="page"] { text-underline-offset: 0.3em; }
+.nav-menu .nav-list small { font-weight: 400; }
+.nav-menu .nav-list button { min-height: 0; padding: 0; border: 0; background: none; font-weight: 700; }
+.nav-menu .nav-list button:hover { background: none; text-decoration: underline; }
+
+@media (max-width: 47.99rem) {
+  .nav-wide { display: none; }
+  .nav-menu { display: block; }
+  .site-header > div { gap: 0.5rem; }
+  .brand { font-size: 1.05rem; }
+  .lang-switch button { padding: 0 0.5rem; }
+}
+/* A narrow phone: the menu button keeps only its icon (the word stays for
+ * screen readers). */
+@media (max-width: 23.5rem) {
+  .nav-menu > summary { padding: 0 0.6rem; }
+  .nav-menu > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ---- Page -------------------------------------------------------------- */
+
+main { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+@media (min-width: 48rem) { main, .site-header > div { padding-left: 2rem; padding-right: 2rem; } }
+
+/* Text stays readable: no line longer than about 70 characters. */
+main > p, main > form, .narrow { max-width: 40rem; }
+
+/* Squared paper (the notebook): behind the home intro and the segments. */
+.home { padding: 1.5rem; border: 2px solid var(--frame); border-radius: var(--radius); }
+.home > :last-child { margin-bottom: 0; }
+
+.paper {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: -1px -1px;
+}
+
+.lead { font-size: 1.15rem; line-height: 1.6; max-width: 36rem; }
 
 /* A notice at the top of a page, e.g. "email isn't set up yet" (S14). */
 .banner {
-  padding: 0.75rem 1rem;
-  border: 2px solid currentColor;
-  border-radius: 0.25rem;
-}
-
-/* Tables wider than a phone scroll on their own, not the page. */
-.table {
-  overflow-x: auto;
-}
-
-/* The exercise page's header actions (S11, S12): one row that wraps. A
- * confirmation step opens under its <summary>. */
-.exercise-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: start;
-}
-.exercise-actions form,
-.exercise-actions details {
-  margin: 0;
-}
-
-/* The segments of an exercise (S11): numbered, each a block with its
- * player and its actions. */
-.segments > li {
-  margin-bottom: 1.5rem;
-}
-.segment-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: start;
-}
-.segment-actions form,
-.segment-actions details,
-.segment-actions .recorder {
-  margin: 0;
-}
-.segment-actions details {
-  flex-basis: 100%;
-}
-.segment-actions button,
-.segment-actions summary {
-  padding: 0.25rem 0.75rem;
-  font-size: 0.875rem;
-  width: auto;
-}
-.player {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  font-weight: 400;
 }
+.banner > span { flex: 1 1 18rem; }
+.banner a { font-weight: 700; }
+
+/* "Back to My exercises": a small link above the title. */
+.back { display: inline-flex; align-items: center; gap: 0.2rem; margin-bottom: 0.5rem; }
+
+/* A page's title with its actions: one row that wraps. */
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.page-head h1 { margin: 0; }
+.page-head > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.page-head form, .page-head details { margin: 0; }
+
+/* An exercise's status: a highlighter mark for a draft, an outline once
+ * published. The word says it, not the colour. */
+.status { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 2px; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+.status-draft { background: var(--highlight); color: var(--on-highlight); }
+.status-published { border: 1.5px solid var(--frame); }
+
+/* ---- Tables ------------------------------------------------------------ */
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.7rem 0.75rem; text-align: left; vertical-align: top; }
+th { font-size: 0.9rem; color: var(--pencil); border-bottom: 2px solid var(--frame); }
+td { border-bottom: 1px solid var(--rule); }
+td a { font-weight: 700; }
+
+/* On a phone a table row becomes a block: each cell on its own line, after
+ * its column's name (data-label). The title needs no label. */
+@media (max-width: 47.99rem) {
+  .stack thead { display: none; }
+  .stack tr { display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+  .stack td { display: block; padding: 0.1rem 0; border: 0; color: var(--pencil); }
+  .stack td[data-label]::before { content: attr(data-label) ": "; }
+  .stack td:first-child { font-size: 1.1rem; }
+}
+
+/* ---- Exercise editor (S11, S12) ----------------------------------------- */
+
+/* Segments on the left, the exercise's details on the right; on a phone the
+ * segments first, as they are the main work. */
+.editor { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2rem 2.5rem; }
+.editor > section { flex: 999 1 34rem; min-width: 0; }
+.editor > aside { flex: 1 1 17rem; min-width: 0; }
+.editor > aside form, .editor > aside .facts {
+  padding: 1.25rem;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+}
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.section-head > span { color: var(--pencil); font-size: 0.9rem; }
+
+/* The segment list: numbered rows on squared paper. */
+.segments {
+  counter-reset: segment;
+  list-style: none;
+  padding: 0;
+  border: 2px solid var(--frame);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.segment {
+  counter-increment: segment;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+  padding: 0.9rem 0.75rem 0.9rem 1rem;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.segment:last-child { border-bottom: 0; }
+.segment::before {
+  content: counter(segment);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.6rem;
+  color: var(--biro);
+}
+.segment-body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.segment-body > p { margin: 0; }
+.segment-text { font-size: 1.12rem; line-height: 1.6rem; background: var(--paper); }
+.segment-status { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; color: var(--pencil); font-size: 0.9rem; font-weight: 400; }
+.segment-status audio { flex: 0 1 22rem; width: 22rem; min-width: 0; }
+.segment-status[role="alert"] { flex-wrap: nowrap; align-items: baseline; color: var(--red); font-weight: 700; }
+.segment-status[role="alert"] > svg { position: relative; top: 0.15em; }
+.segment-status small { color: var(--pencil); font-weight: 400; }
+
+.segment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; align-self: stretch; }
+.segment-actions > form { display: contents; }
+.segment-actions .quiet { font-size: 0.94rem; font-weight: 700; }
+.segment-actions details[open] { order: 99; flex-basis: 100%; }
+.segment-actions details[open] > form {
+  margin: 0.5rem 0 0;
+  padding: 1rem;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+.segment-actions details[open] > summary { text-decoration-thickness: 3px; }
+
+.segment-move { display: flex; flex-direction: column; gap: 0.25rem; }
+.segment-move form { margin: 0; }
 
 /* The author's recorder (FR-AUT-11): its panel shows the elapsed time and
  * Stop, then the take with Keep and Discard. */
-.recorder-panel {
+.recorder { display: contents; }
+.recorder > button { min-height: 2.25rem; padding: 0; border: 0; background: none; color: var(--biro); font-size: 0.94rem; text-decoration: underline; text-underline-offset: 0.2em; }
+.recorder > button:hover { background: none; color: var(--biro-dark); }
+.recorder-panel:empty { display: none; }
+.recorder-panel:not(:empty) {
+  order: 98;
+  flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
   align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
 }
-.recorder-panel p {
-  margin: 0;
+.recorder-panel p { margin: 0; }
+.recorder-panel button { min-height: 2.5rem; padding: 0 1rem; }
+
+/* "Add segment": under the list. */
+.add-segment { margin-top: 1.5rem; max-width: none; }
+
+/* ---- Settings (S14) ---------------------------------------------------- */
+
+/* The groups on the left, one group's forms on the right; on a phone the
+ * groups are a row of links above. */
+.settings { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 3rem; }
+.settings > nav { flex: 1 1 12rem; }
+.settings > nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 2px solid var(--frame); border-radius: var(--radius); overflow: hidden; }
+.settings > nav li + li { border-top: 1px solid var(--rule); }
+.settings > nav a { display: block; padding: 0.7rem 1rem; color: var(--ink); text-decoration: none; }
+.settings > nav a:hover { background: var(--tint); }
+.settings > nav a[aria-current="page"] { background: var(--selected); color: var(--on-selected); font-weight: 700; }
+.settings > div { flex: 999 1 30rem; min-width: 0; }
+.settings > div > form, .settings section > form, .settings section > p { max-width: 40rem; }
+.settings section + section { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--frame); }
+
+@media (max-width: 47.99rem) {
+  .settings > nav { flex-basis: 100%; }
+  .settings > nav ul { flex-direction: row; flex-wrap: wrap; border: 0; gap: 0.4rem; }
+  .settings > nav li + li { border: 0; }
+  .settings > nav a { padding: 0.45rem 0.8rem; border: 1.5px solid var(--frame); border-radius: var(--radius); }
 }
+
+/* A voice: folded to one line that says whether it has a server. */
+details.voice { border: 1.5px solid var(--rule-strong); border-radius: var(--radius); }
+details.voice > summary { list-style: none; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; font-weight: 700; }
+details.voice > summary::-webkit-details-marker { display: none; }
+details.voice > summary span { margin-left: auto; color: var(--pencil); font-weight: 400; }
+/* A chevron that turns when the voice opens. */
+details.voice > summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.25rem 0.2rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+details.voice[open] > summary::after { transform: rotate(-135deg); margin-bottom: -0.2rem; }
+details.voice > fieldset { margin: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; }
+
+/* The parameters: short number fields, two per row on a wide screen. */
+.param-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.25rem 1.5rem; }
+.settings form:has(.param-grid) { max-width: none; }

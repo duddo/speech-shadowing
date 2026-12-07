@@ -1,7 +1,19 @@
+{{/* The settings panel (S14): a menu of the groups, and the chosen group's
+   forms (D183). .Data: a settingsData. */}}
+{{define "title"}}{{t (printf "settings.%s" .Data.Group)}} – {{t "settings.title"}} – {{end}}
 {{define "main"}}
 {{- $d := .Data}}
 <h1>{{t "settings.title"}}</h1>
-
+<div class="settings">
+  <nav aria-label="{{t "settings.groups"}}">
+    <ul>
+      {{- range $d.Groups}}
+      <li><a href="/admin/settings?group={{.}}"{{if eq . $d.Group}} aria-current="page"{{end}}>{{t (printf "settings.%s" .)}}</a></li>
+      {{- end}}
+    </ul>
+  </nav>
+  <div>
+{{- if eq $d.Group "general"}}
 <section id="general">
   <h2>{{t "settings.general"}}</h2>
   {{- template "saved" eq $d.Saved "general"}}
@@ -17,6 +29,7 @@
   </form>
 </section>
 
+{{- else if eq $d.Group "smtp"}}
 <section id="smtp">
   <h2>{{t "settings.smtp"}}</h2>
   {{- template "saved" eq $d.Saved "smtp"}}
@@ -58,9 +71,12 @@
     </label>
     <button>{{t "settings.save"}}</button>
   </form>
+</section>
+<section>
   {{- template "smtp-test" .}}
 </section>
 
+{{- else if eq $d.Group "stt"}}
 <section id="stt">
   <h2>{{t "settings.stt"}}</h2>
   <p>{{t "settings.stt.note"}}</p>
@@ -84,68 +100,94 @@
     </label>
     <button>{{t "settings.save"}}</button>
   </form>
+</section>
+<section>
   {{- template "stt-test" .}}
 </section>
 
+{{- else if eq $d.Group "tts"}}
 <section id="tts">
   <h2>{{t "settings.tts"}}</h2>
   {{- template "saved" eq $d.Saved "tts"}}
+  {{- /* One voice per line, folded; a voice with an invalid field opens. */}}
   <form method="post" action="/admin/settings/tts">
     {{- range $d.Voices}}
-    <fieldset>
-      <legend>{{t (printf "voice.%s" .)}}</legend>
-      <label>
-        {{t "settings.endpoint"}}
-        <input type="url" name="{{.}}.endpoint" value="{{index $d.Values (printf "%s.endpoint" .)}}" placeholder="http://127.0.0.1:9000"
-          {{- template "invalid" index $d.Errors (printf "%s.endpoint" .)}}>
-        {{- template "field-error" index $d.Errors (printf "%s.endpoint" .)}}
-      </label>
-      <label>
-        {{t "settings.model"}}
-        <input name="{{.}}.model" value="{{index $d.Values (printf "%s.model" .)}}">
-      </label>
-      <label>
-        {{t "settings.voice_id"}}
-        <input name="{{.}}.voice_id" value="{{index $d.Values (printf "%s.voice_id" .)}}">
-      </label>
-      <label>
-        {{t "settings.api_key"}}
-        <input type="password" name="{{.}}.api_key" autocomplete="new-password">
-        {{- template "secret" (index $d.SecretSet (printf "%s.api_key" .))}}
-      </label>
-    </fieldset>
+    <details class="voice"{{if (index $d.Errors (printf "%s.endpoint" .)).Key}} open{{end}}>
+      <summary>{{t (printf "voice.%s" .)}} <span>{{if index $d.VoiceSet .}}{{t "settings.voice.set"}}{{else}}{{t "settings.voice.unset"}}{{end}}</span></summary>
+      <fieldset>
+        <legend class="visually-hidden">{{t (printf "voice.%s" .)}}</legend>
+        <label>
+          {{t "settings.endpoint"}}
+          <input type="url" name="{{.}}.endpoint" value="{{index $d.Values (printf "%s.endpoint" .)}}" placeholder="http://127.0.0.1:9000"
+            {{- template "invalid" index $d.Errors (printf "%s.endpoint" .)}}>
+          {{- template "field-error" index $d.Errors (printf "%s.endpoint" .)}}
+        </label>
+        <label>
+          {{t "settings.model"}}
+          <input name="{{.}}.model" value="{{index $d.Values (printf "%s.model" .)}}">
+        </label>
+        <label>
+          {{t "settings.voice_id"}}
+          <input name="{{.}}.voice_id" value="{{index $d.Values (printf "%s.voice_id" .)}}">
+        </label>
+        <label>
+          {{t "settings.api_key"}}
+          <input type="password" name="{{.}}.api_key" autocomplete="new-password">
+          {{- template "secret" (index $d.SecretSet (printf "%s.api_key" .))}}
+        </label>
+      </fieldset>
+    </details>
     {{- end}}
     <button>{{t "settings.save"}}</button>
   </form>
+</section>
+<section>
   {{- template "tts-test" .}}
-  <div id="regenerate">
-    <h3>{{t "settings.regenerate.title"}}</h3>
-    <p>{{t "settings.regenerate.hint"}}</p>
-    {{- with $d.Regenerated}}
-    <p role="status">{{t "settings.regenerate.done" "count" .}}</p>
-    {{- end}}
+</section>
+<section id="regenerate">
+  <h3>{{t "settings.regenerate.title"}}</h3>
+  <p>{{t "settings.regenerate.hint"}}</p>
+  {{- with $d.Regenerated}}
+  <p role="status">{{t "settings.regenerate.done" "count" .}}</p>
+  {{- end}}
+  <details class="confirm">
+    <summary class="quiet">{{t "settings.regenerate.run"}}</summary>
+    <p>{{t "settings.regenerate.confirm"}}</p>
     <form method="post" action="/admin/settings/tts/regenerate-all">
-      <button>{{t "settings.regenerate.run"}}</button>
+      <button>{{t "settings.regenerate.yes"}}</button>
     </form>
-  </div>
+  </details>
 </section>
 
+{{- else}}
 <section id="parameters">
   <h2>{{t "settings.parameters"}}</h2>
   {{- template "saved" eq $d.Saved "parameters"}}
   <form method="post" action="/admin/settings/parameters">
-    {{- range $d.Params}}
-    <label>
-      {{t (printf "param.%s" .Key)}}{{if .Unit}} ({{t (printf "unit.%s" .Unit)}}){{end}}
-      <input type="number" name="{{.Key}}" value="{{.Value}}" min="{{.Min}}" max="{{.Max}}" step="{{.Step}}" required
-        {{- template "invalid" index $d.Errors .Key}}>
-      {{- template "field-error" index $d.Errors .Key}}
-      <small>{{t "settings.param.hint" "default" .Default "min" .Min "max" .Max}}</small>
-    </label>
+    {{- range $d.ParamGroups}}
+    <fieldset>
+      {{- with .Name}}
+      <legend>{{t (printf "settings.params.%s" .)}}</legend>
+      {{- end}}
+      <div class="param-grid">
+        {{- range .Rows}}
+        <label>
+          {{t (printf "param.%s" .Key)}}{{if .Unit}} ({{t (printf "unit.%s" .Unit)}}){{end}}
+          <input type="number" name="{{.Key}}" value="{{.Value}}" min="{{.Min}}" max="{{.Max}}" step="{{.Step}}" required
+            {{- template "invalid" index $d.Errors .Key}}>
+          {{- template "field-error" index $d.Errors .Key}}
+          <small>{{t "settings.param.hint" "default" .Default "min" .Min "max" .Max}}</small>
+        </label>
+        {{- end}}
+      </div>
+    </fieldset>
     {{- end}}
     <button>{{t "settings.save"}}</button>
   </form>
 </section>
+{{- end}}
+  </div>
+</div>
 {{end}}
 
 {{/* The test email (FR-ACC-19): replaced in place by htmx after a failure. */}}
