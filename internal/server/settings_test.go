@@ -52,21 +52,37 @@ func paramsForm(changes ...string) url.Values {
 
 func TestSettingsPage(t *testing.T) {
 	_, h, admin := newAdminApp(t)
+	// The page shows one group at a time (D183): the first by default.
 	rec := do(h, "GET", "/admin/settings", admin, nil)
-	body := rec.Body.String()
 	if rec.Code != http.StatusOK {
 		t.Fatalf("GET /admin/settings: status %d", rec.Code)
+	}
+	if first := rec.Body.String(); !strings.Contains(first, `action="/admin/settings/general"`) ||
+		strings.Contains(first, `action="/admin/settings/smtp"`) {
+		t.Error("the page without ?group= doesn't show the general group alone")
+	}
+	var body string
+	for _, group := range settingsGroups {
+		rec := do(h, "GET", "/admin/settings?group="+group, admin, nil)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET /admin/settings?group=%s: status %d", group, rec.Code)
+		}
+		body += rec.Body.String()
 	}
 	for _, want := range []string{
 		`action="/admin/settings/general"`, `action="/admin/settings/smtp"`, `action="/admin/settings/stt"`,
 		`action="/admin/settings/tts"`, `action="/admin/settings/parameters"`,
 		`name="en-US-m.voice_id"`, `name="upload_max_mb" value="5"`,
+		`<legend>Practice and scores</legend>`, `<legend>Engines and queues</legend>`, // D183
 		`class="banner"`,                 // email isn't ready (FR-ACC-19)
 		"Save the email settings first.", // no test button yet
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the settings page lacks %s", want)
 		}
+	}
+	if paramGroups[settings.ParamList[0].Key] == "" {
+		t.Error("the first parameter doesn't start a named block")
 	}
 	if strings.Contains(do(h, "GET", "/", admin, nil).Body.String(), `class="banner"`) {
 		t.Error("the banner shows on a page that isn't an admin page")
@@ -78,7 +94,7 @@ func TestSettingsPage(t *testing.T) {
 func TestParameterTakesEffect(t *testing.T) {
 	_, h, admin := newAdminApp(t)
 	rec := do(h, "POST", "/admin/settings/parameters", admin, paramsForm("lang_cookie_months", "1", "session_lifetime_days", "7"))
-	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/admin/settings?saved=parameters#parameters" {
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/admin/settings?group=parameters&saved=parameters" {
 		t.Fatalf("save: status %d, Location %q; want 303 back to the page", rec.Code, rec.Header().Get("Location"))
 	}
 	rec = do(h, "POST", "/lang", "", url.Values{"lang": {"it"}, "return": {"/"}})
@@ -87,7 +103,7 @@ func TestParameterTakesEffect(t *testing.T) {
 		t.Errorf("language cookie after the change: %q, want %s", c, want)
 	}
 	// The admin's 30-day session is shortened to 7 days on its next use.
-	rec = do(h, "GET", "/admin/settings", admin, nil)
+	rec = do(h, "GET", "/admin/settings?group=parameters", admin, nil)
 	if c := rec.Header().Get("Set-Cookie"); !strings.Contains(c, "Max-Age=604800;") {
 		t.Errorf("session cookie after the change: %q, want Max-Age=604800 (7 days)", c)
 	}
@@ -161,20 +177,20 @@ func TestTestEmail(t *testing.T) {
 	if err := a.settings.SaveSMTP(ctx, settings.SMTP{Host: "127.0.0.1", Port: 1, Security: settings.SecurityTLS, Sender: "no-reply@example.org"}); err != nil {
 		t.Fatal(err)
 	}
-	if body := do(h, "GET", "/admin/settings", admin, nil).Body.String(); !strings.Contains(body, "Save the public URL first") ||
+	if body := do(h, "GET", "/admin/settings?group=smtp", admin, nil).Body.String(); !strings.Contains(body, "Save the public URL first") ||
 		strings.Contains(body, `action="/admin/settings/smtp/test"`) {
 		t.Error("without a public URL the page offers the test email")
 	}
 	if err := a.settings.SaveGeneral(ctx, settings.General{PublicURL: "https://shadowing.example.org"}); err != nil {
 		t.Fatal(err)
 	}
-	if body := do(h, "GET", "/admin/settings", admin, nil).Body.String(); !strings.Contains(body, `action="/admin/settings/smtp/test"`) {
+	if body := do(h, "GET", "/admin/settings?group=smtp", admin, nil).Body.String(); !strings.Contains(body, `action="/admin/settings/smtp/test"`) {
 		t.Error("with SMTP and the public URL the page doesn't offer the test email")
 	}
 
 	// Without htmx: back to the page, with a generic message.
 	rec := do(h, "POST", "/admin/settings/smtp/test", admin, nil)
-	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/admin/settings?test=failed#smtp" {
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/admin/settings?group=smtp&test=failed" {
 		t.Errorf("failed test: status %d, Location %q", rec.Code, rec.Header().Get("Location"))
 	}
 	// With htmx: the reason, in place.

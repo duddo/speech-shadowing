@@ -1,63 +1,79 @@
 {{/* The exercise page: the editor of a draft (S11), or the read-only view
-   of a published exercise (S12). .Data: an editorData. */}}
+   of a published exercise (S12). .Data: an editorData. Segments on the
+   left, the exercise's details on the right (D182). */}}
+{{define "title"}}{{.Data.Exercise.Title}} – {{end}}
 {{define "main"}}
 {{- $d := .Data}}
 {{- $e := $d.Exercise}}
-<p><a href="/author">{{t "author.back"}}</a></p>
-<h1>{{$e.Title}}</h1>
-<p>{{t (printf "author.status.%s" $e.Status)}}</p>
-
-<section class="exercise-actions">
-  <a href="/exercises/{{$e.ID}}">{{t "author.preview"}}</a>
-  {{- if $d.Draft}}
-  <form method="post" action="/author/exercises/{{$e.ID}}/publish">
-    <button>{{t "author.publish"}}</button>
-  </form>
-  <details>
-    <summary>{{t "author.delete"}}</summary>
-    <p>{{t "author.delete.confirm"}}</p>
-    <form method="post" action="/author/exercises/{{$e.ID}}/delete">
-      <button>{{t "author.delete.yes"}}</button>
+<a class="back" href="/author">{{template "icon-back"}}{{t "author.title"}}</a>
+<div class="page-head">
+  <div>
+    <h1>{{$e.Title}}</h1>
+    <span class="status status-{{$e.Status}}">{{t (printf "author.status.%s" $e.Status)}}</span>
+  </div>
+  <div>
+    <a class="button secondary" href="/exercises/{{$e.ID}}">{{t "author.preview"}}</a>
+    {{- if $d.Draft}}
+    <form method="post" action="/author/exercises/{{$e.ID}}/publish">
+      <button>{{t "author.publish"}}</button>
     </form>
-  </details>
-  {{- else}}
-  <details>
-    <summary>{{t "author.unpublish"}}</summary>
-    <p>{{t "author.unpublish.confirm"}}</p>
-    <form method="post" action="/author/exercises/{{$e.ID}}/unpublish">
-      <button>{{t "author.unpublish.yes"}}</button>
-    </form>
-  </details>
-  {{- end}}
-</section>
+    <details class="confirm">
+      <summary class="quiet danger">{{t "author.delete"}}</summary>
+      <p>{{t "author.delete.confirm"}}</p>
+      <form method="post" action="/author/exercises/{{$e.ID}}/delete">
+        <button class="danger">{{t "author.delete.yes"}}</button>
+      </form>
+    </details>
+    {{- else}}
+    <details class="confirm">
+      <summary class="quiet">{{t "author.unpublish"}}</summary>
+      <p>{{t "author.unpublish.confirm"}}</p>
+      <form method="post" action="/author/exercises/{{$e.ID}}/unpublish">
+        <button>{{t "author.unpublish.yes"}}</button>
+      </form>
+    </details>
+    {{- end}}
+  </div>
+</div>
 {{- with $d.PublishError}}
 <p role="alert">{{t .}}</p>
 {{- end}}
-
-{{- if $d.Draft}}
-<section id="fields">
-  <h2>{{t "author.details"}}</h2>
-  {{- if $d.Saved}}
-  <p role="status">{{t "author.saved"}}</p>
+{{- /* Once, at the top, instead of the same error on every segment. */}}
+{{- if $d.VoiceMissing}}
+<p class="banner" role="status">
+  <span>{{t "author.voice_missing" "voice" (t (printf "voice.%s" $e.Voice))}}</span>
+  {{- if .Account.IsAdmin}}
+  <a href="/admin/settings?group=tts">{{t "author.voice_missing.link"}}</a>
+  {{- else}}
+  <span>{{t "author.voice_missing.ask"}}</span>
   {{- end}}
-  <form method="post" action="/author/exercises/{{$e.ID}}">
-    {{- template "exercise-fields" $d.Form}}
-    <button>{{t "author.save"}}</button>
-  </form>
-</section>
-{{- else}}
-<section id="fields">
-  {{- with $e.Description}}
-  <p>{{.}}</p>
-  {{- end}}
-  <p>{{t "author.field.voice"}}: {{t (printf "voice.%s" $e.Voice)}}</p>
-</section>
+</p>
 {{- end}}
 
-<section>
-  <h2>{{t "author.segments"}}</h2>
-  {{- template "segments" $d}}
-</section>
+<div class="editor">
+  <section>
+    {{- template "segments" $d}}
+  </section>
+  <aside id="fields">
+    <h2>{{t "author.details"}}</h2>
+    {{- if $d.Draft}}
+    {{- if $d.Saved}}
+    <p role="status">{{t "author.saved"}}</p>
+    {{- end}}
+    <form method="post" action="/author/exercises/{{$e.ID}}">
+      {{- template "exercise-fields" $d.Form}}
+      <button class="secondary">{{t "author.save"}}</button>
+    </form>
+    {{- else}}
+    <div class="facts">
+      {{- with $e.Description}}
+      <p>{{.}}</p>
+      {{- end}}
+      <p>{{t "author.field.voice"}}: {{t (printf "voice.%s" $e.Voice)}}</p>
+    </div>
+    {{- end}}
+  </aside>
+</div>
 {{- if $d.Draft}}
 <div id="recorder-texts" hidden
   data-stop="{{t "recorder.stop"}}"
@@ -71,14 +87,18 @@
 {{- end}}
 {{- end}}
 
-{{/* The segment list and the "Add segment" form: what htmx replaces after
-   adding, moving or deleting. */}}
+{{/* The segment list, its count and the "Add segment" form: what htmx
+   replaces after adding, moving or deleting. */}}
 {{define "segments-fragment"}}{{template "segments" .Data}}{{end}}
 
 {{define "segments"}}
 <div id="segments">
+  <div class="section-head">
+    <h2>{{t "author.segments"}}</h2>
+    <span>{{t "author.segments.count" "count" (len .Segments) "max" .Add.Max}}</span>
+  </div>
   {{- if .Segments}}
-  <ol class="segments">
+  <ol class="segments paper">
     {{- range .Segments}}
     {{- template "segment" .}}
     {{- end}}
@@ -97,7 +117,7 @@
   {{- if .Full}}
   <p>{{t "author.segments.full" "max" .Max}}</p>
   {{- else}}
-  <form method="post" action="{{.Base}}/segments"
+  <form class="add-segment" method="post" action="{{.Base}}/segments"
     hx-post="{{.Base}}/segments" hx-target="#segments" hx-swap="outerHTML" hx-disabled-elt="find button">
     <label>
       {{t "author.segment.new"}}
@@ -114,84 +134,87 @@
 {{- end}}
 
 {{/* One segment: what htmx replaces after a segment's action, and while
-   its audio is pending, every few seconds (D85). */}}
+   its audio is pending, every few seconds (D85). Its number comes from the
+   list (a CSS counter). */}}
 {{define "segment-fragment"}}{{template "segment" .Data}}{{end}}
 
 {{define "segment"}}
 {{- $generating := and (eq .Status "pending") (or .Draft (not .File))}}
+{{- $actions := and .Draft (not $generating)}}
 <li id="seg-{{.ID}}" class="segment"
   {{- if and .Draft (eq .Status "pending")}} hx-get="{{.Base}}/status" hx-trigger="every {{.Poll}}s" hx-swap="outerHTML"{{end}}>
-  <p>{{.Text}}</p>
-  {{- if $generating}}
-  <p aria-busy="true">{{t "author.segment.generating"}}</p>
-  {{- else if eq .Status "failed"}}
-  <p role="alert">{{t "author.segment.failed"}}<br><small>{{.Error}}</small></p>
-  {{- else}}
-  <p class="player">
-    <audio controls preload="none" src="/audio/{{.File}}"></audio>
-    {{- if eq .Source "author"}}
-    <small>{{t "author.segment.yours"}}</small>
-    {{- end}}
-  </p>
-  {{- end}}
-  {{- if and .ErrorKey (not .Editing)}}
-  <p role="alert">{{t .ErrorKey "max" .RecordingMax}}</p>
-  {{- end}}
-  {{- if and .Draft (not $generating)}}
-  <div class="segment-actions">
-    {{- if eq .Status "failed"}}
-    <form method="post" action="{{.Base}}/retry-tts"
-      hx-post="{{.Base}}/retry-tts" hx-target="#seg-{{.ID}}" hx-swap="outerHTML" hx-disabled-elt="find button">
-      <button>{{t "author.segment.retry"}}</button>
-    </form>
-    {{- end}}
-    <details{{if .Editing}} open{{end}}>
-      <summary>{{t "author.segment.edit"}}</summary>
-      <form method="post" action="{{.Base}}"
-        hx-post="{{.Base}}" hx-target="#seg-{{.ID}}" hx-swap="outerHTML" hx-disabled-elt="find button">
-        {{- if eq .Source "author"}}
-        <p>{{t "author.segment.edit_warning"}}</p>
-        {{- end}}
-        <textarea name="text" rows="2" maxlength="{{.TextMax}}" required aria-label="{{t "author.segment.text"}}"
-          {{- if .Editing}} aria-invalid="true" aria-describedby="err-seg-{{.ID}}"{{end}}>
-          {{- if .Editing}}{{.EditText}}{{else}}{{.Text}}{{end}}</textarea>
-        {{- if .Editing}}
-        <small id="err-seg-{{.ID}}">{{t .ErrorKey "max" .TextMax}}</small>
-        {{- end}}
-        <button>{{t "author.save"}}</button>
-      </form>
-    </details>
-    <div class="recorder" data-action="{{.Base}}/recording" data-max="{{.RecordingMax}}" hidden>
-      <button type="button" data-start>
-        {{- if eq .Source "author"}}{{t "author.segment.rerecord"}}{{else}}{{t "author.segment.record"}}{{end -}}
-      </button>
-      <div class="recorder-panel"></div>
+  <div class="segment-body">
+    <p class="segment-text">{{.Text}}</p>
+    {{- if $generating}}
+    <p class="segment-status" aria-busy="true">{{t "author.segment.generating"}}</p>
+    {{- else if eq .Status "failed"}}
+    <p class="segment-status" role="alert">{{template "icon-alert"}}<span>{{t "author.segment.failed"}} <small>{{.Error}}</small></span></p>
+    {{- else}}
+    <div class="segment-status">
+      <audio controls preload="none" src="/audio/{{.File}}"></audio>
+      <span>{{if eq .Source "author"}}{{t "author.segment.yours"}}{{else}}{{t "author.segment.synthetic"}}{{end}}</span>
     </div>
-    {{- if eq .Source "author"}}
-    <form method="post" action="{{.Base}}/use-tts"
-      hx-post="{{.Base}}/use-tts" hx-target="#seg-{{.ID}}" hx-swap="outerHTML" hx-disabled-elt="find button">
-      <button>{{t "author.segment.use_tts"}}</button>
-    </form>
     {{- end}}
-    {{- if ne .Status "failed"}}
-    {{- if not .First}}
+    {{- if and .ErrorKey (not .Editing)}}
+    <p role="alert">{{t .ErrorKey "max" .RecordingMax}}</p>
+    {{- end}}
+    {{- if $actions}}
+    <div class="segment-actions">
+      {{- if eq .Status "failed"}}
+      <form method="post" action="{{.Base}}/retry-tts"
+        hx-post="{{.Base}}/retry-tts" hx-target="#seg-{{.ID}}" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <button class="quiet">{{t "author.segment.retry"}}</button>
+      </form>
+      {{- end}}
+      <details{{if .Editing}} open{{end}}>
+        <summary class="quiet">{{t "author.segment.edit"}}</summary>
+        <form method="post" action="{{.Base}}"
+          hx-post="{{.Base}}" hx-target="#seg-{{.ID}}" hx-swap="outerHTML" hx-disabled-elt="find button">
+          {{- if eq .Source "author"}}
+          <p>{{t "author.segment.edit_warning"}}</p>
+          {{- end}}
+          <textarea name="text" rows="2" maxlength="{{.TextMax}}" required aria-label="{{t "author.segment.text"}}"
+            {{- if .Editing}} aria-invalid="true" aria-describedby="err-seg-{{.ID}}"{{end}}>
+            {{- if .Editing}}{{.EditText}}{{else}}{{.Text}}{{end}}</textarea>
+          {{- if .Editing}}
+          <small id="err-seg-{{.ID}}" role="alert">{{t .ErrorKey "max" .TextMax}}</small>
+          {{- end}}
+          <button>{{t "author.save"}}</button>
+        </form>
+      </details>
+      <div class="recorder" data-action="{{.Base}}/recording" data-max="{{.RecordingMax}}" hidden>
+        <button type="button" data-start>
+          {{- if eq .Source "author"}}{{t "author.segment.rerecord"}}{{else}}{{t "author.segment.record"}}{{end -}}
+        </button>
+        <div class="recorder-panel"></div>
+      </div>
+      {{- if eq .Source "author"}}
+      <form method="post" action="{{.Base}}/use-tts"
+        hx-post="{{.Base}}/use-tts" hx-target="#seg-{{.ID}}" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <button class="quiet">{{t "author.segment.use_tts"}}</button>
+      </form>
+      {{- end}}
+      <form method="post" action="{{.Base}}/delete"
+        hx-post="{{.Base}}/delete" hx-target="#segments" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <button class="quiet danger">{{t "author.segment.delete"}}</button>
+      </form>
+    </div>
+    {{- end}}
+  </div>
+  {{- /* Moving needs the audio settled, as before: not while generating,
+     not after a failure. The ends keep a disabled button, so the column
+     doesn't jump. */}}
+  {{- if and $actions (ne .Status "failed")}}
+  <div class="segment-move">
     <form method="post" action="{{.Base}}/move"
       hx-post="{{.Base}}/move" hx-target="#segments" hx-swap="outerHTML" hx-disabled-elt="find button">
       <input type="hidden" name="dir" value="up">
-      <button>{{t "author.segment.up"}}</button>
+      <button class="icon-button" aria-label="{{t "author.segment.up"}}"{{if .First}} disabled{{end}}>{{template "icon-up"}}</button>
     </form>
-    {{- end}}
-    {{- if not .Last}}
     <form method="post" action="{{.Base}}/move"
       hx-post="{{.Base}}/move" hx-target="#segments" hx-swap="outerHTML" hx-disabled-elt="find button">
       <input type="hidden" name="dir" value="down">
-      <button>{{t "author.segment.down"}}</button>
-    </form>
-    {{- end}}
-    {{- end}}
-    <form method="post" action="{{.Base}}/delete"
-      hx-post="{{.Base}}/delete" hx-target="#segments" hx-swap="outerHTML" hx-disabled-elt="find button">
-      <button>{{t "author.segment.delete"}}</button>
+      <button class="icon-button" aria-label="{{t "author.segment.down"}}"{{if .Last}} disabled{{end}}>{{template "icon-down"}}</button>
     </form>
   </div>
   {{- end}}

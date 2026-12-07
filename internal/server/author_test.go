@@ -14,6 +14,7 @@ import (
 
 	"github.com/duddo/speech-shadowing/internal/accounts"
 	"github.com/duddo/speech-shadowing/internal/audio"
+	"github.com/duddo/speech-shadowing/internal/settings"
 )
 
 // fakeAudio "processes" audio: "silence" has no speech, "long" lasts 40 s,
@@ -87,6 +88,15 @@ func TestAuthoring(t *testing.T) {
 		t.Fatalf("create: status %d, Location %q", rec.Code, rec.Header().Get("Location"))
 	}
 	ex := "/author/exercises/1"
+
+	// The voice has no server: the page says so once, at the top (D182).
+	must(do(h, "GET", ex, admin, nil), 200, "No server is set up for the voice “British male”")
+	if err := a.settings.SaveTTS(ctx, settings.TTS{"en-GB-m": {Endpoint: "http://127.0.0.1:8880"}}); err != nil {
+		t.Fatal(err)
+	}
+	if body := do(h, "GET", ex, admin, nil).Body.String(); strings.Contains(body, "No server is set up") {
+		t.Error("the notice shows though the voice has a server")
+	}
 
 	// Two segments: TTS is queued, and the segment polls its status (D85).
 	must(htmx(h, "POST", ex+"/segments", admin, url.Values{"text": {"…!"}}), 400, "The text has no words.")

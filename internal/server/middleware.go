@@ -13,7 +13,7 @@ import (
 // contentSecurityPolicy allows scripts and styles only from the site itself
 // (NFR-SEC-05). media-src allows blob: so learners can play back their own
 // recording (D138), and data: for the admin's voice test (D174); img-src
-// allows data: for the classless stylesheet's built-in icons.
+// allows data: for the stylesheet's inline icons (the select arrow).
 const contentSecurityPolicy = "default-src 'self'; " +
 	"script-src 'self'; " +
 	"style-src 'self'; " +

@@ -1,14 +1,14 @@
 {{/* My exercises (S10, FR-AUT-01). .Data: the exercises. The admin sees
    every exercise, with its author. */}}
+{{define "title"}}{{t "author.title"}} – {{end}}
 {{define "main"}}
 {{- $admin := .Account.IsAdmin}}
-<h1>{{t "author.title"}}</h1>
-<form method="get" action="/author/exercises/new">
-  <button>{{t "author.new"}}</button>
-</form>
+<div class="page-head">
+  <h1>{{t "author.title"}}</h1>
+  <a class="button" href="/author/exercises/new">{{t "author.new"}}</a>
+</div>
 {{- if .Data}}
-<div class="table">
-<table>
+<table class="stack">
   <thead>
     <tr>
       <th>{{t "author.col.title"}}</th>
@@ -24,17 +24,16 @@
     {{- range .Data}}
     <tr>
       <td><a href="/author/exercises/{{.ID}}">{{.Title}}</a></td>
-      <td>{{t (printf "author.status.%s" .Status)}}</td>
-      <td>{{.Segments}}</td>
-      <td>{{datetime .UpdatedAt}}</td>
+      <td><span class="status status-{{.Status}}">{{t (printf "author.status.%s" .Status)}}</span></td>
+      <td data-label="{{t "author.col.segments"}}">{{.Segments}}</td>
+      <td data-label="{{t "author.col.changed"}}">{{datetime .UpdatedAt}}</td>
       {{- if $admin}}
-      <td>{{.AuthorEmail}}</td>
+      <td data-label="{{t "author.col.author"}}">{{.AuthorEmail}}</td>
       {{- end}}
     </tr>
     {{- end}}
   </tbody>
 </table>
-</div>
 {{- else}}
 <p>{{t "author.none"}}</p>
 {{- end}}

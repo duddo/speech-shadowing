@@ -1,5 +1,7 @@
+{{define "title"}}{{t "sign_in.title"}} – {{end}}
 {{define "main"}}
 {{- $d := .Data}}
+<div class="narrow">
 <h1>{{t "sign_in.title"}}</h1>
 {{- if not $d.Available}}
 <p>{{t "sign_in.unavailable"}}</p>
@@ -14,12 +16,13 @@
   <label>
     {{t "sign_in.email"}}
     <input type="email" name="email" value="{{$d.Email}}" required maxlength="254" autocomplete="email"
-      {{- if $d.Invalid}} aria-invalid="true" aria-describedby="email-error"{{end}}>
+      {{- if $d.Invalid}} aria-invalid="true" aria-describedby="err-email"{{end}}>
     {{- if $d.Invalid}}
-    <small id="email-error">{{t "sign_in.email_invalid"}}</small>
+    <small id="err-email">{{t "sign_in.email_invalid"}}</small>
     {{- end}}
   </label>
   <button>{{t "sign_in.submit"}}</button>
 </form>
 {{- end}}
+</div>
 {{end}}

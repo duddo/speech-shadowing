@@ -1,15 +1,18 @@
+{{define "title"}}{{t "setup.title"}} – {{end}}
 {{define "main"}}
+<div class="narrow">
 <h1>{{t "setup.title"}}</h1>
 <p>{{t "setup.intro"}}</p>
 <form method="post">
   <label>
     {{t "setup.email"}}
     <input type="email" name="email" value="{{.Data.Email}}" required maxlength="254" autocomplete="email"
-      {{- if .Data.Invalid}} aria-invalid="true" aria-describedby="email-error"{{end}}>
+      {{- if .Data.Invalid}} aria-invalid="true" aria-describedby="err-email"{{end}}>
     {{- if .Data.Invalid}}
-    <small id="email-error">{{t "setup.email_invalid"}}</small>
+    <small id="err-email">{{t "setup.email_invalid"}}</small>
     {{- end}}
   </label>
   <button>{{t "setup.submit"}}</button>
 </form>
+</div>
 {{end}}

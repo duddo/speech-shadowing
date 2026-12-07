@@ -46,7 +46,7 @@ type engineTest struct {
 func (a *app) testSTT(w http.ResponseWriter, r *http.Request) {
 	s := a.settings.Get()
 	if s.STT.Endpoint == "" { // the page offers no test then
-		http.Redirect(w, r, "/admin/settings#stt", http.StatusSeeOther)
+		http.Redirect(w, r, "/admin/settings?group=stt", http.StatusSeeOther)
 		return
 	}
 	res := &engineTest{}
@@ -67,7 +67,7 @@ func (a *app) testSTT(w http.ResponseWriter, r *http.Request) {
 			res.Error = err.Error()
 		}
 	}
-	data := a.newSettingsData(r, formValues(s), nil)
+	data := a.newSettingsData(r, "stt", formValues(s), nil)
 	data.STTTest = res
 	a.renderTest(w, r, res, "stt-test-result", data)
 }
@@ -96,7 +96,7 @@ func (a *app) testTTS(w http.ResponseWriter, r *http.Request) {
 		res.Audio, _ = engine.WAVDuration(wav) // Speak returns a valid WAV file
 		res.AudioURL = template.URL("data:audio/wav;base64," + base64.StdEncoding.EncodeToString(wav))
 	}
-	data := a.newSettingsData(r, formValues(s), nil)
+	data := a.newSettingsData(r, "tts", formValues(s), nil)
 	data.TestVoice, data.TestText = voice, text
 	data.TTSTest = res
 	a.renderTest(w, r, res, "tts-test-result", data)

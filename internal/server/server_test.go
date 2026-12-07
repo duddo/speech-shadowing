@@ -78,7 +78,8 @@ func TestRoutes(t *testing.T) {
 		{"/", http.StatusOK, "text/html; charset=utf-8"},
 		{"/health", http.StatusOK, "text/plain; charset=utf-8"},
 		{"/static/htmx.min.js", http.StatusOK, "text/javascript; charset=utf-8"},
-		{"/static/pico.classless.min.css", http.StatusOK, "text/css; charset=utf-8"},
+		{"/static/app.css", http.StatusOK, "text/css; charset=utf-8"},
+		{"/static/fonts/atkinson-hyperlegible-400-latin.woff2", http.StatusOK, "font/woff2"},
 		{"/static/", http.StatusNotFound, ""},
 		{"/missing", http.StatusNotFound, ""},
 	}

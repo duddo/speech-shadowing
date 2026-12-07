@@ -79,7 +79,7 @@ func TestSTTTest(t *testing.T) {
 	a.stt = fake
 	ctx := context.Background()
 
-	if body := do(h, "GET", "/admin/settings", admin, nil).Body.String(); !strings.Contains(body, "Save the server URL first.") ||
+	if body := do(h, "GET", "/admin/settings?group=stt", admin, nil).Body.String(); !strings.Contains(body, "Save the server URL first.") ||
 		strings.Contains(body, `action="/admin/settings/stt/test"`) {
 		t.Error("without an STT server the page offers the test")
 	}
@@ -89,7 +89,7 @@ func TestSTTTest(t *testing.T) {
 	if err := a.settings.SaveSTT(ctx, settings.STT{Endpoint: "http://127.0.0.1:8000"}); err != nil {
 		t.Fatal(err)
 	}
-	if body := do(h, "GET", "/admin/settings", admin, nil).Body.String(); !strings.Contains(body, `action="/admin/settings/stt/test"`) {
+	if body := do(h, "GET", "/admin/settings?group=stt", admin, nil).Body.String(); !strings.Contains(body, `action="/admin/settings/stt/test"`) {
 		t.Error("with an STT server the page doesn't offer the test")
 	}
 	if err := a.settings.SaveParams(ctx, mustParams(t, paramsForm("upload_max_mb", "1"))); err != nil {
@@ -129,14 +129,14 @@ func TestTTSTest(t *testing.T) {
 	}
 	const formType = "application/x-www-form-urlencoded"
 
-	if body := do(h, "GET", "/admin/settings", admin, nil).Body.String(); !strings.Contains(body, "Save the server URL of a voice first.") {
+	if body := do(h, "GET", "/admin/settings?group=tts", admin, nil).Body.String(); !strings.Contains(body, "Save the server URL of a voice first.") {
 		t.Error("without a voice's server the page offers the test")
 	}
 	err := a.settings.SaveTTS(context.Background(), settings.TTS{"en-GB-m": {Endpoint: "http://127.0.0.1:8880"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := do(h, "GET", "/admin/settings", admin, nil).Body.String()
+	body := do(h, "GET", "/admin/settings?group=tts", admin, nil).Body.String()
 	if !strings.Contains(body, `<option value="en-GB-m">British male</option>`) || strings.Contains(body, `value="en-GB-f"`) ||
 		!strings.Contains(body, `value="The quick brown fox jumps over the lazy dog."`) {
 		t.Errorf("the voice test doesn't offer exactly the voice with a server, with the sample text:\n%s", body[strings.Index(body, `<div id="tts-test">`):])

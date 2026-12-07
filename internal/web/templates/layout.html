@@ -15,50 +15,66 @@
     {"code": "[45]..", "swap": false, "error": true}
   ]
 }'>
-<title>Speech Shadowing</title>
-<link rel="stylesheet" href="/static/pico.classless.min.css">
+{{- /* Each page names itself first (WCAG 2.4.2): its "title" block ends
+   with the separator, the home page's is empty. */}}
+<title>{{block "title" .}}{{end}}Speech Shadowing</title>
+<link rel="preload" href="/static/fonts/atkinson-hyperlegible-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/htmx.min.js" defer></script>
 </head>
 <body>
-<header>
-  <nav>
-    <ul><li><a href="/"><strong>Speech Shadowing</strong></a></li></ul>
-    <ul>
-      {{- with .Account}}
-      <li><a href="/author">{{t "nav.my_exercises"}}</a></li>
-      {{- if .IsAdmin}}
-      <li><a href="/admin/settings">{{t "nav.admin"}}</a></li>
-      {{- end}}
-      <li>
-        <form class="sign-out" method="post" action="/sign-out">
-          <button>{{t "nav.sign_out"}}</button>
-        </form>
-      </li>
-      {{- end}}
-      {{- if and (not .Account) (not .SetupMode)}}
-      <li><a href="/sign-in">{{t "nav.sign_in"}}</a></li>
-      {{- end}}
-      {{- if not .SetupMode}}
-      <li>
-        <form class="lang-switch" method="post" action="/lang">
-          <input type="hidden" name="return" value="{{.Return}}">
-          {{- range .Languages}}
-          <button name="lang" value="{{.Code}}" lang="{{.Code}}" aria-label="{{.Name}}"
-            {{- if eq .Code $.Lang.Code}} aria-current="true"{{end}}>{{.Code}}</button>
-          {{- end}}
-        </form>
-      </li>
-      {{- end}}
-    </ul>
-  </nav>
+<header class="site-header">
+  <div>
+    <a class="brand" href="/">Speech Shadowing</a>
+    {{- if not .SetupMode}}
+    {{- /* The same links twice: in a row on a wide screen, in a menu on a
+       phone. The stylesheet shows one of them. */}}
+    <nav class="nav-wide" aria-label="{{t "nav.label"}}">{{template "nav-links" .}}</nav>
+    {{template "lang-switch" .}}
+    <details class="nav-menu">
+      <summary>{{template "icon-menu"}}<span>{{t "nav.menu"}}</span></summary>
+      <nav aria-label="{{t "nav.label"}}">{{template "nav-links" .}}</nav>
+    </details>
+    {{- end}}
+  </div>
 </header>
 <main>
 {{- if .EmailBanner}}
-<p class="banner" role="status">{{t "banner.email"}}</p>
+<p class="banner" role="status"><span>{{t "banner.email"}}</span> <a href="/admin/settings?group=smtp">{{t "banner.email.link"}}</a></p>
 {{- end}}
 {{- template "main" .}}
 </main>
 </body>
 </html>
+{{- end}}
+
+{{/* The header's links (06.03, Common layout). "Sign in" says who it is
+   for, so learners don't look for an account (D180). */}}
+{{define "nav-links"}}
+<ul class="nav-list">
+  {{- with .Account}}
+  <li><a href="/author"{{if hasPrefix $.Path "/author"}} aria-current="page"{{end}}>{{t "nav.my_exercises"}}</a></li>
+  {{- if .IsAdmin}}
+  <li><a href="/admin/settings"{{if hasPrefix $.Path "/admin"}} aria-current="page"{{end}}>{{t "nav.admin"}}</a></li>
+  {{- end}}
+  <li>
+    <form method="post" action="/sign-out">
+      <button>{{t "nav.sign_out"}}</button>
+    </form>
+  </li>
+  {{- else}}
+  <li><a href="/sign-in"{{if eq $.Path "/sign-in"}} aria-current="page"{{end}}>{{t "nav.sign_in"}} <small>{{t "nav.sign_in.who"}}</small></a></li>
+  {{- end}}
+</ul>
+{{- end}}
+
+{{/* The language switch (FR-I18N-02, D99): one button per language. */}}
+{{define "lang-switch"}}
+<form class="lang-switch" method="post" action="/lang">
+  <input type="hidden" name="return" value="{{.Return}}">
+  {{- range .Languages}}
+  <button name="lang" value="{{.Code}}" lang="{{.Code}}" aria-label="{{.Name}}"
+    {{- if eq .Code $.Lang.Code}} aria-current="true"{{end}}>{{.Code}}</button>
+  {{- end}}
+</form>
 {{- end}}

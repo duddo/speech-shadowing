@@ -290,7 +290,8 @@ func staticFiles() http.Handler {
 }
 
 // pages holds every page's template, parsed once per UI language, each
-// with that language's template functions: t, date, datetime, decimal.
+// with that language's template functions: t, date, datetime, decimal, and
+// hasPrefix.
 type pages struct {
 	byLang map[string]map[string]*template.Template // language code → page name → template
 }
@@ -299,10 +300,11 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 	p := &pages{byLang: map[string]map[string]*template.Template{}}
 	for _, lang := range catalog.Languages() {
 		funcs := template.FuncMap{
-			"t":        lang.T,
-			"date":     lang.Date,
-			"datetime": lang.DateTime,
-			"decimal":  lang.Decimal,
+			"t":         lang.T,
+			"date":      lang.Date,
+			"datetime":  lang.DateTime,
+			"decimal":   lang.Decimal,
+			"hasPrefix": strings.HasPrefix,
 		}
 		p.byLang[lang.Code] = map[string]*template.Template{}
 		for _, name := range names {
@@ -322,6 +324,7 @@ type view struct {
 	Lang      *i18n.Lang
 	Languages []*i18n.Lang      // for the language switch
 	Return    string            // the current page, where the switch goes back to (D99)
+	Path      string            // the current page's path, to mark its link in the header
 	Account   *accounts.Account // the signed-in account, or nil
 	// SetupMode is true until setup is finished. The layout then hides the
 	// language switch: POST /lang would show "setup in progress" too.
@@ -352,6 +355,7 @@ func (a *app) execute(w http.ResponseWriter, r *http.Request, status int, name, 
 		Lang:      lang,
 		Languages: a.catalog.Languages(),
 		Return:    r.URL.RequestURI(),
+		Path:      r.URL.Path,
 		SetupMode: !a.setupDone.Load(),
 		Data:      data,
 	}

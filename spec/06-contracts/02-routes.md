@@ -106,7 +106,7 @@ exercises; the admin on all (D20). Edits are refused on published exercises
 | POST | `/admin/accounts/{aid}/revoke` | Revokes an author (FR-ACC-13). |
 | POST | `/admin/accounts/{aid}/reinstate` | Reinstates a revoked author (FR-ACC-13). |
 | POST | `/admin/accounts/{aid}/delete` | Deletes a revoked author with no exercises (FR-ACC-13, D128). Confirmation is a step in the page. |
-| GET | `/admin/settings` | Settings panel: public URL, SMTP, STT, TTS voices, parameters (D65). |
+| GET | `/admin/settings` | Settings panel: public URL, SMTP, STT, TTS voices, parameters (D65). `?group=` picks the group shown: `general` (default), `smtp`, `stt`, `tts`, `parameters` (D183). |
 | POST | `/admin/settings/{group}` | Saves one group: `general`, `smtp`, `stt`, `tts`, `parameters`. |
 | POST | `/admin/settings/smtp/test` | Sends a test email to the admin (FR-ACC-19). |
 | POST | `/admin/settings/stt/test` | Multipart `audio`, a WAV file (D173): returns the transcript. |

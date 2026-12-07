@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -13,12 +14,29 @@ import (
 )
 
 // The settings panel, S14 (D65, FR-ACC-19). One form per group, each saved
-// on its own. Saving redirects back to the page; invalid input shows the
-// page again with the messages (06.02). Without htmx the test email also
+// on its own; the page shows one group at a time, chosen with ?group=
+// (D183). Saving redirects back to the group; invalid input shows the group
+// again with the messages (06.02). Without htmx the test email also
 // redirects; with htmx a failure shows its reason in place.
+
+// settingsGroups are the settings page's groups, in the order of its menu.
+var settingsGroups = []string{"general", "smtp", "stt", "tts", "parameters"}
+
+// paramGroups splits the parameters into the page's blocks (D183): each
+// starts at the parameter named here and runs to the next one named.
+var paramGroups = map[string]string{
+	"recording_max_factor":      "practice",
+	"learner_inactivity_months": "learners",
+	"title_max_chars":           "content",
+	"silence_threshold_dbfs":    "audio",
+	"magic_link_minutes":        "links",
+	"transcriptions_max":        "engines",
+}
 
 // settingsData is what the settings page shows.
 type settingsData struct {
+	Group  string   // the group shown
+	Groups []string // every group, for the menu
 	// Values holds every field's value, by form field name. Secrets are
 	// never sent back (S14): their fields stay empty.
 	Values map[string]string
@@ -26,11 +44,12 @@ type settingsData struct {
 	Errors map[string]settings.FieldError
 	// SecretSet tells which secret fields have a stored value.
 	SecretSet map[string]bool
-	Saved     string // the group just saved, from ?saved=
+	Saved     string          // the group just saved, from ?saved=
+	VoiceSet  map[string]bool // the voices with a server
 	// Regenerated is how many segments "Regenerate all TTS" queued, from
 	// ?regenerated= (D64).
 	Regenerated string
-	Params      []paramRow
+	ParamGroups []paramGroup
 	Voices      []string
 
 	SMTPConfigured bool
@@ -49,6 +68,12 @@ type settingsData struct {
 	TextMax       int         // characters of the voice test's text
 	STTTest       *engineTest // the result of a test, or nil
 	TTSTest       *engineTest
+}
+
+// paramGroup is a block of parameters, named by a message key's last part.
+type paramGroup struct {
+	Name string
+	Rows []paramRow
 }
 
 // paramRow is one parameter's field.
@@ -90,14 +115,21 @@ func formValues(s *settings.Settings) map[string]string {
 	return v
 }
 
-// newSettingsData returns the page's data: values are the fields to show,
-// errs the invalid ones.
-func (a *app) newSettingsData(r *http.Request, values map[string]string, errs map[string]settings.FieldError) settingsData {
+// newSettingsData returns the page's data: group is the group to show
+// (the first if it isn't one), values are the fields to show, errs the
+// invalid ones.
+func (a *app) newSettingsData(r *http.Request, group string, values map[string]string, errs map[string]settings.FieldError) settingsData {
 	s := a.settings.Get()
 	acc, _ := signedIn(r)
+	if !slices.Contains(settingsGroups, group) {
+		group = settingsGroups[0]
+	}
 	d := settingsData{
-		Values: values,
-		Errors: errs,
+		Group:    group,
+		Groups:   settingsGroups,
+		VoiceSet: map[string]bool{},
+		Values:   values,
+		Errors:   errs,
 		SecretSet: map[string]bool{
 			"smtp_password": s.SMTP.Password != "",
 			"stt_api_key":   s.STT.APIKey != "",
@@ -119,10 +151,15 @@ func (a *app) newSettingsData(r *http.Request, values map[string]string, errs ma
 		d.SecretSet[code+".api_key"] = s.TTS[code].APIKey != ""
 		if s.TTS[code].Endpoint != "" {
 			d.TestVoices = append(d.TestVoices, code)
+			d.VoiceSet[code] = true
 		}
 	}
 	for _, p := range settings.ParamList {
-		d.Params = append(d.Params, paramRow{
+		if name, ok := paramGroups[p.Key]; ok || len(d.ParamGroups) == 0 {
+			d.ParamGroups = append(d.ParamGroups, paramGroup{Name: name})
+		}
+		g := &d.ParamGroups[len(d.ParamGroups)-1]
+		g.Rows = append(g.Rows, paramRow{
 			Key:     p.Key,
 			Unit:    string(p.Unit),
 			Value:   values[p.Key],
@@ -135,10 +172,10 @@ func (a *app) newSettingsData(r *http.Request, values map[string]string, errs ma
 	return d
 }
 
-// settingsPage shows the settings panel (S14).
+// settingsPage shows the settings panel (S14): the group of ?group=.
 func (a *app) settingsPage(w http.ResponseWriter, r *http.Request) {
 	values := formValues(a.settings.Get())
-	a.render(w, r, http.StatusOK, "settings", a.newSettingsData(r, values, nil))
+	a.render(w, r, http.StatusOK, "settings", a.newSettingsData(r, r.URL.Query().Get("group"), values, nil))
 }
 
 // saveSettings saves one group: general, smtp, stt, tts or parameters
@@ -244,7 +281,7 @@ func (a *app) saveSettings(w http.ResponseWriter, r *http.Request) {
 				values[name] = r.PostForm.Get(name)
 			}
 		}
-		a.render(w, r, http.StatusBadRequest, "settings", a.newSettingsData(r, values, errs))
+		a.render(w, r, http.StatusBadRequest, "settings", a.newSettingsData(r, group, values, errs))
 		return
 	}
 	if err := save(r.Context()); err != nil {
@@ -252,7 +289,7 @@ func (a *app) saveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.logger.Info("settings saved", "group", group)
-	http.Redirect(w, r, "/admin/settings?saved="+group+"#"+group, http.StatusSeeOther)
+	http.Redirect(w, r, "/admin/settings?group="+group+"&saved="+group, http.StatusSeeOther)
 }
 
 // parseURL checks a URL typed in the settings and returns it without a
@@ -283,7 +320,7 @@ func (a *app) testEmail(w http.ResponseWriter, r *http.Request) {
 	htmx := r.Header.Get("HX-Request") == "true"
 	if !s.SMTP.Configured() || s.General.PublicURL == "" {
 		// The page offers no button then.
-		http.Redirect(w, r, "/admin/settings#smtp", http.StatusSeeOther)
+		http.Redirect(w, r, "/admin/settings?group=smtp", http.StatusSeeOther)
 		return
 	}
 	acc, _ := signedIn(r)
@@ -303,12 +340,12 @@ func (a *app) testEmail(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		a.logger.Warn("test email failed", "err", email.Redact(err.Error()))
 		if htmx {
-			data := a.newSettingsData(r, formValues(s), nil)
+			data := a.newSettingsData(r, "smtp", formValues(s), nil)
 			data.TestError = err.Error()
 			a.renderFragment(w, r, http.StatusOK, "settings", "smtp-test", data)
 			return
 		}
-		http.Redirect(w, r, "/admin/settings?test=failed#smtp", http.StatusSeeOther)
+		http.Redirect(w, r, "/admin/settings?group=smtp&test=failed", http.StatusSeeOther)
 		return
 	}
 	if err := a.settings.SetSMTPTested(r.Context(), s.SMTP); err != nil {
@@ -321,5 +358,5 @@ func (a *app) testEmail(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("HX-Refresh", "true")
 		return
 	}
-	http.Redirect(w, r, "/admin/settings#smtp", http.StatusSeeOther)
+	http.Redirect(w, r, "/admin/settings?group=smtp", http.StatusSeeOther)
 }
