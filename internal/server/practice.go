@@ -136,8 +136,12 @@ func (a *app) attempt(w http.ResponseWriter, r *http.Request) {
 		a.takeState(w, r, http.StatusServiceUnavailable, "take-busy")
 		return
 	}
-	transcript, err := a.stt.Transcribe(r.Context(), rec.WAV, ex.Language)
-	release()
+	// The slot is held only while transcribing, and freed even if
+	// Transcribe panics: a slot never freed would make every take "busy".
+	transcript, err := func() (string, error) {
+		defer release()
+		return a.stt.Transcribe(r.Context(), rec.WAV, ex.Language)
+	}()
 	if err != nil {
 		a.serverError(w, r, fmt.Errorf("transcription: %w", err))
 		return

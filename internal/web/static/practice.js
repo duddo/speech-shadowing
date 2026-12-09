@@ -185,7 +185,9 @@
         level.close();
         busy = false;
         // Denied, now or before: browsers don't ask again (FR-PRA-07, D137).
-        state(["NotFoundError", "OverconstrainedError"].includes(e && e.name) ? "no-mic" : "blocked");
+        // State names stay literal: a test checks each has its template.
+        if (["NotFoundError", "OverconstrainedError"].includes(e && e.name)) state("no-mic");
+        else state("blocked");
         return;
       }
       for (const a of document.querySelectorAll("audio")) a.pause(); // FR-PRA-06

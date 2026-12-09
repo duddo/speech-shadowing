@@ -6,18 +6,21 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io/fs"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/duddo/speech-shadowing/internal/audio"
 	"github.com/duddo/speech-shadowing/internal/exercises"
+	"github.com/duddo/speech-shadowing/internal/web"
 )
 
 // practiceExercise creates an exercise of the admin with the given
@@ -132,7 +135,9 @@ func TestPracticeView(t *testing.T) {
 }
 
 // TestAttempt follows a take through its outcomes (FR-SCO-01, FR-PRA-09,
-// 12, 16; D38, D73, D132).
+// 12, 16; D38, D73, D132). It also keeps the names of the blocks attempt
+// replies with (take-result, take-short, take-nothing, take-busy) in step
+// with practice.html: a name without its block fails to render.
 func TestAttempt(t *testing.T) {
 	a, h, stt, _ := newPracticeApp(t)
 	id := practiceExercise(t, a.db, true, "I don't like rainy days.", "See you soon.")
@@ -207,6 +212,48 @@ func TestAttempt(t *testing.T) {
 	// Without a learner, a take is refused.
 	if rec := send(h, takeRequest(path, "take")); rec.Code != http.StatusForbidden {
 		t.Errorf("no learner: status %d, want 403", rec.Code)
+	}
+}
+
+// panicSTT is a speech-to-text that panics.
+type panicSTT struct{}
+
+func (panicSTT) Transcribe(context.Context, []byte, string) (string, error) { panic("engine bug") }
+
+// TestTranscriptionPanic checks that a panic while transcribing frees the
+// transcription slot: else, after a few, every take would be "busy".
+func TestTranscriptionPanic(t *testing.T) {
+	a, h, _, _ := newPracticeApp(t)
+	a.stt = panicSTT{}
+	id := practiceExercise(t, a.db, true, "Hello there.")
+	learner := startLearner(t, h, id)
+	if rec := send(h, takeRequest(fmt.Sprintf("/exercises/%d/segments/1/attempts", id), "take", learner)); rec.Code != http.StatusInternalServerError {
+		t.Errorf("status %d, want 500", rec.Code)
+	}
+	if a.transcriptions.used != 0 {
+		t.Errorf("%d transcription slots still taken after a panic, want 0", a.transcriptions.used)
+	}
+}
+
+// TestTakeTemplates keeps practice.js in step with practice.html: every
+// state the script shows, state("name"), needs <template id="take-name">
+// in the page.
+func TestTakeTemplates(t *testing.T) {
+	script, err := fs.ReadFile(web.Static, "practice.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := regexp.MustCompile(`\bstate\("([a-z-]+)"\)`).FindAllStringSubmatch(string(script), -1)
+	if len(names) < 7 { // the scan found next to nothing: it is broken
+		t.Fatalf("only %d state names found in practice.js", len(names))
+	}
+	a, h, _, _ := newPracticeApp(t)
+	id := practiceExercise(t, a.db, true, "Hello there.")
+	page := visit(h, http.MethodGet, fmt.Sprintf("/exercises/%d/segments/1", id), startLearner(t, h, id)).Body.String()
+	for _, m := range names {
+		if !strings.Contains(page, `<template id="take-`+m[1]+`">`) {
+			t.Errorf("practice.js shows the state %q, but the page has no <template id=\"take-%s\">", m[1], m[1])
+		}
 	}
 }
 
