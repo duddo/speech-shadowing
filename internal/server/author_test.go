@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"errors"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -29,6 +30,23 @@ func (fakeAudio) Reference(_ context.Context, src []byte, _ bool) ([]byte, time.
 		return []byte("mp3"), 40 * time.Second, nil
 	}
 	return []byte("mp3"), 2 * time.Second, nil
+}
+
+// Recording "converts" a learner take: "silence" has no speech, "short"
+// 0.2 s of it, "long" lasts 40 s, "broken" isn't audio; anything else
+// lasts 2 s, 1.5 s of it speech.
+func (fakeAudio) Recording(_ context.Context, src []byte) (audio.Recording, error) {
+	switch string(src) {
+	case "silence":
+		return audio.Recording{}, audio.ErrNoSpeech
+	case "short":
+		return audio.Recording{WAV: []byte("wav"), Length: time.Second, Speech: 200 * time.Millisecond}, nil
+	case "long":
+		return audio.Recording{WAV: []byte("wav"), Length: 40 * time.Second, Speech: 39 * time.Second}, nil
+	case "broken":
+		return audio.Recording{}, errors.New("ffmpeg: invalid data")
+	}
+	return audio.Recording{WAV: []byte("wav"), Length: 2 * time.Second, Speech: 1500 * time.Millisecond}, nil
 }
 
 // newAuthorApp returns an app with fake engines and audio processing, its

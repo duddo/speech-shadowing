@@ -1,0 +1,32 @@
+{{/* Summary (S4, FR-PRA-15): the best score on each sentence and the
+   exercise score (FR-CAT-04). .Data: a summaryData. In preview, attempts
+   aren't stored, so they don't show (D130). */}}
+{{define "title"}}{{t "summary.title"}} – {{.Data.Exercise.Title}} – {{end}}
+{{define "main"}}
+{{- with .Data}}
+<div class="narrow summary">
+  <p class="practice-title"><a href="/exercises/{{.Exercise.ID}}">{{.Exercise.Title}}</a>
+    {{- if .Preview}} <span class="status status-draft">{{t "start.preview"}}</span>{{end}}</p>
+  <h1>{{t "summary.title"}}</h1>
+  <p class="summary-score">{{t "summary.score"}} {{template "score" .Shown}}
+    <span class="summary-attempted">{{t "learner.attempted" "done" .Attempted "total" (len .Segments)}}</span></p>
+  {{- if .Preview}}
+  <p class="hint">{{t "summary.preview"}}</p>
+  {{- end}}
+  <ol class="summary-list">
+    {{- range .Segments}}
+    <li>
+      <span lang="{{$.Data.Exercise.Language}}">{{.Text}}</span>
+      {{- if .Attempted}} {{template "score" .Shown}}
+      {{- else}} <span class="not-attempted">{{t "summary.not_attempted"}}</span>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ol>
+  <div class="actions">
+    <a class="button" href="/exercises/{{.Exercise.ID}}/segments/1">{{t "summary.again"}}</a>
+    <a class="button secondary" href="/">{{t "summary.back"}}</a>
+  </div>
+</div>
+{{- end}}
+{{end}}
