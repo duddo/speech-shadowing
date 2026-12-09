@@ -26,6 +26,7 @@ import (
 	"github.com/duddo/speech-shadowing/internal/exercises"
 	"github.com/duddo/speech-shadowing/internal/i18n"
 	"github.com/duddo/speech-shadowing/internal/learners"
+	"github.com/duddo/speech-shadowing/internal/scoring"
 	"github.com/duddo/speech-shadowing/internal/settings"
 	"github.com/duddo/speech-shadowing/internal/web"
 )
@@ -146,8 +147,13 @@ type app struct {
 	// queue (D79).
 	audioDir string
 	tmpDir   string
-	audio    exercises.Processor // audio.FFmpeg, replaced in tests
+	audio    audioProcessor // audio.FFmpeg, replaced in tests
 	queue    *exercises.Queue
+
+	// Scoring (FR-SCO): the transcriptions running at once (D73), and the
+	// scorer (FR-SCO-04).
+	transcriptions slots
+	scorer         scoring.Scorer
 
 	// setupDone is false until the admin account exists (D127). Once true,
 	// it stays true: the admin can't be deleted.
@@ -165,7 +171,7 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 		return nil, err
 	}
 	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth",
-		"author", "exercise-new", "exercise", "start")
+		"author", "exercise-new", "exercise", "start", "practice", "summary")
 	if err != nil {
 		return nil, err
 	}
@@ -178,7 +184,7 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 	processor := audio.New(store, tmpDir)
 	a := &app{logger: logger, db: db, catalog: catalog, pages: pages, settings: store,
 		limiter: newRateLimiter(), sendEmail: email.Send, stt: engines, tts: engines,
-		audioDir: audioDir, tmpDir: tmpDir, audio: processor,
+		audioDir: audioDir, tmpDir: tmpDir, audio: processor, scorer: scoring.Words{},
 		queue: exercises.NewQueue(db, store, engines, processor, audioDir, tmpDir, logger)}
 	done, err := accounts.AdminExists(ctx, db)
 	if err != nil {
@@ -199,6 +205,9 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /{$}", a.home)
 	mux.HandleFunc("GET /exercises/{id}", a.exerciseStart)
 	mux.HandleFunc("POST /exercises/{id}/start", a.start)
+	mux.HandleFunc("GET /exercises/{id}/segments/{n}", a.practicePage)
+	mux.HandleFunc("POST /exercises/{id}/segments/{n}/attempts", a.attempt)
+	mux.HandleFunc("GET /exercises/{id}/summary", a.summary)
 	mux.HandleFunc("POST /lang", a.setLang)
 	mux.HandleFunc("POST /theme", a.setTheme)
 	mux.HandleFunc("GET /health", health(a.logger, a.db))

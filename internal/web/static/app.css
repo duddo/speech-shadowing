@@ -502,6 +502,78 @@ td a { font-weight: 700; }
 .score-yellow { background: var(--score-yellow); color: var(--on-score-yellow); }
 .score-green { background: var(--score-green); color: var(--on-score-green); }
 
+/* ---- Practice (S3) and summary (S4) ------------------------------------ */
+
+.practice { max-width: 46rem; }
+.practice-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.practice-title { margin: 0; font-weight: 700; }
+.practice-title a { color: var(--ink); text-decoration: none; }
+.practice-title a:hover { text-decoration: underline; }
+.practice-nav { display: flex; align-items: center; gap: 0.5rem; }
+.practice-nav .button { min-height: 2.5rem; padding: 0 0.8rem; }
+.button[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+.position { min-width: 7rem; text-align: center; font-weight: 700; color: var(--pencil); white-space: nowrap; }
+
+/* The sentence, written on the squared paper, with its player. */
+.sentence { margin-bottom: 1.5rem; padding: 1.5rem; border: 2px solid var(--frame); border-radius: var(--radius); }
+.sentence-text { margin: 0 0 1.25rem; font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.75rem); font-weight: 700; line-height: 1.45; }
+.sentence > .hint { margin: 0; }
+
+.player { display: flex; flex-direction: column; gap: 0.6rem; }
+.player audio { width: 100%; }
+.player-controls { display: flex; align-items: center; gap: 0.75rem; }
+.play { flex: none; width: 3rem; height: 3rem; min-height: 0; padding: 0; border-radius: 50%; }
+.play .icon { width: 1.35em; height: 1.35em; }
+.play .icon-pause, .play.playing .icon-play { display: none; }
+.play.playing .icon-pause { display: block; }
+/* The waveform: the played part in biro, the rest in a light rule. */
+.wave { flex: 1; min-width: 0; height: 3rem; color: var(--biro); --wave-rest: var(--rule-strong); background: var(--paper); cursor: pointer; }
+.player-time { color: var(--pencil); font-size: 0.94rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.player-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.speed { display: flex; border: 1.5px solid var(--frame); border-radius: var(--radius); overflow: hidden; }
+.speed button { min-height: 2.25rem; padding: 0 0.75rem; border: 0; border-radius: 0; background: var(--paper); color: var(--ink); }
+.speed button[aria-pressed="true"] { background: var(--selected); color: var(--on-selected); }
+.speed button:not([aria-pressed="true"]):hover { background: var(--tint); color: var(--ink); }
+.synthetic { margin: 0; color: var(--pencil); font-size: 0.9rem; }
+
+/* The recording area: one state at a time (S3). */
+.take-area { min-height: 9rem; }
+.take { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.take > p { margin: 0; }
+.take-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.take [data-record], .take [data-stop] { min-height: 3rem; padding: 0 1.5rem; font-size: 1.05rem; }
+.take-problem { font-weight: 700; }
+.take-recording > p { display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rec-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--red); animation: pulse 0.9s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+
+.result-score { display: flex; align-items: center; gap: 0.75rem; font-size: 1.4rem; }
+.result-score .score { padding: 0.1rem 0.6rem; }
+/* The word diff (D87): never colour alone. */
+.diff { font-size: 1.25rem; line-height: 2; }
+.diff-wrong { text-decoration: underline var(--red) 3px; text-underline-offset: 0.25em; }
+.diff-heard { color: var(--pencil); font-size: 0.75em; }
+.diff-missed { color: var(--pencil); text-decoration: line-through 2px; }
+.diff-extra { color: var(--pencil); font-size: 0.8em; font-style: italic; text-decoration: none; }
+.own { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; color: var(--pencil); font-size: 0.94rem; }
+
+.summary-score { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 1.15rem; font-weight: 700; }
+.summary-attempted { color: var(--pencil); font-size: 1rem; font-weight: 400; }
+.summary-list { counter-reset: sentence; margin: 1.5rem 0 0; padding: 0; list-style: none; border-top: 2px solid var(--frame); }
+.summary-list > li {
+  counter-increment: sentence;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.summary-list > li::before { content: counter(sentence); color: var(--biro); font-weight: 700; }
+.not-attempted { color: var(--pencil); font-size: 0.9rem; white-space: nowrap; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
 /* ---- Exercise editor (S11, S12) ----------------------------------------- */
 
 /* Segments on the left, the exercise's details on the right; on a phone the

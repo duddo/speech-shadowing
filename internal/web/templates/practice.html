@@ -1,0 +1,176 @@
+{{/* Practice (S3): one segment, its reference audio, and the recording
+   area. .Data: a practiceData. The player is player.js; recording needs
+   JavaScript (practice.js): without it, the player still works with the
+   browser's own controls.
+
+   The recording area (#take) shows one state at a time, each a block
+   below: the server answers an attempt with one of them (an attempt's
+   .Data: a resultData, or nothing), and the page holds the others in
+   <template> elements for practice.js. data-announce is what the status
+   region reads out (NFR-ACC-04). */}}
+{{define "title"}}{{t "practice.position" "n" .Data.Segment.Position "count" .Data.Exercise.Segments}} – {{.Data.Exercise.Title}} – {{end}}
+{{define "main"}}
+{{- with .Data}}
+<div class="practice">
+  <div class="practice-head">
+    <p class="practice-title"><a href="/exercises/{{.Exercise.ID}}">{{.Exercise.Title}}</a>
+      {{- if .Preview}} <span class="status status-draft">{{t "start.preview"}}</span>{{end}}</p>
+    <nav class="practice-nav" aria-label="{{t "practice.nav"}}">
+      {{- if .Prev}}
+      <a class="button secondary" href="{{.Prev}}">{{template "icon-back"}}<span>{{t "practice.previous"}}</span></a>
+      {{- else}}
+      <span class="button secondary" aria-disabled="true">{{template "icon-back"}}<span>{{t "practice.previous"}}</span></span>
+      {{- end}}
+      <span class="position">{{t "practice.position" "n" .Segment.Position "count" .Exercise.Segments}}</span>
+      <a class="button secondary" href="{{.Next}}"><span>{{t "practice.next"}}</span>{{template "icon-forward"}}</a>
+    </nav>
+  </div>
+
+  <section class="paper sentence" aria-label="{{t "practice.sentence"}}">
+    <p class="sentence-text" lang="{{.Exercise.Language}}">{{.Segment.Text}}</p>
+    {{- if .Segment.File}}
+    <div class="player" data-player>
+      <audio src="/audio/{{.Segment.File}}" preload="metadata" controls></audio>
+      <div class="player-controls" hidden>
+        <button type="button" class="play" data-play aria-label="{{t "practice.play"}}"
+          data-play-label="{{t "practice.play"}}" data-pause-label="{{t "practice.pause"}}">
+          {{- template "icon-play"}}{{template "icon-pause"}}</button>
+        <canvas class="wave" data-wave aria-hidden="true"></canvas>
+        <span class="player-time" data-time>0:00</span>
+      </div>
+      <div class="player-foot">
+        <div class="speed" role="group" aria-label="{{t "practice.speed"}}" data-speeds hidden>
+          <button type="button" data-speed="1" aria-pressed="true">{{t "practice.speed_value" "speed" 1}}</button>
+          <button type="button" data-speed="{{.SlowSpeed}}" aria-pressed="false">{{t "practice.speed_value" "speed" (decimal .SlowSpeed 2)}}</button>
+        </div>
+        {{- if eq .Segment.Source "tts"}}
+        <p class="synthetic">{{t "practice.synthetic"}}</p>
+        {{- end}}
+      </div>
+    </div>
+    {{- else}}
+    <p class="hint">{{t "practice.no_audio"}}</p>
+    {{- end}}
+  </section>
+
+  <section class="take-area" aria-label="{{t "practice.your_turn"}}">
+    <div id="take" data-action="{{.Attempts}}" data-max="{{.RecordingMax}}" data-min="{{.RecordingMin}}"
+      data-silence="{{.Silence}}" data-elapsed="{{t "practice.elapsed" "elapsed" "{elapsed}" "max" "{max}"}}">
+      {{- template "take-ready" $}}
+    </div>
+    <p id="take-status" class="visually-hidden" role="status"></p>
+    <noscript><p class="hint">{{t "practice.needs_js"}}</p></noscript>
+  </section>
+</div>
+<template id="take-ready">{{template "take-ready" $}}</template>
+<template id="take-recording">{{template "take-recording" $}}</template>
+<template id="take-scoring">{{template "take-scoring" $}}</template>
+<template id="take-short">{{template "take-short" $}}</template>
+<template id="take-error">{{template "take-error" $}}</template>
+<template id="take-blocked">{{template "take-blocked" $}}</template>
+<template id="take-no-mic">{{template "take-no-mic" $}}</template>
+<template id="take-unsupported">{{template "take-unsupported" $}}</template>
+{{- end}}
+<script type="module" src="/static/player.js"></script>
+<script type="module" src="/static/practice.js"></script>
+{{end}}
+
+{{define "record-button"}}<button type="button" data-record>{{template "icon-mic"}}<span>{{t .}}</span></button>{{end}}
+{{define "retry-button"}}<button type="button" data-retry>{{t "practice.retry"}}</button>{{end}}
+
+{{define "take-ready"}}
+<div class="take" data-announce="">
+  <p>{{t "practice.ready"}}</p>
+  <div class="take-actions">{{template "record-button" "practice.record"}}</div>
+</div>
+{{- end}}
+
+{{define "take-recording"}}
+<div class="take take-recording" data-announce="{{t "practice.recording"}}">
+  <p><span class="rec-dot" aria-hidden="true"></span> <span data-elapsed-time></span></p>
+  <div class="take-actions"><button type="button" data-stop>{{template "icon-stop"}}<span>{{t "practice.stop"}}</span></button></div>
+</div>
+{{- end}}
+
+{{define "take-scoring"}}
+<div class="take" data-announce="{{t "practice.scoring"}}">
+  <p aria-busy="true">{{t "practice.scoring"}}</p>
+</div>
+{{- end}}
+
+{{/* The result (FR-PRA-12…14): the score and the reference text with the
+   word diff (FR-SCO-10, D87, D106). Marks are never colour alone: each
+   has its own style, and a hidden word for screen readers. */}}
+{{define "take-result"}}
+{{- with .Data}}
+<div class="take take-result" data-announce="{{if .Perfect}}{{t "practice.perfect"}}{{else}}{{t "practice.score_announce" "percent" .Shown.Value}}{{end}}">
+  <p class="result-score">{{template "score" .Shown}}{{if .Perfect}} <strong>{{t "practice.perfect"}}</strong>{{end}}</p>
+  <p class="diff" lang="{{.Language}}">
+    {{- range .Words}}
+    {{- if eq .Mark "matched"}} <span>{{.Text}}</span>
+    {{- else if eq .Mark "wrong"}} <span class="diff-wrong"><span class="visually-hidden">{{t "practice.diff.wrong"}}: </span>{{.Text}}</span>
+      {{- with .Heard}} <small class="diff-heard"><span class="visually-hidden">{{t "practice.diff.heard"}}: </span>{{.}}</small>{{end}}
+    {{- else if eq .Mark "missed"}} <del class="diff-missed"><span class="visually-hidden">{{t "practice.diff.missed"}}: </span>{{.Text}}</del>
+    {{- else}} <ins class="diff-extra"><span class="visually-hidden">{{t "practice.diff.extra"}}: </span>{{.Text}}</ins>
+    {{- end}}
+    {{- end}}
+  </p>
+  <div class="own" data-own hidden><span>{{t "practice.your_recording"}}</span></div>
+  <div class="take-actions">
+    {{- template "record-button" "practice.retry"}}
+    <a class="button secondary" href="{{.Next}}"><span>{{t "practice.next"}}</span>{{template "icon-forward"}}</a>
+  </div>
+</div>
+{{- end}}
+{{- end}}
+
+{{define "take-short"}}
+<div class="take" data-announce="{{t "practice.too_short"}}">
+  <p class="take-problem">{{t "practice.too_short"}}</p>
+  <div class="take-actions">{{template "record-button" "practice.record"}}</div>
+</div>
+{{- end}}
+
+{{define "take-nothing"}}
+<div class="take" data-announce="{{t "practice.nothing"}}">
+  <p class="take-problem">{{t "practice.nothing"}}</p>
+  <div class="take-actions">{{template "record-button" "practice.record"}}</div>
+</div>
+{{- end}}
+
+{{/* Busy and Error: Retry sends the same take again, Record makes a new
+   one (D144). */}}
+{{define "take-busy"}}
+<div class="take" data-announce="{{t "practice.busy"}}">
+  <p class="take-problem">{{t "practice.busy"}}</p>
+  <div class="take-actions">{{template "retry-button"}}{{template "record-button" "practice.record"}}</div>
+</div>
+{{- end}}
+
+{{define "take-error"}}
+<div class="take" data-announce="{{t "practice.error"}}">
+  <p class="take-problem">{{t "practice.error"}}</p>
+  <div class="take-actions">{{template "retry-button"}}{{template "record-button" "practice.record"}}</div>
+</div>
+{{- end}}
+
+{{/* The microphone is blocked: browsers don't ask again, so no button
+   (FR-PRA-07, D137). */}}
+{{define "take-blocked"}}
+<div class="take" data-announce="{{t "practice.blocked"}}">
+  <p class="take-problem">{{t "practice.blocked"}}</p>
+</div>
+{{- end}}
+
+{{define "take-no-mic"}}
+<div class="take" data-announce="{{t "practice.no_mic"}}">
+  <p class="take-problem">{{t "practice.no_mic"}}</p>
+  <div class="take-actions">{{template "record-button" "practice.record"}}</div>
+</div>
+{{- end}}
+
+{{define "take-unsupported"}}
+<div class="take" data-announce="">
+  <p class="hint">{{t "practice.needs_js"}}</p>
+</div>
+{{- end}}

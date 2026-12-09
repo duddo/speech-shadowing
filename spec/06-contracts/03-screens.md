@@ -50,9 +50,10 @@ Bottom: the recording area, with these states:
 |-------|-------|---------|
 | Ready | "Listen, then record" | Record |
 | Mic blocked | Short note: microphone is blocked, how to allow it in the browser's site settings, then reload (D137) | — |
+| No microphone | "No microphone found" (D186) | Record |
 | Recording | Elapsed time and the limit (D33) | Stop |
 | Scoring | Spinner, "Scoring…" (FR-PRA-11) | — |
-| Result | Score % in its colour; "Perfect" at 100 % (D37); the reference text with the word diff; own recording player (FR-PRA-13) | Retry · Next |
+| Result | Score % in its colour; "Perfect" at 100 % (D37); the reference text with the word diff; own recording player (FR-PRA-13) | Retry (a new take, D186) · Next |
 | Too short / silent | "Too short, try again" (FR-PRA-09) | Record |
 | Nothing recognised | "Nothing recognised, try again" (D38) | Record |
 | Busy | "The server is busy, try again in a moment" (`503`) | Retry (same take, D144) · Record |
