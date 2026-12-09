@@ -1,6 +1,7 @@
 {{/* Practice (S3): one segment, its reference audio, and the recording
-   area. .Data: a practiceData. Recording needs JavaScript (practice.js):
-   without it, the player still works with the browser's own controls.
+   area. .Data: a practiceData. The player is player.js; recording needs
+   JavaScript (practice.js): without it, the player still works with the
+   browser's own controls.
 
    The recording area (#take) shows one state at a time, each a block
    below: the server answers an attempt with one of them (an attempt's
@@ -70,7 +71,8 @@
 <template id="take-no-mic">{{template "take-no-mic" $}}</template>
 <template id="take-unsupported">{{template "take-unsupported" $}}</template>
 {{- end}}
-<script src="/static/practice.js" defer></script>
+<script type="module" src="/static/player.js"></script>
+<script type="module" src="/static/practice.js"></script>
 {{end}}
 
 {{define "record-button"}}<button type="button" data-record>{{template "icon-mic"}}<span>{{t .}}</span></button>{{end}}

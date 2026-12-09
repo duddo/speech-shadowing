@@ -1,275 +1,304 @@
-// Practice (S3): the player of the reference audio, and the recording
-// area. Without JavaScript the page keeps the browser's own player, and a
-// note says that recording needs it.
-{
-  const lang = document.documentElement.lang;
+// The recording area of the practice page (S3, FR-PRA-06…16): record a
+// take, send it, show the result.
+//
+// The area, #take, shows one state at a time: "ready", "recording",
+// "scoring", the result, "too short"… Each state is a piece of HTML made by
+// the server (practice.html). The server's reply to a take is one; the
+// page holds the others in <template id="take-…"> elements, which
+// showState copies into the area. Each state has data-announce: what the
+// status region reads out to screen readers (NFR-ACC-04).
+//
+// #take's data attributes: data-action, where takes go; data-max and
+// data-min, a take's longest and shortest, in seconds; data-silence, the
+// silence threshold, in dBFS; data-elapsed, the text of the elapsed time.
+//
+// This file is a module (type="module" in the page): its names stay in it.
 
-  // ---- The player (FR-PRA-04, 05) -------------------------------------
-  // Play and pause, a waveform that fills as the audio plays (click it to
-  // jump), the time, and the speed. The waveform is drawn from the audio
-  // itself, decoded in the browser; if that fails, flat bars still show
-  // the progress.
+const area = document.getElementById("take");
+const status = document.getElementById("take-status");
+const lang = document.documentElement.lang;
 
-  const clock = s => {
-    s = Math.max(0, Math.floor(s || 0));
-    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  };
+// What the area is doing: "idle", "recording" or "scoring". A new take
+// starts only when idle (FR-PRA-11).
+let phase = "idle";
 
-  // peaksOf returns the loudest sample of each of n stretches of the
-  // audio, scaled so that the loudest is 1.
-  const peaksOf = (samples, n) => {
-    const peaks = new Float32Array(n);
-    const size = Math.ceil(samples.length / n);
-    let top = 0;
-    for (let i = 0; i < n; i++) {
-      let m = 0;
-      for (let j = i * size, end = Math.min(samples.length, j + size); j < end; j++) {
-        m = Math.max(m, Math.abs(samples[j]));
-      }
-      peaks[i] = m;
-      top = Math.max(top, m);
+// The last take sent, {blob, url}: Retry sends it again (D144), and the
+// result plays it back (FR-PRA-13). url is the address the page's <audio>
+// plays it from.
+let take = null;
+
+// While recording: the browser's recorder, when it started, and the
+// timers of the elapsed time and of the limit.
+let recorder = null;
+let recordingStarted = 0;
+let elapsedTimer = 0;
+let limitTimer = 0;
+
+// Whether the learner works the area with the keyboard: then the focus
+// follows the states, so that they can go on (NFR-ACC-02).
+let usingKeyboard = false;
+
+if (area) {
+  area.addEventListener("click", onClick);
+  window.addEventListener("pagehide", forgetTake);
+  if (!canRecord()) {
+    showState("unsupported");
+  }
+}
+
+// onClick handles the buttons of every state: they all live in the area.
+function onClick(event) {
+  // A click made with the keyboard (Enter, Space) has no mouse clicks.
+  usingKeyboard = event.detail === 0;
+  if (event.target.closest("[data-record]")) {
+    startRecording();
+  } else if (event.target.closest("[data-stop]")) {
+    stopRecording();
+  } else if (event.target.closest("[data-retry]")) {
+    if (phase === "idle" && take) {
+      send();
     }
-    return top ? peaks.map(v => v / top) : peaks;
-  };
+  }
+}
 
-  const player = box => {
-    const audio = box.querySelector("audio");
-    const play = box.querySelector("[data-play]");
-    const canvas = box.querySelector("[data-wave]");
-    const time = box.querySelector("[data-time]");
-    audio.controls = false;
-    box.querySelector(".player-controls").hidden = false;
-    box.querySelector("[data-speeds]").hidden = false;
+function canRecord() {
+  return Boolean(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+}
 
-    let peaks = null;
-    const draw = () => {
-      const ratio = window.devicePixelRatio || 1;
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      if (canvas.width !== Math.round(w * ratio)) {
-        canvas.width = Math.round(w * ratio);
-        canvas.height = Math.round(h * ratio);
-      }
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      // The colours come from the stylesheet, so they follow the theme.
-      const style = getComputedStyle(canvas);
-      const done = style.color, rest = style.getPropertyValue("--wave-rest").trim();
-      const bars = Math.max(10, Math.floor(w / 5)), step = w / bars;
-      const played = audio.duration ? audio.currentTime / audio.duration : 0;
-      for (let i = 0; i < bars; i++) {
-        const v = peaks ? peaks[Math.floor(i * peaks.length / bars)] : 0.15;
-        const bar = Math.max(2, v * h);
-        ctx.fillStyle = (i + 0.5) / bars <= played ? done : rest;
-        ctx.fillRect(i * step, (h - bar) / 2, Math.max(1, step - 2), bar);
-      }
-      time.textContent = clock(audio.currentTime) + " / " + clock(audio.duration);
-    };
+// ---- Recording --------------------------------------------------------
 
-    let frame = 0;
-    const animate = () => {
-      draw();
-      frame = requestAnimationFrame(animate);
-    };
-    const playing = on => {
-      play.classList.toggle("playing", on);
-      play.setAttribute("aria-label", on ? play.dataset.pauseLabel : play.dataset.playLabel);
-      cancelAnimationFrame(frame);
-      on ? animate() : draw();
-    };
-    audio.addEventListener("play", () => playing(true));
-    audio.addEventListener("pause", () => playing(false));
-    audio.addEventListener("ended", () => playing(false));
-    audio.addEventListener("loadedmetadata", draw);
-    audio.addEventListener("seeked", draw);
-    // At the end, play starts again from the beginning.
-    play.addEventListener("click", () => audio.paused ? audio.play() : audio.pause());
-    canvas.addEventListener("click", e => {
-      if (audio.duration) audio.currentTime = e.offsetX / canvas.clientWidth * audio.duration;
-    });
-    for (const b of box.querySelectorAll("[data-speed]")) {
-      b.addEventListener("click", () => {
-        audio.playbackRate = Number(b.dataset.speed);
-        for (const other of box.querySelectorAll("[data-speed]")) other.setAttribute("aria-pressed", String(other === b));
-      });
+async function startRecording() {
+  if (phase !== "idle") {
+    return;
+  }
+  phase = "recording";
+  prepareMeter(); // now, during the click: see prepareMeter
+
+  // The browser asks for the microphone the first time (FR-PRA-07).
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: true});
+  } catch (error) {
+    stopMeter();
+    phase = "idle";
+    // Refused now or before: browsers don't ask again (D137). The state
+    // names stay literal: a test checks each has its template.
+    if (error.name === "NotFoundError" || error.name === "OverconstrainedError") {
+      showState("no-mic");
+    } else {
+      showState("blocked");
     }
-    window.addEventListener("resize", draw);
-    draw();
+    return;
+  }
 
-    (async () => {
-      try {
-        const data = await (await fetch(audio.currentSrc || audio.src)).arrayBuffer();
-        const decoder = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
-        peaks = peaksOf((await decoder.decodeAudioData(data)).getChannelData(0), 600);
-      } catch {
-        // No waveform: flat bars.
+  // The reference audio must not play into the take (FR-PRA-06).
+  for (const audio of document.querySelectorAll("audio")) {
+    audio.pause();
+  }
+
+  startMeter(stream);
+  const chunks = []; // the recording, in the pieces the recorder gives
+  const rec = new MediaRecorder(stream);
+  rec.addEventListener("dataavailable", function (event) {
+    chunks.push(event.data);
+  });
+  rec.addEventListener("stop", function () {
+    recorded(stream, new Blob(chunks, {type: rec.mimeType}));
+  });
+  recorder = rec;
+  recorder.start();
+  recordingStarted = performance.now();
+
+  showState("recording");
+  showElapsed();
+  elapsedTimer = setInterval(showElapsed, 200);
+  limitTimer = setTimeout(stopRecording, maxSeconds() * 1000); // FR-PRA-08
+}
+
+// stopRecording stops the recorder: the Stop button, or the limit. The
+// recorder then calls recorded.
+function stopRecording() {
+  if (recorder && recorder.state === "recording") {
+    recorder.stop();
+  }
+}
+
+// recorded runs when a recording stops. It sends the take, unless it is
+// too short, or has too little sound (FR-PRA-09, 10).
+function recorded(stream, blob) {
+  clearInterval(elapsedTimer);
+  clearTimeout(limitTimer);
+  for (const track of stream.getTracks()) {
+    track.stop(); // the browser stops showing the microphone in use
+  }
+  const littleSound = tooLittleSound();
+  stopMeter();
+  recorder = null;
+
+  const seconds = (performance.now() - recordingStarted) / 1000;
+  if (seconds < minSeconds() || littleSound || blob.size === 0) {
+    phase = "idle";
+    showState("short");
+    return;
+  }
+  forgetTake();
+  take = {blob: blob, url: URL.createObjectURL(blob)};
+  send();
+}
+
+// showElapsed shows the elapsed time and the limit, e.g. "3.2 / 15 s".
+function showElapsed() {
+  const seconds = (performance.now() - recordingStarted) / 1000;
+  const text = area.dataset.elapsed
+    .replace("{elapsed}", seconds.toLocaleString(lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}))
+    .replace("{max}", maxSeconds().toLocaleString(lang, {maximumFractionDigits: 1}));
+  area.querySelector("[data-elapsed-time]").textContent = text;
+}
+
+function maxSeconds() {
+  return Number(area.dataset.max);
+}
+
+function minSeconds() {
+  return Number(area.dataset.min);
+}
+
+// forgetTake frees the last take. It lives only while the learner is on
+// this page (FR-PRA-13).
+function forgetTake() {
+  if (take) {
+    URL.revokeObjectURL(take.url);
+    take = null;
+  }
+}
+
+// ---- Measuring a take's sound -----------------------------------------
+// The browser refuses a take with too little sound, measured as the
+// server does (D132): the time from its first moment above the silence
+// threshold to its last. A silent take has none, a click alone almost
+// none. While recording, the microphone's sound is read every 40 ms.
+
+const readingEvery = 40; // ms
+let meterContext = null; // the browser's audio processing
+let meterTimer = 0;
+let firstLoud = null; // when the first and the last loud readings came
+let lastLoud = null;
+
+// prepareMeter makes the audio processing. It must run during the click:
+// browsers start it only on a user's action.
+function prepareMeter() {
+  meterContext = new AudioContext();
+  firstLoud = null;
+  lastLoud = null;
+}
+
+// startMeter reads the microphone's sound every readingEvery ms, and notes
+// the readings with a sample above the silence threshold.
+function startMeter(stream) {
+  const analyser = meterContext.createAnalyser();
+  analyser.fftSize = 2048; // samples a reading: about 40 ms
+  meterContext.createMediaStreamSource(stream).connect(analyser);
+  const samples = new Float32Array(analyser.fftSize);
+  const threshold = Math.pow(10, Number(area.dataset.silence) / 20); // from dBFS to a sample's value
+
+  meterTimer = setInterval(function () {
+    analyser.getFloatTimeDomainData(samples);
+    if (isLoud(samples, threshold)) {
+      if (firstLoud === null) {
+        firstLoud = performance.now();
       }
-      draw();
-    })();
-  };
+      lastLoud = performance.now();
+    }
+  }, readingEvery);
+}
 
-  for (const box of document.querySelectorAll("[data-player]")) player(box);
+function isLoud(samples, threshold) {
+  for (const sample of samples) {
+    if (Math.abs(sample) >= threshold) {
+      return true;
+    }
+  }
+  return false;
+}
 
-  // ---- The recording area (FR-PRA-06…16) ------------------------------
-  // One state at a time in #take: the page holds the states the browser
-  // decides alone, in <template> elements; the server's reply to a take is
-  // another state. Recording and scoring are exclusive (FR-PRA-11).
+// tooLittleSound reports whether the take had less sound than the
+// shortest take allowed. If the audio processing never ran, it can't
+// tell: it says no, and the server decides.
+function tooLittleSound() {
+  if (meterContext.state !== "running") {
+    return false;
+  }
+  if (firstLoud === null) {
+    return true;
+  }
+  const seconds = (lastLoud - firstLoud + readingEvery) / 1000;
+  return seconds < minSeconds();
+}
 
-  const takeArea = area => {
-    const status = document.getElementById("take-status");
-    const supported = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    let busy = false; // recording or scoring
-    let take = null; // the last take sent: Retry sends it again (D144), the result plays it (FR-PRA-13)
-    let recorder = null;
-    let keyboard = false; // the learner is working the area: focus follows the states
+function stopMeter() {
+  clearInterval(meterTimer);
+  meterContext.close();
+}
 
-    // show puts a state in the area, announces it (NFR-ACC-04), and moves the
-    // focus to its first button, so the keyboard can go on (NFR-ACC-02).
-    const show = content => {
-      area.replaceChildren(content);
-      const root = area.querySelector("[data-announce]");
-      status.textContent = root ? root.dataset.announce : "";
-      const first = area.querySelector("button, a");
-      if (keyboard && first) first.focus();
-    };
-    const state = name => show(document.getElementById("take-" + name).content.cloneNode(true));
+// ---- Scoring and states -----------------------------------------------
 
-    // meter measures a take's sound as the server does (D132): the time
-    // from its first moment above the silence threshold to its last. A
-    // silent take has none, and a click alone almost none (FR-PRA-09). Its
-    // audio context is made on the click: browsers start one only on a
-    // user's action.
-    const meter = threshold => {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      const ctx = new Context();
-      const level = 10 ** (threshold / 20); // dBFS to a sample's value
-      const every = 40; // ms between readings
-      let first = -1, last = -1, timer = 0;
-      return {
-        listen(stream) {
-          const analyser = ctx.createAnalyser();
-          analyser.fftSize = 2048;
-          ctx.createMediaStreamSource(stream).connect(analyser);
-          const samples = new Float32Array(analyser.fftSize);
-          timer = setInterval(() => {
-            analyser.getFloatTimeDomainData(samples);
-            if (samples.some(v => Math.abs(v) >= level)) {
-              const now = performance.now();
-              if (first < 0) first = now;
-              last = now;
-            }
-          }, every);
-        },
-        // sound returns the seconds between the first and last loud
-        // moments; Infinity, "don't know", if the context never ran: then
-        // the server decides.
-        sound() {
-          if (ctx.state !== "running") return Infinity;
-          return first < 0 ? 0 : (last - first + every) / 1000;
-        },
-        close() {
-          clearInterval(timer);
-          ctx.close();
-        },
-      };
-    };
+// send sends the take and shows the server's reply: the result (200), "too
+// short" or "nothing recognised" (422), "busy" (503). Any other reply, or
+// none, shows the error state, whose Retry sends the same take again
+// (FR-PRA-16, D144).
+async function send() {
+  phase = "scoring";
+  showState("scoring");
+  const form = new FormData();
+  form.append("audio", take.blob, "recording");
+  try {
+    const response = await fetch(area.dataset.action, {method: "POST", body: form});
+    if (response.status === 200 || response.status === 422 || response.status === 503) {
+      showReply(await response.text());
+    } else {
+      showState("error");
+    }
+  } catch {
+    showState("error"); // no reply, e.g. the network is down
+  }
+  phase = "idle";
+}
 
-    const record = async () => {
-      if (busy) return;
-      busy = true;
-      const level = meter(Number(area.dataset.silence));
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({audio: true});
-      } catch (e) {
-        level.close();
-        busy = false;
-        // Denied, now or before: browsers don't ask again (FR-PRA-07, D137).
-        // State names stay literal: a test checks each has its template.
-        if (["NotFoundError", "OverconstrainedError"].includes(e && e.name)) state("no-mic");
-        else state("blocked");
-        return;
-      }
-      for (const a of document.querySelectorAll("audio")) a.pause(); // FR-PRA-06
-      level.listen(stream);
-      const chunks = [];
-      const rec = new MediaRecorder(stream);
-      rec.addEventListener("dataavailable", e => e.data.size && chunks.push(e.data));
+// showReply shows a state the server sent. A result gets the learner's own
+// take, to play back (FR-PRA-13).
+function showReply(html) {
+  const reply = document.createElement("template");
+  reply.innerHTML = html;
+  const own = reply.content.querySelector("[data-own]");
+  if (own) {
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.src = take.url;
+    own.append(audio);
+    own.hidden = false;
+  }
+  show(reply.content);
+}
 
-      const max = Number(area.dataset.max), min = Number(area.dataset.min);
-      state("recording");
-      const elapsed = area.querySelector("[data-elapsed-time]");
-      const began = performance.now();
-      const tick = () => {
-        const s = (performance.now() - began) / 1000;
-        elapsed.textContent = area.dataset.elapsed
-          .replace("{elapsed}", s.toLocaleString(lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}))
-          .replace("{max}", max.toLocaleString(lang, {maximumFractionDigits: 1}));
-      };
-      tick();
-      const timer = setInterval(tick, 200);
-      const limit = setTimeout(() => rec.state === "recording" && rec.stop(), max * 1000); // FR-PRA-08
+// showState shows one of the states the page holds: <template
+// id="take-name">.
+function showState(name) {
+  const template = document.getElementById("take-" + name);
+  show(template.content.cloneNode(true));
+}
 
-      rec.addEventListener("stop", () => {
-        clearInterval(timer);
-        clearTimeout(limit);
-        for (const track of stream.getTracks()) track.stop();
-        const sound = level.sound();
-        level.close();
-        recorder = null;
-        const blob = new Blob(chunks, {type: rec.mimeType});
-        if ((performance.now() - began) / 1000 < min || sound < min || !blob.size) { // FR-PRA-09
-          busy = false;
-          state("short");
-          return;
-        }
-        if (take) URL.revokeObjectURL(take.url);
-        take = {blob, url: URL.createObjectURL(blob)};
-        send(); // FR-PRA-10
-      });
-      recorder = rec;
-      rec.start();
-    };
-
-    // send sends the take and shows the reply: the result, "too short",
-    // "nothing recognised" or "busy". Anything else, or no reply, is the
-    // error state, with Retry (FR-PRA-16).
-    const send = async () => {
-      busy = true;
-      state("scoring");
-      const form = new FormData();
-      form.append("audio", take.blob, "recording");
-      try {
-        const res = await fetch(area.dataset.action, {method: "POST", body: form, headers: {"HX-Request": "true"}});
-        if (![200, 422, 503].includes(res.status)) throw new Error(String(res.status));
-        const reply = document.createElement("template");
-        reply.innerHTML = await res.text();
-        const own = reply.content.querySelector("[data-own]");
-        if (own) {
-          const mine = document.createElement("audio");
-          mine.controls = true;
-          mine.src = take.url;
-          own.append(mine);
-          own.hidden = false;
-        }
-        show(reply.content);
-      } catch {
-        state("error");
-      }
-      busy = false;
-    };
-
-    area.addEventListener("click", e => {
-      keyboard = e.detail === 0; // a click from the keyboard has no mouse clicks
-      if (e.target.closest("[data-record]")) record();
-      else if (e.target.closest("[data-stop]")) recorder && recorder.state === "recording" && recorder.stop();
-      else if (e.target.closest("[data-retry]") && take && !busy) send();
-    });
-    // The take lives only on this page (FR-PRA-13).
-    window.addEventListener("pagehide", () => take && URL.revokeObjectURL(take.url));
-    if (!supported) state("unsupported");
-  };
-
-  const area = document.getElementById("take");
-  if (area) takeArea(area);
+// show puts a state in the area and announces it. For keyboard users, the
+// focus moves to its first button or link.
+function show(content) {
+  area.replaceChildren(content);
+  const state = area.querySelector("[data-announce]");
+  if (state) {
+    status.textContent = state.dataset.announce;
+  } else {
+    status.textContent = "";
+  }
+  const first = area.querySelector("button, a");
+  if (usingKeyboard && first) {
+    first.focus();
+  }
 }

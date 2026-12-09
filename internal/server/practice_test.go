@@ -236,14 +236,14 @@ func TestTranscriptionPanic(t *testing.T) {
 }
 
 // TestTakeTemplates keeps practice.js in step with practice.html: every
-// state the script shows, state("name"), needs <template id="take-name">
-// in the page.
+// state the script shows, showState("name"), needs <template
+// id="take-name"> in the page.
 func TestTakeTemplates(t *testing.T) {
 	script, err := fs.ReadFile(web.Static, "practice.js")
 	if err != nil {
 		t.Fatal(err)
 	}
-	names := regexp.MustCompile(`\bstate\("([a-z-]+)"\)`).FindAllStringSubmatch(string(script), -1)
+	names := regexp.MustCompile(`\bshowState\("([a-z-]+)"\)`).FindAllStringSubmatch(string(script), -1)
 	if len(names) < 7 { // the scan found next to nothing: it is broken
 		t.Fatalf("only %d state names found in practice.js", len(names))
 	}
