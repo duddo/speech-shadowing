@@ -32,6 +32,8 @@ Applied to both the reference text and the transcript before comparing.
 
   An ambiguous contraction matches any of its expansions: "he's" = "he is"
   or "he has", "I'd" = "I would" or "I had" (D108).
+
+  D185 lists the forms covered and adds accents: "café" = "cafe".
 - **FR-SCO-07**: Normalisation is language-specific: v1 implements English
   only (D2).
 
@@ -41,7 +43,7 @@ Applied to both the reference text and the transcript before comparing.
   the transcript words (word-level edit distance) and compute
   `score = max(0, 1 − (substitutions + deletions + insertions) / reference word count)`.
   Everything is counted on normalised words: "don't" counts as two reference
-  words, "do not" (D107).
+  words, "do not" (D107). How the alignment works: ADR 009.
 - **FR-SCO-09**: The score is shown as a whole percentage, rounded down, so
   100 % appears only for a perfect score. The colour comes from the percentage
   shown (D37, D109):
@@ -60,7 +62,7 @@ Applied to both the reference text and the transcript before comparing.
   Each normalised word keeps a link to the original word it came from (e.g.
   "don't" → "do", "not"). The diff marks original words: an original word is
   matched only if all its normalised words match. What was heard is shown as
-  the transcript's original words (D107).
+  the transcript's original words (D107). Details in D185.
 
 ## Errors
 

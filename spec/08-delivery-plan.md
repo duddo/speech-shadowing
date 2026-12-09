@@ -21,7 +21,7 @@ internal/web/static/      htmx, stylesheet, our CSS and JS, embedded
 internal/web/i18n/        message files, one per language (FR-I18N-08)
 deploy/                   install.sh, systemd unit, Containerfile, compose example
 .github/workflows/        CI and release (T04, T05)
-docs/                     operator guide, tester checklist
+docs/                     operator guide, tester checklist, scoring for teachers
 spec/                     this spec
 ```
 
