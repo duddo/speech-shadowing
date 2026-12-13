@@ -51,6 +51,7 @@ type Exercise struct {
 	AuthorEmail string
 	Title       string
 	Description string
+	Language    string // a code, e.g. "en" (D81)
 	Voice       string
 	Status      string
 	UpdatedAt   time.Time
@@ -70,13 +71,14 @@ type Segment struct {
 	Error      string // the last TTS error, when Failed
 }
 
-const exerciseColumns = `e.id, e.author_id, a.email, e.title, e.description, e.voice, e.status, e.updated_at,
+const exerciseColumns = `e.id, e.author_id, a.email, e.title, e.description, e.language, e.voice, e.status, e.updated_at,
 	(SELECT count(*) FROM segments s WHERE s.exercise_id = e.id)`
 
 func scanExercise(row interface{ Scan(...any) error }) (Exercise, error) {
 	var e Exercise
 	var updated int64
-	err := row.Scan(&e.ID, &e.AuthorID, &e.AuthorEmail, &e.Title, &e.Description, &e.Voice, &e.Status, &updated, &e.Segments)
+	err := row.Scan(&e.ID, &e.AuthorID, &e.AuthorEmail, &e.Title, &e.Description, &e.Language, &e.Voice, &e.Status,
+		&updated, &e.Segments)
 	e.UpdatedAt = time.Unix(updated, 0)
 	return e, err
 }
@@ -222,6 +224,17 @@ func Segments(ctx context.Context, db *sql.DB, exerciseID int64) ([]Segment, err
 func GetSegment(ctx context.Context, db *sql.DB, exerciseID, id int64) (Segment, error) {
 	s, err := scanSegment(db.QueryRowContext(ctx, `SELECT `+segmentColumns+` FROM segments
 		WHERE exercise_id = ? AND id = ?`, exerciseID, id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return s, ErrNotFound
+	}
+	return s, err
+}
+
+// SegmentAt returns the segment at a position of an exercise, from 1, or
+// ErrNotFound (D84).
+func SegmentAt(ctx context.Context, db *sql.DB, exerciseID int64, position int) (Segment, error) {
+	s, err := scanSegment(db.QueryRowContext(ctx, `SELECT `+segmentColumns+` FROM segments
+		WHERE exercise_id = ? AND position = ?`, exerciseID, position))
 	if errors.Is(err, sql.ErrNoRows) {
 		return s, ErrNotFound
 	}

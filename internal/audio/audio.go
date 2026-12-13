@@ -1,11 +1,14 @@
 // Package audio processes audio with ffmpeg (ADR 003, D72). It turns TTS
 // output and author recordings into reference audio: an MP3 with the
 // silence at both ends trimmed and its loudness normalised (D52, D175).
+// It also turns learner recordings into what speech-to-text reads
+// (FR-SCO-01).
 package audio
 
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -32,6 +35,9 @@ const (
 	// 20, the most every ffmpeg version takes, so that speech keeps it.
 	maxLRA = 20
 	aiTag  = "AI-generated" // the ID3 comment of synthetic audio (D154)
+	// sttRate is the sample rate of audio for speech-to-text: 16 kHz, what
+	// whisper-style models work at.
+	sttRate = 16000
 )
 
 // FFmpeg processes audio by running ffmpeg, from the PATH. Each call reads
@@ -115,6 +121,83 @@ func (f *FFmpeg) Reference(ctx context.Context, src []byte, synthetic bool) ([]b
 		return nil, 0, err
 	}
 	return out, length, nil
+}
+
+// Recording is a learner recording made ready for speech-to-text.
+type Recording struct {
+	WAV    []byte        // the speech: 16 kHz, 16-bit mono WAV, the silence at both ends trimmed
+	Length time.Duration // the whole recording's length
+	Speech time.Duration // its length once the silence is trimmed (D132)
+}
+
+// Recording turns src, a learner recording in any format ffmpeg reads
+// (WebM/Opus, MP4/AAC), into WAV for speech-to-text (FR-SCO-01). The silence
+// at both ends is trimmed as for reference audio; nothing else changes. It
+// returns ErrNoSpeech if only silence is there. Its files are deleted before
+// it returns, also on errors (FR-SCO-02).
+func (f *FFmpeg) Recording(ctx context.Context, src []byte) (Recording, error) {
+	p := f.settings.Get().Params
+	in, err := f.tempFile(src)
+	if err != nil {
+		return Recording{}, err
+	}
+	whole, speech := in+".pcm", in+".speech.pcm"
+	defer func() {
+		for _, name := range []string{in, whole, speech} {
+			os.Remove(name)
+		}
+	}()
+
+	// One run, two outputs, as raw PCM so that the lengths are in the
+	// sizes: the whole recording, and the speech, trimmed. Raw PCM has no
+	// metadata: none of the browser's gets through.
+	rate := fmt.Sprint(sttRate)
+	if _, err := run(ctx, p.ExternalTimeout(), "error", "-i", in,
+		"-map", "0:a:0", "-ac", "1", "-ar", rate, "-f", "s16le", whole,
+		"-map", "0:a:0", "-af", trimFilter(p.SilenceThreshold(), p.SilenceKept()),
+		"-ac", "1", "-ar", rate, "-f", "s16le", speech); err != nil {
+		return Recording{}, err
+	}
+	info, err := os.Stat(whole)
+	if err != nil {
+		return Recording{}, err
+	}
+	pcm, err := os.ReadFile(speech)
+	if err != nil {
+		return Recording{}, err
+	}
+	if len(pcm) == 0 {
+		return Recording{}, ErrNoSpeech
+	}
+	return Recording{
+		WAV:    wavFile(pcm, sttRate),
+		Length: pcmLength(info.Size(), sttRate),
+		Speech: pcmLength(int64(len(pcm)), sttRate),
+	}, nil
+}
+
+// pcmLength is the length of size bytes of 16-bit mono PCM.
+func pcmLength(size int64, rate int) time.Duration {
+	return time.Duration(size/2) * time.Second / time.Duration(rate)
+}
+
+// wavFile wraps 16-bit mono PCM in the 44-byte header of a WAV file.
+func wavFile(pcm []byte, rate int) []byte {
+	le := binary.LittleEndian
+	b := make([]byte, 0, 44+len(pcm))
+	b = append(b, "RIFF"...)
+	b = le.AppendUint32(b, uint32(36+len(pcm)))
+	b = append(b, "WAVEfmt "...)
+	b = le.AppendUint32(b, 16) // size of the format chunk
+	b = le.AppendUint16(b, 1)  // PCM
+	b = le.AppendUint16(b, 1)  // mono
+	b = le.AppendUint32(b, uint32(rate))
+	b = le.AppendUint32(b, uint32(rate*2)) // bytes a second
+	b = le.AppendUint16(b, 2)              // bytes a sample
+	b = le.AppendUint16(b, 16)             // bits a sample
+	b = append(b, "data"...)
+	b = le.AppendUint32(b, uint32(len(pcm)))
+	return append(b, pcm...)
 }
 
 // tempFile writes b to a new file with a random name in the tmp folder.

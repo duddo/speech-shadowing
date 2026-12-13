@@ -85,6 +85,63 @@ func TestReferenceNotAudio(t *testing.T) {
 	}
 }
 
+// TestRecording checks that a learner recording becomes WAV for
+// speech-to-text, with its whole length and its speech's, and that no file
+// is left in tmp, also on errors (FR-SCO-02, T17's acceptance criteria).
+func TestRecording(t *testing.T) {
+	f := newFFmpeg(t)
+	speechWant := 2*time.Second + 2*settings.DefaultParams().SilenceKept()
+	near := func(got, want time.Duration) bool {
+		d := got - want
+		return d > -50*time.Millisecond && d < 50*time.Millisecond
+	}
+	for _, c := range []struct {
+		name  string
+		codec []string
+	}{
+		{"Chrome or Firefox, WebM/Opus", []string{"-c:a", "libopus", "-f", "webm"}},
+		{"Safari, MP4/AAC", []string{"-c:a", "aac", "-f", "mp4"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			rec, err := f.Recording(context.Background(), sample(t, speech, c.codec...))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !near(rec.Length, 3200*time.Millisecond) || !near(rec.Speech, speechWant) {
+				t.Errorf("length %v, speech %v; want 3.2s, %v", rec.Length, rec.Speech, speechWant)
+			}
+			name := filepath.Join(t.TempDir(), "out.wav")
+			if err := os.WriteFile(name, rec.WAV, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if d := decodedLength(t, name); !near(d, rec.Speech) {
+				t.Errorf("the WAV lasts %v, want %v", d, rec.Speech)
+			}
+			assertEmpty(t, f.tmpDir)
+		})
+	}
+	t.Run("silence", func(t *testing.T) {
+		if _, err := f.Recording(context.Background(), sample(t, silence, "-c:a", "libopus", "-f", "webm")); !errors.Is(err, ErrNoSpeech) {
+			t.Errorf("error %v, want ErrNoSpeech", err)
+		}
+		assertEmpty(t, f.tmpDir)
+	})
+	t.Run("not audio", func(t *testing.T) {
+		if _, err := f.Recording(context.Background(), []byte("not audio")); err == nil || errors.Is(err, ErrNoSpeech) {
+			t.Errorf("error %v, want ffmpeg's", err)
+		}
+		assertEmpty(t, f.tmpDir)
+	})
+}
+
+// assertEmpty fails the test if dir has files.
+func assertEmpty(t *testing.T, dir string) {
+	t.Helper()
+	if left, _ := os.ReadDir(dir); len(left) > 0 {
+		t.Errorf("%s: %d files left", dir, len(left))
+	}
+}
+
 // newFFmpeg returns a processor with the default settings. It skips the
 // test if ffmpeg isn't installed; CI installs it.
 func newFFmpeg(t *testing.T) *FFmpeg {
