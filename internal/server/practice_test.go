@@ -175,6 +175,7 @@ func TestAttempt(t *testing.T) {
 		{"silent", "silence", "", nil, 422, "Too short"},
 		{"too short once trimmed", "short", "", nil, 422, "Too short"},
 		{"longer than the limit", "long", "", nil, 422, "Too short"}, // D132: the same message
+		{"past the decoding cap", "huge", "", nil, 422, "Too short"}, // D187
 		{"nothing recognised", "take", " ... ", nil, 422, "Nothing recognised"},
 		{"not audio", "broken", "", nil, 500, ""},
 		{"speech-to-text fails", "take", "", errors.New("no reply within 1m0s"), 500, ""},

@@ -16,10 +16,15 @@ import (
 	"github.com/duddo/speech-shadowing/internal/settings"
 )
 
-// Processor turns audio into reference audio: audio.FFmpeg.
+// Processor turns audio into reference audio: audio.FFmpeg. It refuses
+// src longer than about max (D187).
 type Processor interface {
-	Reference(ctx context.Context, src []byte, synthetic bool) ([]byte, time.Duration, error)
+	Reference(ctx context.Context, src []byte, synthetic bool, max time.Duration) ([]byte, time.Duration, error)
 }
+
+// SyntheticMax is the longest TTS output processed: a bound for safety
+// only, far above any segment's speech (D187). Longer output fails the job.
+const SyntheticMax = 5 * time.Minute
 
 // Queue generates the TTS audio of pending segments (FR-AUT-08). There is
 // no jobs table: the queue is the set of segments whose audio is pending,
@@ -167,7 +172,7 @@ func (q *Queue) generate(ctx context.Context, j job) {
 	var mp3 []byte
 	var length time.Duration
 	if err == nil {
-		mp3, length, err = q.Audio.Reference(ctx, wav, true)
+		mp3, length, err = q.Audio.Reference(ctx, wav, true, SyntheticMax)
 	}
 	var file string
 	if err == nil {

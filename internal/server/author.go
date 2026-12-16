@@ -294,10 +294,12 @@ func (a *app) uploadRecording(w http.ResponseWriter, r *http.Request) {
 		case err != nil:
 			return false, "author.recording.unusable", nil
 		}
-		mp3, length, err := a.audio.Reference(r.Context(), upload, false)
+		mp3, length, err := a.audio.Reference(r.Context(), upload, false, p.AuthorRecordingMax()+recordingSlack)
 		switch {
 		case errors.Is(err, audio.ErrNoSpeech):
 			return false, "author.recording.no_speech", nil
+		case errors.Is(err, audio.ErrTooLong): // D187
+			return false, "author.recording.too_long", nil
 		case err != nil:
 			a.logger.Warn("author recording not usable", "err", err)
 			return false, "author.recording.unusable", nil
