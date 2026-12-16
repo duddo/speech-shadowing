@@ -3,6 +3,7 @@ package audio
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,6 +20,9 @@ import (
 // standing in for speech. The tone is at -30 dBFS, far from the loudness
 // of reference audio; the noise is at -66 dBFS, below the silence
 // threshold.
+// roomy is a max length far above the test audio's 3.2 s.
+const roomy = 30 * time.Second
+
 const (
 	speech  = "if(between(t,0.5,2.5),0.03*sin(2*PI*440*t),0)+0.0005*(2*random(0)-1)"
 	silence = "0.0005*(2*random(0)-1)"
@@ -41,19 +45,19 @@ func TestReference(t *testing.T) {
 		{"Safari recording, MP4/AAC", []string{"-c:a", "aac", "-f", "mp4"}, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			mp3, length, err := f.Reference(context.Background(), sample(t, speech, c.codec...), c.synthetic)
+			mp3, length, err := f.Reference(context.Background(), sample(t, speech, c.codec...), c.synthetic, roomy)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if d := length - want; d < -50*time.Millisecond || d > 50*time.Millisecond {
+			if !near(length, want) {
 				t.Errorf("length %v, want %v", length, want)
 			}
 			name := filepath.Join(t.TempDir(), "out.mp3")
 			if err := os.WriteFile(name, mp3, 0o600); err != nil {
 				t.Fatal(err)
 			}
-			if d := decodedLength(t, name) - length; d < -50*time.Millisecond || d > 50*time.Millisecond {
-				t.Errorf("the MP3 lasts %v more than the length returned, %v", d, length)
+			if d := decodedLength(t, name); !near(d, length) {
+				t.Errorf("the MP3 lasts %v, want the length returned, %v", d, length)
 			}
 			if lufs, want := loudnessOf(t, name), settings.DefaultParams().Loudness(); lufs < want-1 || lufs > want+1 {
 				t.Errorf("loudness %v LUFS, want %v", lufs, want)
@@ -68,7 +72,7 @@ func TestReference(t *testing.T) {
 
 func TestReferenceSilence(t *testing.T) {
 	f := newFFmpeg(t)
-	_, _, err := f.Reference(context.Background(), sample(t, silence, "-c:a", "libopus", "-f", "webm"), false)
+	_, _, err := f.Reference(context.Background(), sample(t, silence, "-c:a", "libopus", "-f", "webm"), false, roomy)
 	if !errors.Is(err, ErrNoSpeech) {
 		t.Errorf("silence: error %v, want ErrNoSpeech", err)
 	}
@@ -76,7 +80,7 @@ func TestReferenceSilence(t *testing.T) {
 
 func TestReferenceNotAudio(t *testing.T) {
 	f := newFFmpeg(t)
-	_, _, err := f.Reference(context.Background(), []byte("not audio"), false)
+	_, _, err := f.Reference(context.Background(), []byte("not audio"), false, roomy)
 	if err == nil || errors.Is(err, ErrNoSpeech) {
 		t.Errorf("not audio: error %v, want ffmpeg's", err)
 	}
@@ -91,19 +95,16 @@ func TestReferenceNotAudio(t *testing.T) {
 func TestRecording(t *testing.T) {
 	f := newFFmpeg(t)
 	speechWant := 2*time.Second + 2*settings.DefaultParams().SilenceKept()
-	near := func(got, want time.Duration) bool {
-		d := got - want
-		return d > -50*time.Millisecond && d < 50*time.Millisecond
-	}
 	for _, c := range []struct {
 		name  string
 		codec []string
 	}{
 		{"Chrome or Firefox, WebM/Opus", []string{"-c:a", "libopus", "-f", "webm"}},
+		{"Firefox, Ogg/Opus", []string{"-c:a", "libopus", "-f", "ogg"}},
 		{"Safari, MP4/AAC", []string{"-c:a", "aac", "-f", "mp4"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			rec, err := f.Recording(context.Background(), sample(t, speech, c.codec...))
+			rec, err := f.Recording(context.Background(), sample(t, speech, c.codec...), roomy)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -121,17 +122,107 @@ func TestRecording(t *testing.T) {
 		})
 	}
 	t.Run("silence", func(t *testing.T) {
-		if _, err := f.Recording(context.Background(), sample(t, silence, "-c:a", "libopus", "-f", "webm")); !errors.Is(err, ErrNoSpeech) {
+		if _, err := f.Recording(context.Background(), sample(t, silence, "-c:a", "libopus", "-f", "webm"), roomy); !errors.Is(err, ErrNoSpeech) {
 			t.Errorf("error %v, want ErrNoSpeech", err)
 		}
 		assertEmpty(t, f.tmpDir)
 	})
 	t.Run("not audio", func(t *testing.T) {
-		if _, err := f.Recording(context.Background(), []byte("not audio")); err == nil || errors.Is(err, ErrNoSpeech) {
+		if _, err := f.Recording(context.Background(), []byte("not audio"), roomy); err == nil || errors.Is(err, ErrNoSpeech) {
 			t.Errorf("error %v, want ffmpeg's", err)
 		}
 		assertEmpty(t, f.tmpDir)
 	})
+}
+
+// TestCap checks the bounds of D187: input up to the max length plus
+// capMargin is decoded whole; input that goes past it is refused, however
+// small the file, and no file is left in tmp.
+func TestCap(t *testing.T) {
+	f := newFFmpeg(t)
+	ctx := context.Background()
+	// 10 minutes of tone, in a file of a few hundred kB.
+	long := encode(t, "-f", "lavfi", "-i", "sine=d=600", "-c:a", "libopus", "-b:a", "6k", "-f", "webm")
+	short := sample(t, speech, "-c:a", "libopus", "-f", "webm") // 3.2 s
+
+	t.Run("Recording, past the cap", func(t *testing.T) {
+		if _, err := f.Recording(ctx, long, 5*time.Second); !errors.Is(err, ErrTooLong) {
+			t.Errorf("error %v, want ErrTooLong", err)
+		}
+		assertEmpty(t, f.tmpDir)
+	})
+	t.Run("Recording, over the max but within the margin", func(t *testing.T) {
+		// 3.2 s with a max of 3 s: decoded whole, for the caller to refuse.
+		rec, err := f.Recording(ctx, short, 3*time.Second)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !near(rec.Length, 3200*time.Millisecond) {
+			t.Errorf("length %v, want 3.2s", rec.Length)
+		}
+	})
+	for _, synthetic := range []bool{false, true} {
+		t.Run(fmt.Sprintf("Reference, synthetic %v, past the cap", synthetic), func(t *testing.T) {
+			if _, _, err := f.Reference(ctx, long, synthetic, 5*time.Second); !errors.Is(err, ErrTooLong) {
+				t.Errorf("error %v, want ErrTooLong", err)
+			}
+			assertEmpty(t, f.tmpDir)
+		})
+	}
+	t.Run("Reference, untrimmed input past the cap", func(t *testing.T) {
+		// 2.2 s of tone once trimmed, but 3.2 s in all, with a max of 2 s:
+		// the cap is on the untrimmed input.
+		if _, _, err := f.Reference(ctx, short, false, 2*time.Second); !errors.Is(err, ErrTooLong) {
+			t.Errorf("error %v, want ErrTooLong", err)
+		}
+	})
+}
+
+// TestFormats checks that ffmpeg reads only the formats of D187, and only
+// local files.
+func TestFormats(t *testing.T) {
+	f := newFFmpeg(t)
+	ctx := context.Background()
+	for name, src := range map[string][]byte{
+		"FLAC":         sample(t, speech, "-c:a", "flac", "-f", "flac"),
+		"HLS playlist": []byte("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\nfile:///etc/hosts\n#EXT-X-ENDLIST\n"),
+		"concat list":  []byte("ffconcat version 1.0\nfile /etc/hosts\n"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := f.Recording(ctx, src, roomy)
+			if err == nil || errors.Is(err, ErrNoSpeech) || errors.Is(err, ErrTooLong) {
+				t.Errorf("Recording: error %v, want ffmpeg's", err)
+			}
+			_, _, err = f.Reference(ctx, src, false, roomy)
+			if err == nil || errors.Is(err, ErrNoSpeech) || errors.Is(err, ErrTooLong) {
+				t.Errorf("Reference: error %v, want ffmpeg's", err)
+			}
+			assertEmpty(t, f.tmpDir)
+		})
+	}
+}
+
+// TestTail checks that run keeps the end of a long log, in bounded memory.
+func TestTail(t *testing.T) {
+	log := &tail{max: 10}
+	var all strings.Builder
+	for i := range 100 {
+		line := fmt.Sprintf("line %d\n", i)
+		log.Write([]byte(line))
+		all.WriteString(line)
+		if len(log.buf) > 2*log.max+len(line) {
+			t.Fatalf("after %d lines, %d bytes kept", i+1, len(log.buf))
+		}
+	}
+	if got, want := log.String(), all.String()[all.Len()-10:]; got != want {
+		t.Errorf("tail %q, want %q", got, want)
+	}
+}
+
+// near reports whether two lengths are within 50 ms of each other.
+func near(got, want time.Duration) bool {
+	d := got - want
+	return d > -50*time.Millisecond && d < 50*time.Millisecond
 }
 
 // assertEmpty fails the test if dir has files.
@@ -169,8 +260,14 @@ func newFFmpeg(t *testing.T) *FFmpeg {
 // encoded with the given ffmpeg arguments.
 func sample(t *testing.T, expr string, codec ...string) []byte {
 	t.Helper()
+	return encode(t, append([]string{"-f", "lavfi", "-i", "aevalsrc='" + expr + "':s=48000:d=3.2"}, codec...)...)
+}
+
+// encode returns the file ffmpeg writes with the given arguments.
+func encode(t *testing.T, args ...string) []byte {
+	t.Helper()
 	name := filepath.Join(t.TempDir(), "sample")
-	ffmpegOut(t, append([]string{"-f", "lavfi", "-i", "aevalsrc='" + expr + "':s=48000:d=3.2"}, append(codec, name)...)...)
+	ffmpegOut(t, append(args, name)...)
 	b, err := os.ReadFile(name)
 	if err != nil {
 		t.Fatal(err)
@@ -182,7 +279,7 @@ func sample(t *testing.T, expr string, codec ...string) []byte {
 func decodedLength(t *testing.T, name string) time.Duration {
 	t.Helper()
 	pcm := ffmpegOut(t, "-i", name, "-ac", "1", "-ar", strconv.Itoa(sampleRate), "-f", "s16le", "-")
-	return time.Duration(len(pcm)/2) * time.Second / sampleRate
+	return pcmLength(int64(len(pcm)), sampleRate)
 }
 
 // loudnessOf returns the integrated loudness of an audio file, in LUFS.

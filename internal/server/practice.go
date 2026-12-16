@@ -30,7 +30,7 @@ import (
 // in tests.
 type audioProcessor interface {
 	exercises.Processor
-	Recording(ctx context.Context, src []byte) (audio.Recording, error)
+	Recording(ctx context.Context, src []byte, max time.Duration) (audio.Recording, error)
 }
 
 // practiceData is what a segment's view shows (S3).
@@ -117,15 +117,16 @@ func (a *app) attempt(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
 		return
 	}
-	rec, err := a.audio.Recording(r.Context(), upload)
+	longest := recordingMax(s, p.RecordingMaxFactor(), p.RecordingMaxFloor()) + recordingSlack
+	rec, err := a.audio.Recording(r.Context(), upload, longest)
 	switch {
-	case errors.Is(err, audio.ErrNoSpeech):
+	case errors.Is(err, audio.ErrNoSpeech), errors.Is(err, audio.ErrTooLong): // D132, D187
 		a.takeState(w, r, http.StatusUnprocessableEntity, "take-short")
 		return
 	case err != nil:
 		a.serverError(w, r, fmt.Errorf("learner recording: %w", err))
 		return
-	case rec.Speech < p.RecordingMin() || rec.Length > recordingMax(s, p.RecordingMaxFactor(), p.RecordingMaxFloor())+recordingSlack:
+	case rec.Speech < p.RecordingMin() || rec.Length > longest:
 		a.takeState(w, r, http.StatusUnprocessableEntity, "take-short") // D132: the same message
 		return
 	}

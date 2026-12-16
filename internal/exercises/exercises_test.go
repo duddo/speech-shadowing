@@ -192,7 +192,7 @@ func (f *fakeTTS) Speak(_ context.Context, _, _ string) ([]byte, error) {
 // fakeAudio "processes" audio into an MP3 of 2 s.
 type fakeAudio struct{}
 
-func (fakeAudio) Reference(_ context.Context, src []byte, synthetic bool) ([]byte, time.Duration, error) {
+func (fakeAudio) Reference(_ context.Context, src []byte, synthetic bool, _ time.Duration) ([]byte, time.Duration, error) {
 	return append([]byte("mp3:"), src...), 2 * time.Second, nil
 }
 

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -15,17 +16,24 @@ import (
 
 	"github.com/duddo/speech-shadowing/internal/accounts"
 	"github.com/duddo/speech-shadowing/internal/audio"
+	"github.com/duddo/speech-shadowing/internal/exercises"
 	"github.com/duddo/speech-shadowing/internal/settings"
 )
 
-// fakeAudio "processes" audio: "silence" has no speech, "long" lasts 40 s,
-// anything else 2 s.
+// fakeAudio "processes" audio: "silence" has no speech, "long" lasts 40 s
+// once trimmed, "huge" goes past the decoding cap, anything else lasts 2 s.
+// The cap must be the one of D187.
 type fakeAudio struct{}
 
-func (fakeAudio) Reference(_ context.Context, src []byte, _ bool) ([]byte, time.Duration, error) {
+func (fakeAudio) Reference(_ context.Context, src []byte, synthetic bool, longest time.Duration) ([]byte, time.Duration, error) {
+	if want := map[bool]time.Duration{false: 31 * time.Second, true: exercises.SyntheticMax}[synthetic]; longest != want {
+		return nil, 0, fmt.Errorf("cap %v, want %v", longest, want)
+	}
 	switch string(src) {
 	case "silence":
 		return nil, 0, audio.ErrNoSpeech
+	case "huge":
+		return nil, 0, audio.ErrTooLong
 	case "long":
 		return []byte("mp3"), 40 * time.Second, nil
 	}
@@ -33,12 +41,19 @@ func (fakeAudio) Reference(_ context.Context, src []byte, _ bool) ([]byte, time.
 }
 
 // Recording "converts" a learner take: "silence" has no speech, "short"
-// 0.2 s of it, "long" lasts 40 s, "broken" isn't audio; anything else
-// lasts 2 s, 1.5 s of it speech.
-func (fakeAudio) Recording(_ context.Context, src []byte) (audio.Recording, error) {
+// 0.2 s of it, "long" lasts 40 s, "huge" goes past the decoding cap,
+// "broken" isn't audio; anything else lasts 2 s, 1.5 s of it speech. The
+// cap must be the one of a segment of 2 s: 3 times its length, plus 1 s
+// (D187).
+func (fakeAudio) Recording(_ context.Context, src []byte, longest time.Duration) (audio.Recording, error) {
+	if longest != 7*time.Second {
+		return audio.Recording{}, fmt.Errorf("cap %v, want 7s", longest)
+	}
 	switch string(src) {
 	case "silence":
 		return audio.Recording{}, audio.ErrNoSpeech
+	case "huge":
+		return audio.Recording{}, audio.ErrTooLong
 	case "short":
 		return audio.Recording{WAV: []byte("wav"), Length: time.Second, Speech: 200 * time.Millisecond}, nil
 	case "long":
@@ -143,6 +158,7 @@ func TestAuthoring(t *testing.T) {
 	// The author's own recording of segment 2 (FR-AUT-11, D177).
 	must(record(h, ex+"/segments/2/recording", admin, "silence"), 422, "No speech in the recording")
 	must(record(h, ex+"/segments/2/recording", admin, "long"), 422, "longer than 30 seconds")
+	must(record(h, ex+"/segments/2/recording", admin, "huge"), 422, "longer than 30 seconds") // D187
 	must(record(h, ex+"/segments/2/recording", admin, "take"), 200, "Your recording")
 
 	// Publish, then nothing changes until it is unpublished (D18).
