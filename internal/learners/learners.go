@@ -64,8 +64,9 @@ func Create(ctx context.Context, db *sql.DB, now time.Time) (Learner, string, er
 // ByToken returns the learner with a token, or ErrNotFound. It records the
 // learner's activity (FR-LRN-11), at most once every renewEvery: when
 // renewed is true, the cookie must be set again, to last its full lifetime
-// from now (FR-LRN-04).
-func ByToken(ctx context.Context, db *sql.DB, token string, now time.Time) (l Learner, renewed bool, err error) {
+// from now (FR-LRN-04). With renew false, nothing is recorded: for a
+// response that must not set a cookie.
+func ByToken(ctx context.Context, db *sql.DB, token string, now time.Time, renew bool) (l Learner, renewed bool, err error) {
 	var lastActive int64
 	err = db.QueryRowContext(ctx, `SELECT id, nickname, last_active_at FROM learners WHERE token_hash = ?`,
 		hash(token)).Scan(&l.ID, &l.Nickname, &lastActive)
@@ -75,7 +76,7 @@ func ByToken(ctx context.Context, db *sql.DB, token string, now time.Time) (l Le
 	if err != nil {
 		return Learner{}, false, err
 	}
-	if now.Sub(time.Unix(lastActive, 0)) < renewEvery {
+	if !renew || now.Sub(time.Unix(lastActive, 0)) < renewEvery {
 		return l, false, nil
 	}
 	_, err = db.ExecContext(ctx, `UPDATE learners SET last_active_at = ? WHERE id = ?`, now.Unix(), l.ID)

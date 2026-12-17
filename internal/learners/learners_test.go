@@ -74,11 +74,11 @@ func TestCreate(t *testing.T) {
 		t.Errorf("second nickname %q, want blueotter and a suffix of 1 to 4 digits", second.Nickname)
 	}
 
-	got, _, err := ByToken(ctx, db, token, now)
+	got, _, err := ByToken(ctx, db, token, now, true)
 	if err != nil || got != first {
 		t.Errorf("ByToken = %+v, %v; want %+v", got, err, first)
 	}
-	if _, _, err := ByToken(ctx, db, "unknown", now); !errors.Is(err, ErrNotFound) {
+	if _, _, err := ByToken(ctx, db, "unknown", now, true); !errors.Is(err, ErrNotFound) {
 		t.Errorf("ByToken with an unknown token: %v, want ErrNotFound", err)
 	}
 }
@@ -102,7 +102,7 @@ func TestByTokenRenews(t *testing.T) {
 		{start.Add(renewEvery), true, start.Add(renewEvery)},
 		{start.Add(renewEvery + time.Minute), false, start.Add(renewEvery)},
 	} {
-		_, renewed, err := ByToken(ctx, db, token, tt.at)
+		_, renewed, err := ByToken(ctx, db, token, tt.at, true)
 		if err != nil {
 			t.Fatal(err)
 		}

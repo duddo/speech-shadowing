@@ -75,7 +75,7 @@ func (a *app) setLang(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
 		return
 	}
-	http.SetCookie(w, &http.Cookie{
+	setCookie(w, &http.Cookie{
 		Name:     langCookie,
 		Value:    lang.Code,
 		Path:     "/",

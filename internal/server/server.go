@@ -407,6 +407,17 @@ func (a *app) execute(w http.ResponseWriter, r *http.Request, status int, name, 
 	// give this page to a browser that would get another language. htmx
 	// gets only a part of some pages, at the same URL (D83).
 	h.Set("Vary", "Accept-Language, Cookie, HX-Request")
+	// No shared cache keeps a page: it shows the visitor's nickname, their
+	// drafts, the admin's settings. An account's pages aren't kept at all,
+	// for the next person at a shared computer. A response that sets a
+	// cookie, or holds a sign-in token, already says no-store.
+	if h.Get("Cache-Control") == "" {
+		if _, ok := signedIn(r); ok {
+			h.Set("Cache-Control", "no-store")
+		} else {
+			h.Set("Cache-Control", "private, no-cache")
+		}
+	}
 	w.WriteHeader(status)
 	buf.WriteTo(w)
 }
