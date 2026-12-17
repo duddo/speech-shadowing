@@ -148,7 +148,7 @@
     {{- if $generating}}
     <p class="segment-status" aria-busy="true">{{t "author.segment.generating"}}</p>
     {{- else if eq .Status "failed"}}
-    <p class="segment-status" role="alert">{{template "icon-alert"}}<span>{{t "author.segment.failed"}} <small>{{.Error}}</small></span></p>
+    <p class="segment-status" role="alert">{{template "icon-alert"}}<span>{{t "author.segment.failed"}}{{with .Error}} <small>{{.}}</small>{{end}}</span></p>
     {{- else}}
     <div class="segment-status">
       <audio controls preload="none" src="/audio/{{.File}}"></audio>

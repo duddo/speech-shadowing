@@ -32,11 +32,18 @@ func (a *app) signInPage(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// signInReplyTime is how long the reply to a sign-in request takes, at
+// least, whether or not the email has an account (D190): creating a link
+// takes longer than finding none.
+const signInReplyTime = 300 * time.Millisecond
+
 // requestLink handles the sign-in form. It emails a link if the email
 // belongs to an account that may sign in, and gives the same reply either
-// way, so nobody can find out which emails have accounts (FR-ACC-03). The
-// email is sent after the reply, for the same reason (D172).
+// way, in the same time, so nobody can find out which emails have accounts
+// (FR-ACC-03). The email is sent after the reply, for the same reason
+// (D172).
 func (a *app) requestLink(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
 	s := a.settings.Get()
 	if !s.EmailReady() {
 		a.render(w, r, http.StatusServiceUnavailable, "sign-in", signInData{})
@@ -50,7 +57,7 @@ func (a *app) requestLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now()
-	if !a.limiter.allow(now, s.Params.SignInPerHour(), "ip:"+clientIP(r), "email:"+strings.ToLower(addr)) {
+	if !a.limiter.allow(now, s.Params.SignInPerHour(), "ip:"+ipKey(clientIP(r)), "email:"+strings.ToLower(addr)) {
 		data.Limited = true
 		a.render(w, r, http.StatusTooManyRequests, "sign-in", data)
 		return
@@ -71,6 +78,9 @@ func (a *app) requestLink(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.sendInBackground(s, msg, "sign-in")
+	}
+	if wait := signInReplyTime - time.Since(start); wait > 0 {
+		a.sleep(wait)
 	}
 	http.Redirect(w, r, "/sign-in?sent=1", http.StatusSeeOther)
 }

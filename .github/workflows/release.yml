@@ -19,8 +19,24 @@ jobs:
       TAG: ${{ github.ref_name }}
       IMAGE: ghcr.io/${{ github.repository }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      # Actions are pinned to commit ids (D190): a moved tag can't change
+      # what runs with this job's write token. Dependabot updates them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # every branch, for the check below
+
+      # Release only a commit on a branch of this repository (D190): main,
+      # or a pull request's branch pushed here, for a test build (D169). A
+      # commit that is only in a fork's pull request can be tagged by its
+      # id, but is on no branch here.
+      - name: Check that the commit is on a branch here
+        run: |
+          if [ -z "$(git branch --remotes --contains "$GITHUB_SHA")" ]; then
+            echo "::error::$TAG points at a commit that is on no branch of this repository"
+            exit 1
+          fi
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
 
@@ -45,11 +61,10 @@ jobs:
             install.sh LICENSE NOTICE > SHA256SUMS)
 
       # Emulation, to run the arm64 image's apt-get on an amd64 runner.
-      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
           platforms: arm64
-      - uses: docker/setup-buildx-action@v4
-
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Push the container image
         env:
           GH_TOKEN: ${{ github.token }}

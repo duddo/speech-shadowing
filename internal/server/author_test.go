@@ -191,3 +191,45 @@ func TestAuthoring(t *testing.T) {
 		t.Errorf("status of a deleted segment: %d, want 286", rec.Code)
 	}
 }
+
+// TestTTSErrorDetail checks that only the admin sees why TTS failed: the
+// error names the engine's address (D190).
+func TestTTSErrorDetail(t *testing.T) {
+	ctx := context.Background()
+	a, h, admin := newAuthorApp(t)
+	res, err := a.db.Exec(`INSERT INTO accounts (email, role, status, created_at) VALUES ('author@example.org', 'author', 'active', 0)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	authorID, _ := res.LastInsertId()
+	author, err := accounts.NewSession(ctx, a.db, authorID, time.Now(), defaultLifetime)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := exercises.Create(ctx, a.db, authorID, "Mine", "", exercises.DefaultVoice, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := exercises.AddSegment(ctx, a.db, id, "Hello there.", 50, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	const detail = "server replied 500: engine at 10.0.0.5:8880 failed"
+	if _, err := a.db.Exec(`UPDATE segments SET audio_status = ?, audio_error = ? WHERE exercise_id = ?`,
+		exercises.Failed, detail, id); err != nil {
+		t.Fatal(err)
+	}
+	path := fmt.Sprintf("/author/exercises/%d", id)
+	for _, c := range []struct {
+		who, token string
+		shown      bool
+	}{{"author", author, false}, {"admin", admin, true}} {
+		rec := do(h, "GET", path, c.token, nil)
+		body := rec.Body.String()
+		if rec.Code != http.StatusOK || !strings.Contains(body, "role=\"alert\"") {
+			t.Fatalf("%s: status %d, no failed segment:\n%s", c.who, rec.Code, body)
+		}
+		if got := strings.Contains(body, "10.0.0.5"); got != c.shown {
+			t.Errorf("%s: detail shown %v, want %v", c.who, got, c.shown)
+		}
+	}
+}

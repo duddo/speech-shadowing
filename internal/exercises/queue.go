@@ -201,8 +201,8 @@ func (q *Queue) generate(ctx context.Context, j job) {
 }
 
 // fail records a failed job: the segment stays pending for a retry, or
-// keeps the audio it had (D114, D176), or fails with the error, shown to
-// the author.
+// keeps the audio it had (D114, D176), or fails with the error, which
+// the admin sees (D190).
 func (q *Queue) fail(ctx context.Context, j job, cause error) {
 	retries := q.settings.Get().Params.TTSRetries()
 	err := inTx(ctx, q.db, func(tx *sql.Tx) error {

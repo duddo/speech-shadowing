@@ -166,3 +166,16 @@ func TestReadings(t *testing.T) {
 		t.Errorf(`"–": readings %q, want none`, got)
 	}
 }
+
+// TestLongTranscript checks that only the first maxTranscriptWords of a
+// transcript are scored (D190).
+func TestLongTranscript(t *testing.T) {
+	transcript := "hello there " + strings.Repeat("word ", 5000)
+	res, err := Words{}.Score("Hello there.", transcript, "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Words) > maxTranscriptWords+2 || res.Score != 0 {
+		t.Errorf("%d words in the diff, score %v; want at most %d, 0", len(res.Words), res.Score, maxTranscriptWords+2)
+	}
+}

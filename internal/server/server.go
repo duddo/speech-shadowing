@@ -139,6 +139,9 @@ type app struct {
 	pages    *pages
 	settings *settings.Store
 	limiter  *rateLimiter // sign-in requests (FR-ACC-05)
+	// sleep waits: time.Sleep, replaced in tests. The sign-in reply uses
+	// it to take the same time either way (D190).
+	sleep func(time.Duration)
 
 	// sendEmail sends an email: email.Send, replaced in tests.
 	sendEmail func(context.Context, email.Server, email.Message) error
@@ -189,7 +192,7 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 	audioDir, tmpDir := filepath.Join(dataDir, audioFolder), filepath.Join(dataDir, tmpFolder)
 	processor := audio.New(store, tmpDir)
 	a := &app{logger: logger, db: db, catalog: catalog, pages: pages, settings: store,
-		limiter: newRateLimiter(), sendEmail: email.Send, stt: engines, tts: engines,
+		limiter: newRateLimiter(), sleep: time.Sleep, sendEmail: email.Send, stt: engines, tts: engines,
 		audioDir: audioDir, tmpDir: tmpDir, audio: processor, scorer: scoring.Words{},
 		queue: exercises.NewQueue(db, store, engines, processor, audioDir, tmpDir, logger)}
 	done, err := accounts.AdminExists(ctx, db)

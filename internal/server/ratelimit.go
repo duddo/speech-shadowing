@@ -3,6 +3,7 @@ package server
 import (
 	"net"
 	"net/http"
+	"net/netip"
 	"sync"
 	"time"
 )
@@ -58,6 +59,24 @@ func recent(times []time.Time, since time.Time) []time.Time {
 		i++
 	}
 	return times[i:]
+}
+
+// ipKey is what the per-IP limit counts an address as: an IPv6 address by
+// its /64, the block one client usually holds, so that changing the rest
+// of the address doesn't get a new counter (D190).
+func ipKey(ip string) string {
+	addr, err := netip.ParseAddr(ip)
+	if err != nil {
+		return ip
+	}
+	if addr = addr.Unmap(); addr.Is4() {
+		return addr.String()
+	}
+	prefix, err := addr.Prefix(64)
+	if err != nil {
+		return ip
+	}
+	return prefix.String()
 }
 
 // clientIP returns the client's IP address: from the CF-Connecting-IP

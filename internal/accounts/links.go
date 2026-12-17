@@ -120,7 +120,9 @@ func CheckLink(ctx context.Context, db DBTX, token string, now time.Time) (Link,
 // an invited account active, records the sign-in, and creates a session
 // valid for lifetime. It returns the session's token, the account and the
 // link's purpose, or ErrInvalidLink. Marking the link used is one
-// statement, so two requests with the same link can't both sign in.
+// statement, so two requests with the same link can't both sign in. A
+// recovery link first ends every session of the admin (D190): it is the
+// way back in when the admin's access may be in someone else's hands.
 func UseLink(ctx context.Context, db *sql.DB, token string, now time.Time, lifetime time.Duration) (session string, acc Account, purpose string, err error) {
 	err = inTx(ctx, db, func(tx *sql.Tx) error {
 		err := tx.QueryRowContext(ctx, `
@@ -142,6 +144,11 @@ func UseLink(ctx context.Context, db *sql.DB, token string, now time.Time, lifet
 			now.Unix(), acc.ID).Scan(&acc.Email, &acc.Role)
 		if err != nil {
 			return err
+		}
+		if purpose == PurposeRecovery {
+			if _, err := tx.ExecContext(ctx, "DELETE FROM account_sessions WHERE account_id = ?", acc.ID); err != nil {
+				return err
+			}
 		}
 		session, err = NewSession(ctx, tx, acc.ID, now, lifetime)
 		return err
