@@ -62,6 +62,10 @@ func TestRedact(t *testing.T) {
 	if got := Redact(in); got != want {
 		t.Errorf("Redact = %q, want %q", got, want)
 	}
+	// D190: an apostrophe in the local part.
+	if got := Redact("<o'brien@example.org> rejected"); got != "<<email>> rejected" {
+		t.Errorf("Redact = %q", got)
+	}
 }
 
 func TestSend(t *testing.T) {

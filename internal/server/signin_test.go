@@ -46,6 +46,7 @@ func newSignInApp(t *testing.T) (*app, http.Handler, *mailbox) {
 	}
 	m := &mailbox{}
 	a.sendEmail = m.send
+	a.sleep = func(time.Duration) {} // TestSignInTiming checks the wait
 	return a, h, m
 }
 
@@ -179,5 +180,38 @@ func TestRateLimiter(t *testing.T) {
 	// The first request leaves the window an hour later.
 	if !l.allow(t0.Add(time.Hour+time.Second), 3, "a") {
 		t.Error("request after the first one's hour refused")
+	}
+}
+
+// TestSignInTiming checks that the sign-in reply waits out the same time
+// whether or not the email has an account (D190).
+func TestSignInTiming(t *testing.T) {
+	a, h, _ := newSignInApp(t)
+	var waited time.Duration
+	a.sleep = func(d time.Duration) { waited = d }
+	for i, addr := range []string{"admin@example.org", "nobody@example.org"} {
+		waited = 0
+		if rec := requestLink(a, h, addr, "192.0.2."+string(rune('1'+i)), "en"); rec.Code != http.StatusSeeOther {
+			t.Fatalf("%s: status %d", addr, rec.Code)
+		}
+		if waited <= 0 || waited > signInReplyTime {
+			t.Errorf("%s: waited %v, want up to %v", addr, waited, signInReplyTime)
+		}
+	}
+}
+
+// TestIPKey checks that an IPv6 address counts by its /64 (D190).
+func TestIPKey(t *testing.T) {
+	for in, want := range map[string]string{
+		"192.0.2.1":                 "192.0.2.1",
+		"::ffff:192.0.2.1":          "192.0.2.1",
+		"2001:db8:1:2:aaaa::1":      "2001:db8:1:2::/64",
+		"2001:db8:1:2:bbbb:cccc::9": "2001:db8:1:2::/64",
+		"2001:db8:1:3::1":           "2001:db8:1:3::/64",
+		"not an address":            "not an address",
+	} {
+		if got := ipKey(in); got != want {
+			t.Errorf("ipKey(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

@@ -1,0 +1,8 @@
+# Dependabot proposes updates to the workflows' actions, which are pinned
+# to commit ids (D190). Go modules are updated by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

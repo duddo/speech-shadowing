@@ -583,7 +583,14 @@ func (a *app) editorData(r *http.Request, ex exercises.Exercise) (editorData, er
 		Add: addForm{Base: exercisePath(ex.ID), Max: p.SegmentsMax(), TextMax: p.SegmentTextMax(),
 			Full: len(segs) >= p.SegmentsMax()},
 	}
+	acc, _ := signedIn(r)
 	for i, s := range segs {
+		// Why TTS failed names the engine's address and quotes its reply:
+		// for the admin, who configures the engines; an author sees only
+		// that it failed (D190). The log has it too.
+		if !acc.IsAdmin() {
+			s.Error = ""
+		}
 		d.Segments = append(d.Segments, segmentView{
 			Segment:      s,
 			Base:         fmt.Sprintf("%s/segments/%d", exercisePath(ex.ID), s.ID),

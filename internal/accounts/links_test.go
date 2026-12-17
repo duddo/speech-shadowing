@@ -101,3 +101,43 @@ func TestSignInLink(t *testing.T) {
 		t.Errorf("revoked account: err %v, want ErrInvalidLink", err)
 	}
 }
+
+// TestRecoveryEndsSessions checks that a recovery link ends every session of
+// the admin, and a sign-in link none (D190).
+func TestRecoveryEndsSessions(t *testing.T) {
+	db := newTestDB(t)
+	ctx := context.Background()
+	t0 := time.Unix(1_800_000_000, 0)
+	id, err := CreateAdmin(ctx, db, "admin@example.org", t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old, err := NewSession(ctx, db, id, t0, lifetime)
+	if err != nil {
+		t.Fatal(err)
+	}
+	works := func(session string) bool {
+		_, _, err := SessionAccount(ctx, db, session, t0.Add(time.Minute), lifetime, false)
+		return err == nil
+	}
+
+	token, _, _ := SignInLink(ctx, db, "admin@example.org", t0, validity)
+	if _, _, _, err := UseLink(ctx, db, token, t0, lifetime); err != nil {
+		t.Fatal(err)
+	}
+	if !works(old) {
+		t.Error("a sign-in link ended another session")
+	}
+
+	token, err = RecoveryLink(ctx, db, t0, validity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session, _, _, err := UseLink(ctx, db, token, t0, lifetime)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if works(old) || !works(session) {
+		t.Errorf("after recovery: old session works %v, new one %v; want false, true", works(old), works(session))
+	}
+}

@@ -88,7 +88,7 @@ CREATE TABLE segments (
   audio_status  TEXT NOT NULL CHECK (audio_status IN ('pending','ready','failed')),
   audio_file    TEXT,                        -- file name under <data>/audio/
   audio_ms      INTEGER,                     -- duration, for the recording limit (D33)
-  audio_error   TEXT,                        -- last TTS error, shown to the author
+  audio_error   TEXT,                        -- last TTS error, shown to the admin (D190)
   audio_retries INTEGER NOT NULL DEFAULT 0,  -- automatic TTS retries so far (D94)
   UNIQUE (exercise_id, position)
 );

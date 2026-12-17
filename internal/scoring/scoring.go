@@ -61,6 +61,13 @@ type Word struct {
 // Words is the v1 scorer: it compares words (D6, D36).
 type Words struct{}
 
+// maxTranscriptWords is how many words of a transcript are scored (D190).
+// The alignment takes time and memory in proportion to the reference's
+// words times the transcript's, and the transcript comes from the STT
+// engine: this bounds both. A segment has about a hundred words at most;
+// past them, every word is an error anyway.
+const maxTranscriptWords = 1000
+
 // readers are the normalisations, by language (FR-SCO-07).
 var readers = map[string]func(word string) [][]string{
 	"en": englishReadings,
@@ -73,6 +80,9 @@ func (Words) Score(reference, transcript, language string) (Result, error) {
 	read, ok := readers[language]
 	if !ok {
 		return Result{}, ErrLanguage
+	}
+	if words := strings.Fields(transcript); len(words) > maxTranscriptWords {
+		transcript = strings.Join(words[:maxTranscriptWords], " ")
 	}
 	ref, hyp := newText(reference, read), newText(transcript, read)
 	if hyp.words == 0 {

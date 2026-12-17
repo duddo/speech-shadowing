@@ -156,7 +156,9 @@ func compose(sender, publicURL string, msg Message, now time.Time) []byte {
 	return b.Bytes()
 }
 
-var address = regexp.MustCompile(`[^\s<>@"':,;]+@[^\s<>@"':,;]+`)
+// address matches an email address in text. The local part may hold an
+// apostrophe, as in o'brien@example.org (D190); the domain can't.
+var address = regexp.MustCompile(`[^\s<>@":,;]+@[^\s<>@"':,;]+`)
 
 // Redact hides the email addresses in s, e.g. a server's reply, so it can
 // be logged (D93).
