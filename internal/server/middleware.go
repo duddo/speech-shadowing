@@ -1,7 +1,9 @@
 package server
 
 import (
+	"errors"
 	"log/slog"
+	"mime"
 	"net/http"
 	"net/url"
 	"path"
@@ -60,6 +62,46 @@ func sameOrigin(r *http.Request) bool {
 	}
 	origin, err := url.Parse(r.Header.Get("Origin"))
 	return err == nil && origin.Host != "" && origin.Host == r.Host
+}
+
+// formMax is the largest body of a request to a route that takes no file
+// (D188): far above the largest form, an exercise's description at its
+// longest, URL-encoded.
+const formMax = 1 << 20
+
+// limitBodies bounds the body of every request that changes state (D188).
+// A route in uploadRoutes takes a body up to the upload limit, which its
+// handler reads with readUpload. Any other route takes a URL-encoded form
+// of at most formMax, parsed here, before its handler: a multipart body is
+// refused, so no route but an upload one parses one, and none leaves a
+// temporary file. mux tells the route of a request.
+func (a *app) limitBodies(mux *http.ServeMux, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if _, pattern := mux.Handler(r); uploadRoutes[pattern] {
+			r.Body = http.MaxBytesReader(w, r.Body, a.settings.Get().Params.UploadMax()+multipartSlack)
+			next.ServeHTTP(w, r)
+			return
+		}
+		if media, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); strings.HasPrefix(media, "multipart/") {
+			http.Error(w, http.StatusText(http.StatusUnsupportedMediaType), http.StatusUnsupportedMediaType)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, formMax)
+		if err := r.ParseForm(); err != nil {
+			status := http.StatusBadRequest
+			var tooLarge *http.MaxBytesError
+			if errors.As(err, &tooLarge) {
+				status = http.StatusRequestEntityTooLarge
+			}
+			http.Error(w, http.StatusText(status), status)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // recoverPanics turns a panic in a handler into a 500 and a log line. It

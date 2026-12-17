@@ -131,6 +131,9 @@ func readUpload(w http.ResponseWriter, r *http.Request, field string, limit int6
 		}
 		return nil, err
 	}
+	// The form is in memory, within the limit; if a larger limit ever
+	// made it spill to disk, its files go as soon as the file is read.
+	defer r.MultipartForm.RemoveAll()
 	f, h, err := r.FormFile(field)
 	if err != nil {
 		return nil, err
