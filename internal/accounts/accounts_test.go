@@ -59,7 +59,7 @@ func TestSessionLifetime(t *testing.T) {
 
 	check := func(name string, now time.Time, wantRenewed bool, wantErr error) {
 		t.Helper()
-		acc, renewed, err := SessionAccount(ctx, db, token, now, lifetime)
+		acc, renewed, err := SessionAccount(ctx, db, token, now, lifetime, true)
 		if !errors.Is(err, wantErr) || renewed != wantRenewed {
 			t.Errorf("%s: renewed %v, err %v; want %v, %v", name, renewed, err, wantRenewed, wantErr)
 		}
@@ -73,7 +73,7 @@ func TestSessionLifetime(t *testing.T) {
 	check("after 30 days", t0.Add(lifetime+time.Hour), true, nil)
 	check("30 days after the last use", t0.Add(2*lifetime+2*time.Hour), false, ErrNoSession)
 
-	if _, _, err := SessionAccount(ctx, db, "unknown", t0, lifetime); !errors.Is(err, ErrNoSession) {
+	if _, _, err := SessionAccount(ctx, db, "unknown", t0, lifetime, true); !errors.Is(err, ErrNoSession) {
 		t.Errorf("unknown token: err %v, want ErrNoSession", err)
 	}
 
@@ -84,7 +84,7 @@ func TestSessionLifetime(t *testing.T) {
 	if err := EndSession(ctx, db, token); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := SessionAccount(ctx, db, token, t0, lifetime); !errors.Is(err, ErrNoSession) {
+	if _, _, err := SessionAccount(ctx, db, token, t0, lifetime, true); !errors.Is(err, ErrNoSession) {
 		t.Errorf("after EndSession: err %v, want ErrNoSession", err)
 	}
 }

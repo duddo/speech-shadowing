@@ -53,7 +53,7 @@ func TestSignInLink(t *testing.T) {
 	if err != nil || !acc.IsAdmin() || purpose != PurposeSignIn {
 		t.Fatalf("use: account %+v, purpose %q, err %v", acc, purpose, err)
 	}
-	if got, _, err := SessionAccount(ctx, db, session, t0.Add(time.Minute), lifetime); err != nil || got.ID != acc.ID {
+	if got, _, err := SessionAccount(ctx, db, session, t0.Add(time.Minute), lifetime, true); err != nil || got.ID != acc.ID {
 		t.Errorf("the new session: account %+v, err %v", got, err)
 	}
 	// Once only.

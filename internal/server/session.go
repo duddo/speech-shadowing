@@ -4,12 +4,29 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/duddo/speech-shadowing/internal/accounts"
 )
 
 // Account sessions and role checks (FR-ACC-09, 10; D121).
+
+// setCookie sets a cookie on the response, and makes the response one that
+// no cache stores: a cache could give the cookie, a session token, to
+// another client. Every cookie is written through it.
+func setCookie(w http.ResponseWriter, c *http.Cookie) {
+	http.SetCookie(w, c)
+	w.Header().Set("Cache-Control", "no-store")
+}
+
+// cookieFree reports whether the response to a request for path must
+// carry no cookie: static files and reference audio, which caches keep
+// and give to anyone. The middleware still finds the account and the
+// learner there, but renews and clears nothing.
+func cookieFree(path string) bool {
+	return strings.HasPrefix(path, "/static/") || strings.HasPrefix(path, "/audio/")
+}
 
 // sessionCookie holds the account session token (06.02, FR-ACC-09). It is
 // separate from the learner cookie.
@@ -18,7 +35,7 @@ const sessionCookie = "session"
 // setSessionCookie sets the session cookie, to last as long as the session
 // in the database.
 func setSessionCookie(w http.ResponseWriter, token string, lifetime time.Duration) {
-	http.SetCookie(w, &http.Cookie{
+	setCookie(w, &http.Cookie{
 		Name:     sessionCookie,
 		Value:    token,
 		Path:     "/",
@@ -30,7 +47,7 @@ func setSessionCookie(w http.ResponseWriter, token string, lifetime time.Duratio
 }
 
 func clearSessionCookie(w http.ResponseWriter) {
-	http.SetCookie(w, &http.Cookie{
+	setCookie(w, &http.Cookie{
 		Name:     sessionCookie,
 		Path:     "/",
 		MaxAge:   -1,
@@ -51,7 +68,8 @@ func signedIn(r *http.Request) (accounts.Account, bool) {
 // loadSession finds the account of the session cookie, if there is one, and
 // puts it in the request's context for signedIn. It renews the cookie
 // together with the session (D141). A cookie whose session is gone (expired,
-// signed out, account no longer active) is cleared.
+// signed out, account no longer active) is cleared. On a path of
+// cookieFree it neither renews nor clears.
 func (a *app) loadSession(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		c, err := r.Cookie(sessionCookie)
@@ -59,11 +77,14 @@ func (a *app) loadSession(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
+		write := !cookieFree(r.URL.Path)
 		lifetime := a.settings.Get().Params.SessionLifetime()
-		acc, renewed, err := accounts.SessionAccount(r.Context(), a.db, c.Value, time.Now(), lifetime)
+		acc, renewed, err := accounts.SessionAccount(r.Context(), a.db, c.Value, time.Now(), lifetime, write)
 		switch {
 		case errors.Is(err, accounts.ErrNoSession):
-			clearSessionCookie(w)
+			if write {
+				clearSessionCookie(w)
+			}
 		case err != nil:
 			a.serverError(w, r, err)
 			return

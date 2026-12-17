@@ -121,8 +121,9 @@ func NewSession(ctx context.Context, db DBTX, accountID int64, now time.Time, li
 // renewEvery: when renewed is true, the session lasts lifetime from now,
 // and the cookie must be set again with that lifetime. A session that would
 // last longer than lifetime, because the parameter was lowered, is
-// shortened the same way.
-func SessionAccount(ctx context.Context, db DBTX, token string, now time.Time, lifetime time.Duration) (acc Account, renewed bool, err error) {
+// shortened the same way. With renew false, nothing changes: for a
+// response that must not set a cookie.
+func SessionAccount(ctx context.Context, db DBTX, token string, now time.Time, lifetime time.Duration, renew bool) (acc Account, renewed bool, err error) {
 	var expiresAt int64
 	err = db.QueryRowContext(ctx, `
 		SELECT a.id, a.email, a.role, s.expires_at
@@ -134,6 +135,9 @@ func SessionAccount(ctx context.Context, db DBTX, token string, now time.Time, l
 	}
 	if err != nil {
 		return Account{}, false, err
+	}
+	if !renew {
+		return acc, false, nil
 	}
 	target := now.Add(lifetime)
 	expires := time.Unix(expiresAt, 0)
