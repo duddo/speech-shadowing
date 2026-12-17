@@ -57,9 +57,15 @@ type OpenAI struct {
 	client   *http.Client
 }
 
-// New returns the adapter, reading its settings from store.
+// New returns the adapter, reading its settings from store. Its client
+// doesn't follow redirects (D189): a 3xx is the reply, and fails as one. A
+// redirect would send the request, a learner's recording too, to an
+// address that isn't in the settings.
 func New(store *settings.Store, logger *slog.Logger) *OpenAI {
-	return &OpenAI{settings: store, logger: logger, client: &http.Client{}}
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}}
+	return &OpenAI{settings: store, logger: logger, client: client}
 }
 
 // Transcribe sends wav to the STT server's /v1/audio/transcriptions. The

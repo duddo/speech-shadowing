@@ -133,10 +133,11 @@ func TestSecurityHeaders(t *testing.T) {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		for name, want := range map[string]string{
-			"Content-Security-Policy": contentSecurityPolicy,
-			"Referrer-Policy":         "same-origin",
-			"X-Content-Type-Options":  "nosniff",
-			"X-Frame-Options":         "DENY",
+			"Content-Security-Policy":   contentSecurityPolicy,
+			"Referrer-Policy":           "same-origin",
+			"X-Content-Type-Options":    "nosniff",
+			"X-Frame-Options":           "DENY",
+			"Strict-Transport-Security": "max-age=31536000",
 		} {
 			if got := rec.Header().Get(name); got != want {
 				t.Errorf("GET %s: %s = %q, want %q", path, name, got, want)
@@ -153,19 +154,33 @@ func TestCheckOrigin(t *testing.T) {
 		method  string
 		headers map[string]string
 		status  int
+		host    string // example.com if ""
 	}{
-		{"GET needs no check", http.MethodGet, nil, http.StatusOK},
-		{"POST without headers", http.MethodPost, nil, http.StatusForbidden},
-		{"Sec-Fetch-Site same-origin", http.MethodPost, map[string]string{"Sec-Fetch-Site": "same-origin"}, http.StatusOK},
-		{"Sec-Fetch-Site same-site", http.MethodPost, map[string]string{"Sec-Fetch-Site": "same-site"}, http.StatusForbidden},
-		{"Sec-Fetch-Site cross-site", http.MethodPost, map[string]string{"Sec-Fetch-Site": "cross-site"}, http.StatusForbidden},
-		{"Origin equals Host", http.MethodPost, map[string]string{"Origin": "https://example.com"}, http.StatusOK},
-		{"Origin of another host", http.MethodPost, map[string]string{"Origin": "https://evil.example"}, http.StatusForbidden},
-		{"Origin with another port", http.MethodPost, map[string]string{"Origin": "https://example.com:8443"}, http.StatusForbidden},
-		{"Origin null", http.MethodPost, map[string]string{"Origin": "null"}, http.StatusForbidden},
+		{"GET needs no check", http.MethodGet, nil, http.StatusOK, ""},
+		{"POST without headers", http.MethodPost, nil, http.StatusForbidden, ""},
+		{"Sec-Fetch-Site same-origin", http.MethodPost, map[string]string{"Sec-Fetch-Site": "same-origin"}, http.StatusOK, ""},
+		{"Sec-Fetch-Site same-site", http.MethodPost, map[string]string{"Sec-Fetch-Site": "same-site"}, http.StatusForbidden, ""},
+		{"Sec-Fetch-Site cross-site", http.MethodPost, map[string]string{"Sec-Fetch-Site": "cross-site"}, http.StatusForbidden, ""},
+		{"Origin equals Host", http.MethodPost, map[string]string{"Origin": "https://example.com"}, http.StatusOK, ""},
+		{"Origin of another host", http.MethodPost, map[string]string{"Origin": "https://evil.example"}, http.StatusForbidden, ""},
+		{"Origin with another port", http.MethodPost, map[string]string{"Origin": "https://example.com:8443"}, http.StatusForbidden, ""},
+		{"Origin null", http.MethodPost, map[string]string{"Origin": "null"}, http.StatusForbidden, ""},
+		// D189: the browser's verdict decides; Origin must be HTTPS.
+		{"same-site with a matching Origin", http.MethodPost, map[string]string{"Sec-Fetch-Site": "same-site", "Origin": "https://example.com"}, http.StatusForbidden, ""},
+		{"same-site from plain HTTP", http.MethodPost, map[string]string{"Sec-Fetch-Site": "same-site", "Origin": "http://example.com"}, http.StatusForbidden, ""},
+		{"Origin over plain HTTP", http.MethodPost, map[string]string{"Origin": "http://example.com"}, http.StatusForbidden, ""},
+		{"Origin with a path", http.MethodPost, map[string]string{"Origin": "https://example.com/"}, http.StatusForbidden, ""},
+		{"localhost over HTTP", http.MethodPost, map[string]string{"Origin": "http://localhost:8080"}, http.StatusOK, "localhost:8080"},
+		{"127.0.0.1 over HTTP", http.MethodPost, map[string]string{"Origin": "http://127.0.0.1:8080"}, http.StatusOK, "127.0.0.1:8080"},
+		{"[::1] over HTTP", http.MethodPost, map[string]string{"Origin": "http://[::1]:8080"}, http.StatusOK, "[::1]:8080"},
+		{"localhost over HTTPS", http.MethodPost, map[string]string{"Origin": "https://localhost:8080"}, http.StatusOK, "localhost:8080"},
+		{"localhost, Origin of another port", http.MethodPost, map[string]string{"Origin": "http://localhost:9999"}, http.StatusForbidden, "localhost:8080"},
 	}
 	for _, tt := range tests {
 		r := httptest.NewRequest(tt.method, "https://example.com/lang", strings.NewReader(""))
+		if tt.host != "" {
+			r.Host = tt.host
+		}
 		for k, v := range tt.headers {
 			r.Header.Set(k, v)
 		}
