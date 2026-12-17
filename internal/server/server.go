@@ -38,6 +38,11 @@ const shutdownTimeout = 30 * time.Second
 // healthTimeout bounds the database check of /health.
 const healthTimeout = 5 * time.Second
 
+// readTimeout is how long a request, headers and body, may take to arrive
+// (D188). With no IdleTimeout, it is also how long an idle keep-alive
+// connection stays open.
+const readTimeout = 60 * time.Second
+
 // Config holds the start-up settings given on the command line (06.04).
 type Config struct {
 	Addr    string
@@ -79,6 +84,7 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 	srv := &http.Server{
 		Handler:           a.routes(),
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       readTimeout,
 		ErrorLog:          slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
 	}
 	logger.Info("listening", "addr", ln.Addr().String(), "version", cfg.Version, "data_dir", cfg.DataDir)
@@ -199,6 +205,16 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 	return a, nil
 }
 
+// The routes that take a file, a recording, as a multipart body (D188).
+const (
+	attemptRoute   = "POST /exercises/{id}/segments/{n}/attempts"
+	recordingRoute = "POST /author/exercises/{id}/segments/{sid}/recording"
+	sttTestRoute   = "POST /admin/settings/stt/test"
+)
+
+// uploadRoutes are the routes of limitBodies that may take a file.
+var uploadRoutes = map[string]bool{attemptRoute: true, recordingRoute: true, sttTestRoute: true}
+
 // routes returns the routes of 06.02 wrapped in the common middleware.
 func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
@@ -206,7 +222,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /exercises/{id}", a.exerciseStart)
 	mux.HandleFunc("POST /exercises/{id}/start", a.start)
 	mux.HandleFunc("GET /exercises/{id}/segments/{n}", a.practicePage)
-	mux.HandleFunc("POST /exercises/{id}/segments/{n}/attempts", a.attempt)
+	mux.HandleFunc(attemptRoute, a.attempt)
 	mux.HandleFunc("GET /exercises/{id}/summary", a.summary)
 	mux.HandleFunc("POST /lang", a.setLang)
 	mux.HandleFunc("POST /theme", a.setTheme)
@@ -223,7 +239,7 @@ func (a *app) routes() http.Handler {
 	mux.Handle("GET /admin/settings", a.requireAdmin(a.settingsPage))
 	mux.Handle("POST /admin/settings/{group}", a.requireAdmin(a.saveSettings))
 	mux.Handle("POST /admin/settings/smtp/test", a.requireAdmin(a.testEmail))
-	mux.Handle("POST /admin/settings/stt/test", a.requireAdmin(a.testSTT))
+	mux.Handle(sttTestRoute, a.requireAdmin(a.testSTT))
 	mux.Handle("POST /admin/settings/tts/test", a.requireAdmin(a.testTTS))
 	mux.Handle("POST /admin/settings/tts/regenerate-all", a.requireAdmin(a.regenerateAll))
 	mux.HandleFunc("GET /audio/{file}", a.audioFile)
@@ -243,7 +259,7 @@ func (a *app) routes() http.Handler {
 	author("POST /author/exercises/{id}/segments/{sid}", a.updateSegment)
 	author("POST /author/exercises/{id}/segments/{sid}/move", a.moveSegment)
 	author("POST /author/exercises/{id}/segments/{sid}/delete", a.deleteSegment)
-	author("POST /author/exercises/{id}/segments/{sid}/recording", a.uploadRecording)
+	author(recordingRoute, a.uploadRecording)
 	author("POST /author/exercises/{id}/segments/{sid}/use-tts", a.useTTS)
 	author("POST /author/exercises/{id}/segments/{sid}/retry-tts", a.retryTTS)
 	author("GET /author/exercises/{id}/segments/{sid}/status", a.segmentStatus)
@@ -251,7 +267,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("/", a.notFound) // everything else
 
 	return logRequests(a.logger, securityHeaders(recoverPanics(a.logger,
-		checkOrigin(a.setupGate(a.loadSession(a.loadLearner(mux)))))))
+		checkOrigin(a.limitBodies(mux, a.setupGate(a.loadSession(a.loadLearner(mux))))))))
 }
 
 // waitBackground waits for the emails being sent, until ctx ends.
