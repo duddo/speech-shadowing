@@ -4,8 +4,8 @@ import (
 	"errors"
 	"log/slog"
 	"mime"
+	"net"
 	"net/http"
-	"net/url"
 	"path"
 	"runtime/debug"
 	"strings"
@@ -37,6 +37,9 @@ func securityHeaders(next http.Handler) http.Handler {
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("X-Frame-Options", "DENY")
+		// Browsers keep to HTTPS for a year (D189); they ignore the header
+		// on a plain-HTTP response, such as in development.
+		h.Set("Strict-Transport-Security", "max-age=31536000")
 		next.ServeHTTP(w, r)
 	})
 }
@@ -54,14 +57,28 @@ func checkOrigin(next http.Handler) http.Handler {
 }
 
 // sameOrigin reports whether the browser says the request comes from this
-// site: Sec-Fetch-Site is same-origin, or the Origin host equals the Host.
-// A request with neither header is refused.
+// site (D189). If the browser sends Sec-Fetch-Site, its verdict decides:
+// only same-origin passes. Browsers without it (Safari 16.0–16.3, D148) are
+// checked by Origin, which must be this site over HTTPS: the app speaks
+// plain HTTP behind the edge, so it can't see the browser's scheme, but
+// people reach it only over HTTPS (NFR-SEC-01). HTTP is accepted only on
+// a loopback host, for development. A request with neither header is
+// refused.
 func sameOrigin(r *http.Request) bool {
-	if r.Header.Get("Sec-Fetch-Site") == "same-origin" {
-		return true
+	if site := r.Header.Get("Sec-Fetch-Site"); site != "" {
+		return site == "same-origin"
 	}
-	origin, err := url.Parse(r.Header.Get("Origin"))
-	return err == nil && origin.Host != "" && origin.Host == r.Host
+	origin := r.Header.Get("Origin")
+	return origin == "https://"+r.Host || (loopback(r.Host) && origin == "http://"+r.Host)
+}
+
+// loopback reports whether host, with or without a port, is this machine.
+func loopback(host string) bool {
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	ip := net.ParseIP(strings.Trim(host, "[]"))
+	return host == "localhost" || (ip != nil && ip.IsLoopback())
 }
 
 // formMax is the largest body of a request to a route that takes no file

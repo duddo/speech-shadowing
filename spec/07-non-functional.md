@@ -67,7 +67,8 @@ the v1 hardware (Intel N100, D67).
   and styles only from the site itself (no inline scripts);
   `Referrer-Policy: same-origin` (sign-in links carry tokens in the URL, D99,
   D148);
-  `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`.
+  `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`;
+  `Strict-Transport-Security: max-age=31536000` (D189).
   Watch out (D138): the policy must allow `media-src 'self' blob:`, or the
   learner can't play back their own recording (FR-PRA-13); it also allows
   `media-src data:`, for the admin's voice test (D174); and htmx and the

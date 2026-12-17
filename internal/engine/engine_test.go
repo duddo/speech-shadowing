@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -225,5 +226,30 @@ func TestTimeout(t *testing.T) {
 	_, _, err := e.post(context.Background(), 50*time.Millisecond, srv.URL, "", "text/plain", nil, 100)
 	if err == nil || err.Error() != "no reply within 50ms" {
 		t.Errorf("error %v; want no reply within 50ms", err)
+	}
+}
+
+// TestNoRedirects checks that a redirect from an engine is an error, and
+// that the request never reaches the redirect's target (D189).
+func TestNoRedirects(t *testing.T) {
+	var reached atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reached.Add(1)
+	}))
+	defer target.Close()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL+r.URL.Path, http.StatusTemporaryRedirect)
+	}))
+	defer srv.Close()
+	e := newEngine(t, srv.URL)
+	ctx := context.Background()
+	if _, err := e.Transcribe(ctx, wav(16000, false, false), "en"); err == nil || !strings.Contains(err.Error(), "307") {
+		t.Errorf("Transcribe: error %v, want the 307", err)
+	}
+	if _, err := e.Speak(ctx, "en-GB-f", "Hello."); err == nil || !strings.Contains(err.Error(), "307") {
+		t.Errorf("Speak: error %v, want the 307", err)
+	}
+	if n := reached.Load(); n > 0 {
+		t.Errorf("the redirect's target got %d requests", n)
 	}
 }
