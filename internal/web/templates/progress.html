@@ -1,0 +1,60 @@
+{{/* My progress (S5, FR-PRG): the exercises practised, the latest first.
+   .Data: a progressData. Every exercise and sentence is on the page,
+   expanded with <details>, with no further request (06.02). Content that
+   still exists shows its current title and text (D112); deleted content its
+   copy, marked "no longer available" (FR-PRG-06). */}}
+{{define "title"}}{{t "progress.title"}} – {{end}}
+{{define "main"}}
+<div class="narrow">
+<h1>{{t "progress.title"}}</h1>
+{{- with .Data.Exercises}}
+<ul class="entries progress">
+  {{- range $ex := .}}
+  <li>
+    <h2>
+      {{- if .Published}}<a href="/exercises/{{.ID}}">{{.Title}}</a>
+      {{- else}}{{.Title}}{{end -}}
+    </h2>
+    <p class="meta">
+      {{- if .Deleted}}
+      <span class="status status-gone">{{t "progress.deleted"}}</span>
+      {{- else}}
+      {{- if not .Published}}
+      <span class="status status-draft">{{t "progress.unavailable"}}</span>
+      {{- end}}
+      {{- if .Total}}
+      <span>{{template "score" .Shown}} · {{t "learner.attempted" "done" .Attempted "total" .Total}}</span>
+      {{- end}}
+      {{- end}}
+    </p>
+    <details class="progress-sentences">
+      <summary>{{t "progress.sentences"}}</summary>
+      <ul>
+        {{- range .Segments}}
+        <li>
+          <details>
+            <summary>
+              <span{{with $ex.Language}} lang="{{.}}"{{end}}>{{.Text}}</span>
+              {{template "score" .Shown}}
+              <span class="hint">{{if eq (len .Attempts) 1}}{{t "progress.attempts.one"}}{{else}}{{t "progress.attempts" "count" (len .Attempts)}}{{end}}</span>
+              {{- if .Deleted}} <span class="status status-gone">{{t "progress.deleted"}}</span>{{end}}
+            </summary>
+            <ol class="progress-attempts">
+              {{- range .Attempts}}
+              <li><time datetime="{{.At.UTC.Format "2006-01-02T15:04:05Z"}}">{{datetime .At}}</time> {{template "score" .Shown}}</li>
+              {{- end}}
+            </ol>
+          </details>
+        </li>
+        {{- end}}
+      </ul>
+    </details>
+  </li>
+  {{- end}}
+</ul>
+{{- else}}
+<p>{{t "progress.empty"}}</p>
+<p><a class="button" href="/">{{t "summary.back"}}</a></p>
+{{- end}}
+</div>
+{{end}}

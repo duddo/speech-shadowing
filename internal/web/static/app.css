@@ -455,6 +455,8 @@ main > p, main > form, .narrow { max-width: 40rem; }
 .status { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 2px; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
 .status-draft { background: var(--highlight); color: var(--on-highlight); }
 .status-published { border: 1.5px solid var(--frame); }
+/* Content a learner practised that no longer exists (FR-PRG-06). */
+.status-gone { border: 1.5px dashed var(--pencil); color: var(--pencil); }
 
 /* ---- Tables ------------------------------------------------------------ */
 
@@ -573,6 +575,19 @@ td a { font-weight: 700; }
 .summary-list > li::before { content: counter(sentence); color: var(--biro); font-weight: 700; }
 .not-attempted { color: var(--pencil); font-size: 0.9rem; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+/* ---- My progress (S5) and profile (S6) ---------------------------------- */
+
+/* Each exercise expands to its sentences, each sentence to its attempts. */
+.progress-sentences { margin-top: 0.5rem; }
+.progress-sentences > summary { font-weight: 700; color: var(--biro); }
+.progress-sentences > ul { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.progress-sentences > ul > li { padding: 0.5rem 0; border-top: 1px solid var(--rule); }
+.progress-sentences li summary { display: list-item; }
+.progress-sentences li summary > * { margin-right: 0.4rem; }
+.progress-attempts { margin: 0.5rem 0 0; padding-left: 1.5rem; color: var(--pencil); font-size: 0.94rem; }
+.progress-attempts li { padding: 0.15rem 0; }
+.progress-attempts time { margin-right: 0.5rem; font-variant-numeric: tabular-nums; }
 
 /* ---- Exercise editor (S11, S12) ----------------------------------------- */
 

@@ -180,7 +180,7 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 		return nil, err
 	}
 	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth",
-		"author", "exercise-new", "exercise", "start", "practice", "summary")
+		"author", "exercise-new", "exercise", "start", "practice", "summary", "progress", "profile", "forget")
 	if err != nil {
 		return nil, err
 	}
@@ -227,6 +227,11 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /exercises/{id}/segments/{n}", a.practicePage)
 	mux.HandleFunc(attemptRoute, a.attempt)
 	mux.HandleFunc("GET /exercises/{id}/summary", a.summary)
+	mux.Handle("GET /progress", a.requireLearner(a.progressPage))
+	mux.Handle("GET /me", a.requireLearner(a.profile))
+	mux.Handle("POST /me/nickname", a.requireLearner(a.setNickname))
+	mux.Handle("GET /me/forget", a.requireLearner(a.forgetPage))
+	mux.Handle("POST /me/forget", a.requireLearner(a.forget))
 	mux.HandleFunc("POST /lang", a.setLang)
 	mux.HandleFunc("POST /theme", a.setTheme)
 	mux.HandleFunc("GET /health", health(a.logger, a.db))
