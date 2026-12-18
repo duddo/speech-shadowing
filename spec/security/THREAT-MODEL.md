@@ -25,10 +25,12 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
   audio. Trusted for: its own exercises, shown to every visitor once published; nothing else (D20).
 - P5 External services: the speech engines, the SMTP server, the edge. Control: their replies
   (transcript text, audio bytes, SMTP replies) and the headers the edge adds. Trusted for: honest
-  replies (assumed); the engines run on servers the operator controls (D153).
+  content (transcripts, audio); the engines run on servers the operator controls (D153). Not
+  trusted for the size or shape of a reply: the app bounds what it reads and decodes, and follows
+  no redirect (D187, D189, D190).
 - P6 Admin: the one admin account, created at the setup URL. Controls: every setting (public URL,
   SMTP host and credentials, engine endpoints and API keys, parameters) and every exercise. Trusted
-  for: everything in the app, also where it connects to (05). In v1 the admin is the operator (assumed).
+  for: everything in the app, also where it connects to (05). In v1 the admin is the operator.
 - P7 Operator: has a shell on the server: reads the log (setup URL), runs `admin-login`, chooses
   flags, edge and engines. Maintainers who push tags publish releases. Trusted for: everything (D76).
 
@@ -49,13 +51,13 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
 ## Wanted
 - W1 A visitor or learner gets an author's or the admin's session without that account's link: a
   guessable or reusable token, a used, expired or revoked link or session that still works, a
-  setup URL that works after setup. Where: S2. Why: the admin holds every secret (assumed).
+  setup URL that works after setup. Where: S2. Why: the admin holds every secret.
 - W2 An author reads or changes another author's exercise or draft, a visitor sees a draft, or a
   non-admin reaches an admin action. Where: S1, S3, S4. Why: NFR-SEC-06, D20.
 - W3 An uploaded file makes the server read a file outside `tmp/`, fetch a URL, write outside
   the data directory or run a command, through ffmpeg or the upload path, and the result reaches
   the uploader, for example as published reference audio. Where: S1, S3, S4. Why: uploads are
-  the only complex input a learner controls (assumed).
+  the only complex input a learner controls.
 - W4 A privacy promise is broken: a learner recording or transcript is stored, logged, left
   behind after an error, or sent anywhere but the configured STT engine; a log line holds an IP
   address, nickname, email or token; a reply, its status or its timing tells whether an email has
@@ -67,10 +69,10 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
   Where: S5. Why: NFR-SEC-03, D83.
 - W7 One request, or a small fixed number, from a visitor or learner stops the app for everyone
   for good: a transcription slot never freed, a temporary file never deleted, a read with no
-  size limit, a panic that ends the process. Where: S1, S5. Why: one instance for all (assumed).
+  size limit, a panic that ends the process. Where: S1, S5. Why: one instance for all.
 - W8 A pull request from a fork gets a write token or a secret, or the release or the installer
   accepts a file that is not the one built from the tagged commit. Where: S6. Why: operators run
-  the result as root (assumed).
+  the result as root.
 
 ## Not wanted
 - N1 Getting around the per-IP sign-in limit with a forged `CF-Connecting-IP`, when the app's
@@ -94,13 +96,13 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
 
 ## Validation
 - V1 A finding names the request (method, path, fields), the principal that sends it, and the
-  path in the code from the handler to the operation that does the harm (assumed).
+  path in the code from the handler to the operation that does the harm.
 - V2 A permission finding names the route and the check that is missing or wrong on it:
-  `requireAccount`, `requireAdmin`, `ownExercise`, `ownSegment` or `visibleExercise` (assumed).
+  `requireAccount`, `requireAdmin`, `ownExercise`, `ownSegment` or `visibleExercise`.
 - V3 A denial of service counts only if a visitor or learner causes it with one request or a
-  small fixed number, and N2 does not cover it (assumed).
+  small fixed number, and N2 does not cover it.
 - V4 A finding that depends on the edge, the proxy or the operator's set-up says so as a
-  condition. It does not guess what Cloudflare adds or removes (assumed).
+  condition. It does not guess what Cloudflare adds or removes.
 - V5 The project's tests are `go test ./...`; the permission tests are in `internal/server/`
   (`auth_test.go`, `author_test.go`, NFR-MNT-02). The audio tests need ffmpeg.
 
@@ -118,8 +120,10 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
     the admin. Enforced: `internal/server/catalogue.go` `visibleExercise`.
   - I2 An attempt needs a `learner` cookie whose token hash is in the database. Enforced:
     `internal/server/practice.go` `practiceSegment`, `internal/server/learner.go` `loadLearner`.
-  - I3 An upload's body is limited before it is parsed, and a larger file is refused. Enforced:
-    `internal/server/engines.go` `readUpload`.
+  - I3 Every request body is limited before it is parsed: an upload route's to the upload limit,
+    any other route's to 1 MB, URL-encoded only, so no route but an upload one parses a multipart
+    body (D188). A larger file is refused. Enforced: `internal/server/middleware.go`
+    `limitBodies`, `internal/server/engines.go` `readUpload`.
   - I4 A learner recording exists only in memory and in files with random names in `tmp/`, which
     are deleted before the call returns, also on errors. Enforced: `internal/audio/audio.go`
     `Recording`, `tempFile`.
@@ -127,6 +131,12 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
     `internal/server/practice.go` `attempt`, `internal/server/slots.go` `acquire`.
   - I6 The `return` field redirects only to a path on this site. Enforced:
     `internal/server/lang.go` `localPath`.
+  - I7 ffmpeg decodes at most the input's max length plus 1 s, counted in samples, reads only
+    local files in the formats the app gets (WebM, Ogg, MP4, WAV), and its log is kept only in
+    part; input past the cap is refused (D187). Enforced: `internal/audio/audio.go`
+    `decodeInput`, `capFilter`, `run`.
+  - I8 Scoring reads at most 1000 words of a transcript (D190). Enforced:
+    `internal/scoring/scoring.go` `Score`.
 - sinks: the ffmpeg process, the request to the STT engine, rows in `attempts`, files in `tmp/`
 
 ### S2 Sign-in, sessions and setup
@@ -145,13 +155,15 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
   - I3 A session is accepted only before its expiry and while its account is active. Enforced:
     `internal/accounts/accounts.go` `SessionAccount`.
   - I4 Sign-out deletes the session on the server, and signing in with a link ends the session
-    the browser had. Enforced: `internal/server/session.go` `signOut`,
-    `internal/server/signin.go` `useLink`.
-  - I5 `POST /sign-in` gives the same reply whether or not the email has an account, and sends
-    the email after the reply. Enforced: `internal/server/signin.go` `requestLink`,
-    `sendInBackground`.
-  - I6 Sign-in requests are limited per IP address and per email, per hour. Enforced:
-    `internal/server/signin.go` `requestLink`, `internal/server/ratelimit.go` `allow`.
+    the browser had. Using a recovery link ends every session of the admin (D190). Enforced:
+    `internal/server/session.go` `signOut`, `internal/server/signin.go` `useLink`,
+    `internal/accounts/links.go` `UseLink`.
+  - I5 `POST /sign-in` gives the same reply whether or not the email has an account, taking at
+    least 300 ms either way (D190), and sends the email after the reply. Enforced:
+    `internal/server/signin.go` `requestLink`, `sendInBackground`.
+  - I6 Sign-in requests are limited per IP address and per email, per hour; an IPv6 address
+    counts by its /64 (D190). Enforced: `internal/server/signin.go` `requestLink`,
+    `internal/server/ratelimit.go` `allow`, `ipKey`.
   - I7 The setup URL works only while no admin exists, with the secret of this start, compared
     in constant time; a second admin can't be created. Enforced: `internal/server/setup.go`
     `validSetupSecret`, `internal/accounts/accounts.go` `CreateAdmin`.
@@ -173,7 +185,11 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
     `internal/exercises/exercises.go` `GetSegment`, `changeSegment`.
   - I4 Only a draft can be changed. Enforced: `internal/exercises/exercises.go` `draftVoice`.
   - I5 `/audio/{file}` serves only names of the form the app creates (32 hex digits and `.mp3`)
-    from the audio folder. Enforced: `internal/server/author.go` `audioName`, `audioFile`.
+    from the audio folder, and its replies never carry a cookie. Enforced:
+    `internal/server/author.go` `audioName`, `audioFile`, `internal/server/session.go`
+    `cookieFree`.
+  - I6 Why TTS failed (the engine's address, its reply) is shown only to the admin; an author
+    sees only that it failed (D190). Enforced: `internal/server/author.go` `editorData`.
 - sinks: rows in `exercises` and `segments`, the ffmpeg process, files in `audio/` served to
   every visitor, text sent to the TTS engine
 
@@ -189,8 +205,8 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
     `routes`, `internal/server/session.go` `requireAdmin`.
   - I2 A URL in the settings is `http` or `https` with a host, and no user, query or fragment.
     Enforced: `internal/server/settings.go` `parseURL`.
-  - I3 An engine's reply is read up to a size limit, within the external timeout. Enforced:
-    `internal/engine/engine.go` `post`.
+  - I3 An engine's reply is read up to a size limit, within the external timeout, and a redirect
+    is never followed (D189). Enforced: `internal/engine/engine.go` `New`, `post`.
 - sinks: HTTP requests to the configured endpoints with the API key, the SMTP connection with
   the password, the settings rows, the `data:` URL of the TTS test (`template.URL`)
 
@@ -201,18 +217,28 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
 - reached by: P1, P2, P4, P6
 - input: every header, cookie and path; the values that templates and scripts show
 - invariants:
-  - I1 A request that is not GET or HEAD is refused unless `Sec-Fetch-Site` is `same-origin` or
-    the `Origin` host equals `Host`. Enforced: `internal/server/middleware.go` `checkOrigin`,
-    `sameOrigin`.
+  - I1 A request that is not GET or HEAD is refused unless the browser says it comes from this
+    site: `Sec-Fetch-Site` is `same-origin` when present; when absent, `Origin` is `https://` plus
+    `Host`, or `http://` plus `Host` on a loopback host (D189). Enforced:
+    `internal/server/middleware.go` `checkOrigin`, `sameOrigin`.
   - I2 Every response carries the content security policy (scripts and styles only from the
-    site), `Referrer-Policy: same-origin`, `X-Content-Type-Options: nosniff` and
-    `X-Frame-Options: DENY`. Enforced: `internal/server/middleware.go` `securityHeaders`.
+    site), `Referrer-Policy: same-origin`, `X-Content-Type-Options: nosniff`,
+    `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000` (D189). Enforced:
+    `internal/server/middleware.go` `securityHeaders`.
   - I3 Until setup is finished, every route but the setup URL, static files and `/health` shows
     "setup in progress". Enforced: `internal/server/setup.go` `setupGate`.
   - I4 HTML comes only from `html/template`, rendered into a buffer first. Enforced:
     `internal/server/server.go` `parsePages`, `execute`.
   - I5 The data directory and its folders are created with mode 0700. Enforced:
     `internal/server/server.go` `Run`, `internal/server/datadir.go` `prepareDataDir`.
+  - I6 No cache stores a response that carries a cookie: every cookie is written with
+    `Cache-Control: no-store`, and `/static/` and `/audio/`, which caches keep, never write one
+    (the middleware finds the account and the learner there, but renews and clears nothing).
+    Pages are `no-store` for an account and `private, no-cache` for anyone else. Enforced:
+    `internal/server/session.go` `setCookie`, `cookieFree`, `internal/server/server.go`
+    `execute`.
+  - I7 A request, headers and body, must arrive within 60 s (D188). Enforced:
+    `internal/server/server.go` `Run`.
 - sinks: HTML output, cookies, log lines
 
 ### S6 Release and install
@@ -222,8 +248,9 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
 - invariants:
   - I1 CI on pull requests has a read-only token and no secrets. Enforced:
     `.github/workflows/ci.yml` `permissions`.
-  - I2 A release is built only from a pushed `v*` tag, after vet and tests. Enforced:
-    `.github/workflows/release.yml`.
+  - I2 A release is built only from a pushed `v*` tag on a commit of a branch of this repository,
+    after vet and tests; every action is pinned to a commit id (D190), and only the owner may
+    push `v*` tags (a tag ruleset on GitHub). Enforced: `.github/workflows/release.yml`.
   - I3 The installer downloads only over HTTPS from the repository's releases and checks each
     file against the release's `SHA256SUMS`. Enforced: `deploy/install.sh` `fetch`, `download`.
   - I4 The service runs as its own user with umask 0077 and write access only to its data
@@ -242,9 +269,11 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
   `internal/server/session.go` `setSessionCookie`, `internal/server/learner.go`
   `setLearnerCookie`, `internal/server/lang.go` `setLang`, `internal/server/theme.go` `setTheme`.
 - G3 Logs hold no IP address, nickname, email or token: request lines are method, path, status
-  and duration, with the secret part of `/auth/` and `/setup/` paths hidden. Enforced:
+  and duration, with the secret part of `/auth/` and `/setup/` paths hidden; an email in a
+  server's reply is replaced, also one with an apostrophe (D190). Enforced:
   `internal/server/middleware.go` `logRequests`, `redactPath`, `recoverPanics`,
   `internal/email/email.go` `Redact`.
-- G4 Every call to ffmpeg, an engine or the SMTP server has the external timeout (D118).
+- G4 Every call to ffmpeg, an engine or the SMTP server has the external timeout (D118), and a
+  request to the app must arrive within the read timeout (D188).
   Enforced: `internal/audio/audio.go` `run`, `internal/engine/engine.go` `post`,
   `internal/email/email.go` `Send`.
