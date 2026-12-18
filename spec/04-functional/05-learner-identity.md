@@ -30,8 +30,8 @@ Covers journeys L1, L5, L6 (D8, D11, D22, D29, D42, D46).
   D135). Leading and trailing spaces are removed, and inner runs of spaces
   become one. The form says "Don't use your real name" (D155).
 - **FR-LRN-08**: A new nickname is rejected if it contains a word from the
-  English or Italian offensive-word lists (D29). Matching ignores case and
-  common letter swaps (e.g. "0" for "o").
+  English or Italian offensive-word lists (D29), as a whole word (D191).
+  Matching ignores case and common letter swaps (e.g. "0" for "o").
 - **FR-LRN-09**: Nicknames are unique, ignoring case (D44). A taken nickname
   is rejected with "already in use".
 

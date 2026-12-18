@@ -1,0 +1,19 @@
+{{/* Forget me (S7, FR-LRN-10): what will be deleted, confirmed on its own
+   page, not in a browser dialog. */}}
+{{define "title"}}{{t "forget.title"}} – {{end}}
+{{define "main"}}
+<div class="narrow">
+<h1>{{t "forget.title"}}</h1>
+<p>{{t "forget.intro"}}</p>
+<ul>
+  <li>{{t "forget.nickname"}}</li>
+  <li>{{t "forget.progress"}}</li>
+  <li>{{t "forget.cookie"}}</li>
+</ul>
+<p>{{t "forget.final"}}</p>
+<form method="post" action="/me/forget" class="actions">
+  <button class="danger">{{t "forget.submit"}}</button>
+  <a class="button secondary" href="/me">{{t "forget.cancel"}}</a>
+</form>
+</div>
+{{end}}
