@@ -34,8 +34,10 @@ them. v1 should not make them harder to add later.
 | BSD support | FreeBSD/OpenBSD builds, an rc.d service script, and install-script support (ffmpeg from ports/pkg). | D102 |
 | More engine adapters | Protocols other than the OpenAI-compatible API, e.g. Kyutai TTS. | D63 |
 | GPU engines | Larger models (e.g. Kyutai TTS) on a GPU host. | D67 |
+| TTS on several servers | A voice served by more than one TTS server, with the jobs shared among them, e.g. to the one with a free slot; a server that fails is skipped until it answers again. Today each voice has one endpoint, and TTS jobs run one at a time (D117). | D117 |
 | Reassign exercises | The admin assigns an exercise to another author, revoked ones included. | D55 |
 | Formatted emails | HTML emails with colours and formatting, keeping the plain-text version as the alternative part. | D159 |
 | Errors in the admin panel | The admin panel shows recent errors worth acting on, e.g. emails that failed to send (D172), so the admin needn't read the server logs. Same rules as the logs: no IP addresses, nicknames or emails (D93). | D172 |
+| Log analyser | A small command-line tool with a text interface (TUI), run on the server, to look back over the app's logs for a chosen period: errors and warnings grouped and counted, requests by route and status, the durations of transcriptions and TTS jobs as averages and slowest cases (NFR-PERF-05), trends day by day. Following new lines as they come is secondary. The logs already hold no personal data (D93). | — |
 | Donations | A plain link to Ko-fi or a similar service, on the About page or in the footer, aimed at adults (parents, teachers). No third-party widget or script (NFR-PRIV-03, NFR-SEC-05); no prompts in the practice flow (D9). Tax treatment still open (O4). | D150 |
 | MCP server for exercise creation | An author creates and edits their exercises from an AI assistant through the Model Context Protocol: create an exercise, add segments, publish. Needs a token per author and the same ownership checks as the editor (D20). | — |
