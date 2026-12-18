@@ -67,3 +67,4 @@ One file per section; this index tracks structure and progress.
 
 - `decisions.md`: decision log (Dx) and open issues (Ox).
 - `adr/`: architecture decision records, for choices with real alternatives.
+- `security/`: security analysis, not requirements. `THREAT-MODEL.md` (threats and mitigations) and `AUDIT-REPORT.md` (audit findings).
