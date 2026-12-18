@@ -114,10 +114,42 @@ type Attempt struct {
 // History returns a learner's progress (FR-PRG-01…06): every exercise they
 // attempted, the most recently practised first.
 func History(ctx context.Context, db *sql.DB, learnerID int64) ([]ExerciseHistory, error) {
-	// Each attempt with what still exists of its exercise and segment: a
-	// NULL reference is deleted content (D77). The latest come first, so
-	// exercises appear in the order of their latest attempt.
-	rows, err := db.QueryContext(ctx, `SELECT a.exercise_id, a.exercise_title, a.segment_id, a.segment_text,
+	rows, err := attemptRows(ctx, db, learnerID)
+	if err != nil {
+		return nil, err
+	}
+	// The rows come latest first, so exercises are created in the order of
+	// their latest attempt.
+	var exercises groups[exerciseGroup]
+	for _, r := range rows {
+		exercises.get(r.exerciseKey(), func() *exerciseGroup { return newExerciseGroup(r) }).add(r)
+	}
+	list := make([]ExerciseHistory, len(exercises.list))
+	for i, g := range exercises.list {
+		list[i] = g.history()
+	}
+	return list, nil
+}
+
+// attemptRow is an attempt with what still exists of its exercise and
+// segment. A NULL reference is deleted content (D77): its current fields
+// are then empty, and its copies are what is left.
+type attemptRow struct {
+	exerciseID, segmentID   sql.NullInt64
+	copiedTitle, copiedText string
+	score                   float64
+	at                      int64
+
+	title, language string
+	published       bool
+	total           int // the exercise's current segments
+	text            string
+	position        int
+}
+
+// attemptRows returns a learner's attempts, the latest first.
+func attemptRows(ctx context.Context, db *sql.DB, learnerID int64) ([]attemptRow, error) {
+	rows, err := db.QueryContext(ctx, `SELECT a.exercise_id, a.segment_id, a.exercise_title, a.segment_text,
 			a.score, a.created_at,
 			coalesce(e.title, ''), coalesce(e.language, ''), coalesce(e.status = 'published', 0),
 			(SELECT count(*) FROM segments n WHERE n.exercise_id = a.exercise_id),
@@ -131,104 +163,125 @@ func History(ctx context.Context, db *sql.DB, learnerID int64) ([]ExerciseHistor
 		return nil, err
 	}
 	defer rows.Close()
-
-	// The groups (D111): an exercise by its ID, or by the copied title once
-	// deleted; a segment, within its exercise, by its ID, or by the copied
-	// text once deleted.
-	type groupKey struct {
-		id   int64
-		copy string // when id is 0
-	}
-	type segGroup struct {
-		SegmentHistory
-		position int   // 0 once deleted
-		first    int64 // the first attempt, to order deleted segments
-	}
-	type exGroup struct {
-		ExerciseHistory
-		segs  []*segGroup
-		byKey map[groupKey]*segGroup
-	}
-	var groups []*exGroup
-	byKey := map[groupKey]*exGroup{}
+	var list []attemptRow
 	for rows.Next() {
-		var (
-			exID, segID             sql.NullInt64
-			copiedTitle, copiedText string
-			score                   float64
-			at                      int64
-			title, language, text   string
-			published               bool
-			total, position         int
-		)
-		if err := rows.Scan(&exID, &copiedTitle, &segID, &copiedText, &score, &at,
-			&title, &language, &published, &total, &text, &position); err != nil {
+		var r attemptRow
+		if err := rows.Scan(&r.exerciseID, &r.segmentID, &r.copiedTitle, &r.copiedText, &r.score, &r.at,
+			&r.title, &r.language, &r.published, &r.total, &r.text, &r.position); err != nil {
 			return nil, err
 		}
-
-		exKey := groupKey{exID.Int64, ""}
-		if !exID.Valid {
-			exKey.copy = copiedTitle
-		}
-		ex := byKey[exKey]
-		if ex == nil {
-			ex = &exGroup{byKey: map[groupKey]*segGroup{}}
-			ex.Title = copiedTitle
-			if exID.Valid {
-				ex.ID, ex.Title, ex.Language, ex.Published, ex.Total = exID.Int64, title, language, published, total
-			}
-			byKey[exKey] = ex
-			groups = append(groups, ex)
-		}
-
-		segKey := groupKey{segID.Int64, ""}
-		if !segID.Valid {
-			segKey.copy = copiedText
-		}
-		seg := ex.byKey[segKey]
-		if seg == nil {
-			seg = &segGroup{SegmentHistory: SegmentHistory{Text: copiedText, Deleted: true}}
-			if segID.Valid {
-				seg.Text, seg.Deleted, seg.position = text, false, position
-			}
-			ex.byKey[segKey] = seg
-			ex.segs = append(ex.segs, seg)
-		}
-		seg.Attempts = append(seg.Attempts, Attempt{At: time.Unix(at, 0), Score: score})
-		seg.Best = max(seg.Best, score)
-		seg.first = at // latest first: the last one seen is the first attempt
+		list = append(list, r)
 	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
+	return list, rows.Err()
+}
 
-	list := make([]ExerciseHistory, 0, len(groups))
-	for _, ex := range groups {
-		// Current segments by position, then deleted ones by first attempt.
-		slices.SortStableFunc(ex.segs, func(a, b *segGroup) int {
-			if a.Deleted != b.Deleted {
-				if a.Deleted {
-					return 1
-				}
-				return -1
-			}
-			if !a.Deleted {
-				return cmp.Compare(a.position, b.position)
-			}
-			return cmp.Compare(a.first, b.first)
-		})
-		var sum float64
-		for _, s := range ex.segs {
-			ex.Segments = append(ex.Segments, s.SegmentHistory)
-			if !s.Deleted {
-				sum += s.Best
-				ex.Attempted++
-			}
-		}
-		if ex.Total > 0 {
-			ex.Score = sum / float64(ex.Total)
-		}
-		list = append(list, ex.ExerciseHistory)
+// groupKey names a group of attempts (D111): content that exists by its
+// ID, deleted content by its copy.
+type groupKey struct {
+	id   int64
+	copy string // when id is 0
+}
+
+func (r attemptRow) exerciseKey() groupKey {
+	if r.exerciseID.Valid {
+		return groupKey{id: r.exerciseID.Int64}
 	}
-	return list, nil
+	return groupKey{copy: r.copiedTitle}
+}
+
+func (r attemptRow) segmentKey() groupKey {
+	if r.segmentID.Valid {
+		return groupKey{id: r.segmentID.Int64}
+	}
+	return groupKey{copy: r.copiedText}
+}
+
+// groups holds groups by key, in the order they were created.
+type groups[G any] struct {
+	byKey map[groupKey]*G
+	list  []*G
+}
+
+// get returns the group of key, created with create if it is new.
+func (gs *groups[G]) get(key groupKey, create func() *G) *G {
+	if g, ok := gs.byKey[key]; ok {
+		return g
+	}
+	if gs.byKey == nil {
+		gs.byKey = map[groupKey]*G{}
+	}
+	g := create()
+	gs.byKey[key] = g
+	gs.list = append(gs.list, g)
+	return g
+}
+
+// exerciseGroup is an exercise of My progress being filled with its
+// attempts.
+type exerciseGroup struct {
+	ExerciseHistory
+	segments groups[segmentGroup]
+}
+
+type segmentGroup struct {
+	SegmentHistory
+	position int // 0 once deleted
+}
+
+// newExerciseGroup starts the group of r's exercise: its current title
+// (D112), or the copy once deleted.
+func newExerciseGroup(r attemptRow) *exerciseGroup {
+	if !r.exerciseID.Valid {
+		return &exerciseGroup{ExerciseHistory: ExerciseHistory{Title: r.copiedTitle}}
+	}
+	return &exerciseGroup{ExerciseHistory: ExerciseHistory{ID: r.exerciseID.Int64, Title: r.title,
+		Language: r.language, Published: r.published, Total: r.total}}
+}
+
+// add adds an attempt to its segment's group.
+func (g *exerciseGroup) add(r attemptRow) {
+	s := g.segments.get(r.segmentKey(), func() *segmentGroup {
+		if !r.segmentID.Valid {
+			return &segmentGroup{SegmentHistory: SegmentHistory{Text: r.copiedText, Deleted: true}}
+		}
+		return &segmentGroup{SegmentHistory: SegmentHistory{Text: r.text}, position: r.position}
+	})
+	s.Attempts = append(s.Attempts, Attempt{At: time.Unix(r.at, 0), Score: r.score})
+	s.Best = max(s.Best, r.score)
+}
+
+// history returns the exercise with its segments in order, and its score
+// over the current ones (FR-CAT-04, FR-PRG-06).
+func (g *exerciseGroup) history() ExerciseHistory {
+	slices.SortFunc(g.segments.list, segmentOrder)
+	var sum float64
+	for _, s := range g.segments.list {
+		g.Segments = append(g.Segments, s.SegmentHistory)
+		if !s.Deleted {
+			sum += s.Best
+			g.Attempted++
+		}
+	}
+	if g.Total > 0 {
+		g.Score = sum / float64(g.Total)
+	}
+	return g.ExerciseHistory
+}
+
+// segmentOrder puts the current segments first, by position, then the
+// deleted ones by their first attempt: the closest to their old order.
+func segmentOrder(a, b *segmentGroup) int {
+	if a.Deleted != b.Deleted {
+		if a.Deleted {
+			return 1
+		}
+		return -1
+	}
+	return cmp.Or(cmp.Compare(a.position, b.position), a.firstAttempt().Compare(b.firstAttempt()))
+}
+
+// firstAttempt is the time of the segment's first attempt: the last, as
+// they are the latest first.
+func (s *segmentGroup) firstAttempt() time.Time {
+	return s.Attempts[len(s.Attempts)-1].At
 }
