@@ -34,7 +34,8 @@ baseline (D82).
 - **Setup mode**: until setup is finished, every route except the setup URL,
   static files and `/health` returns the "setup in progress" page
   (FR-ACC-15, D143).
-- In the tables: **L** = needs a learner cookie, **A** = needs an author or
+- In the tables: **L** = needs a learner cookie (without one: a page
+  redirects to `/`, an action gets `403`, D192), **A** = needs an author or
   admin session, **AD** = admin only, **—** = public. **L/A**: a learner; on a
   draft, also the author or admin session (preview, D49, D130). Preview
   attempts are scored but not stored.

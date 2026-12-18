@@ -1,0 +1,41 @@
+{{/* Profile (S6): the nickname with its form (FR-LRN-07…09), and the
+   "forget me" link (FR-LRN-10). .Data: a profileData. With htmx the form
+   comes back alone (the "nickname-form" block), and after a change the
+   header's nickname with it ("nickname-saved"). */}}
+{{define "title"}}{{t "profile.title"}} – {{end}}
+{{define "main"}}
+<div class="narrow">
+<h1>{{t "profile.title"}}</h1>
+{{- template "nickname-form" .}}
+<h2>{{t "forget.title"}}</h2>
+<p>{{t "profile.forget.intro"}}</p>
+<p><a href="/me/forget">{{t "profile.forget.link"}}</a></p>
+</div>
+{{end}}
+
+{{define "nickname-form"}}
+{{- with .Data}}
+<form id="nickname-form" method="post" action="/me/nickname"
+  hx-post="/me/nickname" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button">
+  {{- if .Saved}}
+  <p role="status">{{t "profile.saved"}}</p>
+  {{- end}}
+  <label>
+    {{t "profile.nickname"}}
+    <input name="nickname" value="{{.Nickname}}" maxlength="{{.Max}}" required autocomplete="off" spellcheck="false"
+      aria-describedby="nickname-hint{{if .ErrorKey}} err-nickname{{end}}"
+      {{- if .ErrorKey}} aria-invalid="true"{{end}}>
+    <small id="nickname-hint">{{t "profile.nickname.hint" "min" .Min "max" .Max}}</small>
+    {{- if .ErrorKey}}
+    <small id="err-nickname">{{t .ErrorKey "min" .Min "max" .Max}}</small>
+    {{- end}}
+  </label>
+  <button>{{t "profile.save"}}</button>
+</form>
+{{- end}}
+{{- end}}
+
+{{define "nickname-saved"}}
+{{- template "nickname-form" .}}
+<span hx-swap-oob="innerHTML:.nav-nickname">{{.Data.Nickname}}</span>
+{{- end}}
