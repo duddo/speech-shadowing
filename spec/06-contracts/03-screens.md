@@ -8,7 +8,7 @@ text is translated (FR-I18N).
 ## Common layout
 
 - **Header**: logo and app name (link to home, D196); "My progress" once a learner exists,
-  shown as a chart icon and the learner's nickname (D195, D201); "My exercises" and "Sign out" for a signed-in
+  shown as a medal icon and the learner's nickname (D195, D201); "My exercises" and "Sign out" for a signed-in
   account, plus "Admin" for the admin; "Sign in", for teachers, for anyone
   not signed in (D171, D180); the language switch (IT / EN); the theme switch,
   light or dark (D184). On a phone the links and the theme switch fold into a
