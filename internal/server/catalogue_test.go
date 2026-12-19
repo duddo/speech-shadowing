@@ -89,11 +89,11 @@ func TestStart(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// With the cookie: the nickname in the header, no cookie line, and
+	// With the cookie: My progress in the header, no cookie line, and
 	// Start creates no other learner.
 	body = visit(h, http.MethodGet, page, cookie).Body.String()
-	if !strings.Contains(body, nickname) || strings.Contains(body, "using a cookie") {
-		t.Errorf("the exercise page for learner %s: want the nickname and no cookie line:\n%s", nickname, body)
+	if !strings.Contains(body, `<a href="/me">My progress</a>`) || strings.Contains(body, "using a cookie") {
+		t.Errorf("the exercise page for learner %s: want My progress and no cookie line:\n%s", nickname, body)
 	}
 	if rec := visit(h, http.MethodPost, page+"/start", cookie); rec.Code != http.StatusSeeOther {
 		t.Errorf("Start again: status %d, want 303", rec.Code)

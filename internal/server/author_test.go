@@ -43,11 +43,11 @@ func (fakeAudio) Reference(_ context.Context, src []byte, synthetic bool, longes
 // Recording "converts" a learner take: "silence" has no speech, "short"
 // 0.2 s of it, "long" lasts 40 s, "huge" goes past the decoding cap,
 // "broken" isn't audio; anything else lasts 2 s, 1.5 s of it speech. The
-// cap must be the one of a segment of 2 s: 3 times its length, plus 1 s
-// (D187).
+// cap must be the one of a segment of 2 s: 3 times its length, rounded
+// up to 10 s (D199), plus 1 s (D187).
 func (fakeAudio) Recording(_ context.Context, src []byte, longest time.Duration) (audio.Recording, error) {
-	if longest != 7*time.Second {
-		return audio.Recording{}, fmt.Errorf("cap %v, want 7s", longest)
+	if longest != 11*time.Second {
+		return audio.Recording{}, fmt.Errorf("cap %v, want 11s", longest)
 	}
 	switch string(src) {
 	case "silence":

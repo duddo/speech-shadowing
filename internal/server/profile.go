@@ -8,9 +8,8 @@ import (
 	"github.com/duddo/speech-shadowing/internal/progress"
 )
 
-// A learner's own pages (L in 06.02): My progress (S5, FR-PRG), the
-// profile with the nickname (S6, FR-LRN-07…09) and "forget me" (S7,
-// FR-LRN-10).
+// A learner's own pages (L in 06.02): My progress, with the nickname
+// (S5, FR-PRG, FR-LRN-07…09, D195), and "forget me" (S7, FR-LRN-10).
 
 // requireLearner lets only a learner through (L in 06.02). Without one, a
 // page goes to the home page and an action gets 403 (D192).
@@ -28,8 +27,10 @@ func (a *app) requireLearner(h func(http.ResponseWriter, *http.Request, learners
 	})
 }
 
-// progressData is what My progress shows (S5).
+// progressData is what My progress shows (S5): the nickname form, then
+// the exercises practised.
 type progressData struct {
+	profileData
 	Exercises []exerciseProgress
 }
 
@@ -50,15 +51,27 @@ type attemptView struct {
 	Shown percent
 }
 
-// progressPage shows My progress (FR-PRG-01…06): every exercise is listed
-// at once, and expanded with <details>, with no further request (06.02).
+// progressPage shows My progress (S5, FR-PRG-01…06): the nickname form,
+// then every exercise at once, expanded with <details>, with no further
+// request (06.02).
 func (a *app) progressPage(w http.ResponseWriter, r *http.Request, l learners.Learner) {
+	a.renderProgress(w, r, http.StatusOK, l, a.profileData(l.Nickname, "", r.URL.Query().Get("saved") == "1"))
+}
+
+// oldProgress sends the old address of My progress to the new one (D195).
+func oldProgress(w http.ResponseWriter, r *http.Request) {
+	http.Redirect(w, r, "/me", http.StatusMovedPermanently)
+}
+
+// renderProgress shows My progress with the nickname form in the state
+// given.
+func (a *app) renderProgress(w http.ResponseWriter, r *http.Request, status int, l learners.Learner, form profileData) {
 	history, err := progress.History(r.Context(), a.db, l.ID)
 	if err != nil {
 		a.serverError(w, r, err)
 		return
 	}
-	var d progressData
+	d := progressData{profileData: form}
 	for _, ex := range history {
 		ev := exerciseProgress{ExerciseHistory: ex, Shown: a.percent(ex.Score)}
 		for _, s := range ex.Segments {
@@ -70,10 +83,10 @@ func (a *app) progressPage(w http.ResponseWriter, r *http.Request, l learners.Le
 		}
 		d.Exercises = append(d.Exercises, ev)
 	}
-	a.render(w, r, http.StatusOK, "progress", d)
+	a.render(w, r, status, "progress", d)
 }
 
-// profileData is what the profile shows (S6).
+// profileData is what the nickname form shows (S5).
 type profileData struct {
 	Nickname string // as typed, when refused; else the current one
 	ErrorKey string // message key: why the nickname was refused
@@ -81,17 +94,12 @@ type profileData struct {
 	Min, Max int    // the nickname's length limits (FR-LRN-07)
 }
 
-// profile shows the nickname with its form, and the "forget me" link (S6).
-func (a *app) profile(w http.ResponseWriter, r *http.Request, l learners.Learner) {
-	a.render(w, r, http.StatusOK, "profile", a.profileData(l.Nickname, "", r.URL.Query().Get("saved") == "1"))
-}
-
 func (a *app) profileData(nickname, errorKey string, saved bool) profileData {
 	p := a.settings.Get().Params
 	return profileData{Nickname: nickname, ErrorKey: errorKey, Saved: saved, Min: p.NicknameMin(), Max: p.NicknameMax()}
 }
 
-// nicknameErrors maps why a nickname was refused to its message (S6).
+// nicknameErrors maps why a nickname was refused to its message (S5).
 var nicknameErrors = map[error]string{
 	learners.ErrNicknameCharacters: "profile.error.characters",
 	learners.ErrNicknameLength:     "profile.error.length",
@@ -100,9 +108,8 @@ var nicknameErrors = map[error]string{
 }
 
 // setNickname changes the nickname (FR-LRN-07…09). htmx gets the form
-// back, with the new nickname or the error, and the header's nickname
-// changes with it; without htmx, a change goes back to the profile, and an
-// error shows the page again.
+// back, with the new nickname or the error; without htmx, a change goes
+// back to My progress, and an error shows the page again.
 func (a *app) setNickname(w http.ResponseWriter, r *http.Request, l learners.Learner) {
 	p := a.settings.Get().Params
 	nickname, err := learners.SetNickname(r.Context(), a.db, l.ID, r.PostFormValue("nickname"), p.NicknameMin(), p.NicknameMax())
@@ -110,9 +117,9 @@ func (a *app) setNickname(w http.ResponseWriter, r *http.Request, l learners.Lea
 	switch {
 	case key != "":
 		if isHTMX(r) {
-			a.renderFragment(w, r, http.StatusBadRequest, "profile", "nickname-form", a.profileData(nickname, key, false))
+			a.renderFragment(w, r, http.StatusBadRequest, "progress", "nickname-form", a.profileData(nickname, key, false))
 		} else {
-			a.render(w, r, http.StatusBadRequest, "profile", a.profileData(nickname, key, false))
+			a.renderProgress(w, r, http.StatusBadRequest, l, a.profileData(nickname, key, false))
 		}
 	case errors.Is(err, learners.ErrNotFound): // forgotten meanwhile
 		clearLearnerCookie(w)
@@ -120,9 +127,7 @@ func (a *app) setNickname(w http.ResponseWriter, r *http.Request, l learners.Lea
 	case err != nil:
 		a.serverError(w, r, err)
 	case isHTMX(r):
-		// The header still shows the old nickname: the fragment replaces
-		// it too, out of band.
-		a.renderFragment(w, r, http.StatusOK, "profile", "nickname-saved", a.profileData(nickname, "", true))
+		a.renderFragment(w, r, http.StatusOK, "progress", "nickname-form", a.profileData(nickname, "", true))
 	default:
 		http.Redirect(w, r, "/me?saved=1", http.StatusSeeOther)
 	}

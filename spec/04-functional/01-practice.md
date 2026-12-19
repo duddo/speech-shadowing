@@ -35,7 +35,8 @@ Covers journey L3.
   Browsers don't ask again once it is denied, so there is no button (D34,
   D137).
 - **FR-PRA-08**: A recording must stop automatically at 3× the reference audio
-  length, but never before 5 s (D33, D133).
+  length, but never before 5 s, rounded up to the next multiple of 5 s: e.g.
+  10 s, 15 s, 20 s (D33, D133, D199).
 - **FR-PRA-09**: A recording shorter than 0.5 s, or silent, must not be
   submitted; the learner is told to try again. The server checks the same
   limits after converting the recording: it rejects one longer than the limit

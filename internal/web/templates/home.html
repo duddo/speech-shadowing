@@ -34,7 +34,7 @@
       <p class="meta">
         <span>{{template "sentences" .Segments}}</span>
         {{- if .Attempted}}
-        <span>{{template "score" .Shown}} · {{t "learner.attempted" "done" .Attempted "total" .Segments}}</span>
+        <span>{{t "learner.attempted" "done" .Attempted "total" .Segments}} {{template "score" .Shown}}</span>
         {{- end}}
       </p>
     </li>

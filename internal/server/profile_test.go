@@ -27,7 +27,7 @@ func learnerForm(h http.Handler, path string, learner *http.Cookie, form url.Val
 // page and the actions are refused (D192).
 func TestLearnerPagesNeedLearner(t *testing.T) {
 	h := newHandler(t)
-	for _, path := range []string{"/progress", "/me", "/me/forget"} {
+	for _, path := range []string{"/me", "/me/forget"} {
 		rec := visit(h, http.MethodGet, path)
 		if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/" {
 			t.Errorf("GET %s: status %d, Location %q; want 303 to /", path, rec.Code, rec.Header().Get("Location"))
@@ -40,13 +40,22 @@ func TestLearnerPagesNeedLearner(t *testing.T) {
 	}
 }
 
+// TestOldProgressAddress: /progress, My progress's old address, goes to
+// /me (D195).
+func TestOldProgressAddress(t *testing.T) {
+	rec := visit(newHandler(t), http.MethodGet, "/progress")
+	if rec.Code != http.StatusMovedPermanently || rec.Header().Get("Location") != "/me" {
+		t.Errorf("status %d, Location %q; want 301 to /me", rec.Code, rec.Header().Get("Location"))
+	}
+}
+
 // TestProgressPage checks My progress (S5): the exercise score, the
 // labels of unpublished and deleted exercises, and a link only to what
 // can be practised (FR-PRG-04…06).
 func TestProgressPage(t *testing.T) {
 	a, h, stt, _ := newPracticeApp(t)
 	learner := startLearner(t, h, practiceExercise(t, a.db, true, "Hello."))
-	if body := visit(h, http.MethodGet, "/progress", learner).Body.String(); !strings.Contains(body, "You haven&#39;t practised any exercise yet.") {
+	if body := visit(h, http.MethodGet, "/me", learner).Body.String(); !strings.Contains(body, "You haven&#39;t practised any exercise yet.") {
 		t.Errorf("no attempts: the page lacks the empty state:\n%s", body)
 	}
 
@@ -67,7 +76,7 @@ func TestProgressPage(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rec := visit(h, http.MethodGet, "/progress", learner)
+	rec := visit(h, http.MethodGet, "/me", learner)
 	body := rec.Body.String()
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d", rec.Code)
@@ -98,7 +107,7 @@ func TestProgressPage(t *testing.T) {
 	}
 }
 
-// TestChangeNickname checks the nickname form (S6, FR-LRN-07…09): its
+// TestChangeNickname checks the nickname form (S5, FR-LRN-07…09): its
 // errors, and the change, with htmx and without.
 func TestChangeNickname(t *testing.T) {
 	a, h, _, _ := newPracticeApp(t)
@@ -110,7 +119,7 @@ func TestChangeNickname(t *testing.T) {
 	}
 
 	if body := visit(h, http.MethodGet, "/me", learner).Body.String(); !strings.Contains(body, "Don&#39;t use your real name.") {
-		t.Errorf("the profile lacks the real-name hint (D155):\n%s", body)
+		t.Errorf("My progress lacks the real-name hint (D155):\n%s", body)
 	}
 	for _, tt := range []struct {
 		nickname, message string
@@ -135,17 +144,16 @@ func TestChangeNickname(t *testing.T) {
 
 	rec := learnerForm(h, "/me/nickname", learner, url.Values{"nickname": {"  Sky   Walker "}}, true)
 	body := rec.Body.String()
-	if rec.Code != http.StatusOK || !strings.Contains(body, `value="Sky Walker"`) ||
-		!strings.Contains(body, `<span hx-swap-oob="innerHTML:.nav-nickname">Sky Walker</span>`) {
-		t.Errorf("htmx change: status %d; want the form and the header's nickname:\n%s", rec.Code, body)
+	if rec.Code != http.StatusOK || !strings.Contains(body, `value="Sky Walker"`) || !strings.Contains(body, "Nickname saved.") {
+		t.Errorf("htmx change: status %d; want the form with the new nickname:\n%s", rec.Code, body)
 	}
 	rec = learnerForm(h, "/me/nickname", learner, url.Values{"nickname": {"Moon Walker"}}, false)
 	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/me?saved=1" {
 		t.Errorf("change: status %d, Location %q; want 303 to /me?saved=1", rec.Code, rec.Header().Get("Location"))
 	}
 	body = visit(h, http.MethodGet, "/me?saved=1", learner).Body.String()
-	if !strings.Contains(body, `<span class="nav-nickname">Moon Walker</span>`) || !strings.Contains(body, "Nickname saved.") {
-		t.Errorf("after the change, the profile lacks the new nickname or \"saved\":\n%s", body)
+	if !strings.Contains(body, `value="Moon Walker"`) || !strings.Contains(body, "Nickname saved.") {
+		t.Errorf("after the change, My progress lacks the new nickname or \"saved\":\n%s", body)
 	}
 }
 
@@ -180,7 +188,7 @@ func TestForgetMe(t *testing.T) {
 		t.Errorf("left: %d learners, %d attempts; want none", learners, attempts(t, a.db))
 	}
 	// The old cookie is now a visitor's: My progress goes home.
-	if rec := visit(h, http.MethodGet, "/progress", learner); rec.Code != http.StatusSeeOther {
+	if rec := visit(h, http.MethodGet, "/me", learner); rec.Code != http.StatusSeeOther {
 		t.Errorf("My progress with the old cookie: status %d, want 303", rec.Code)
 	}
 }

@@ -1,12 +1,15 @@
-{{/* My progress (S5, FR-PRG): the exercises practised, the latest first.
-   .Data: a progressData. Every exercise and sentence is on the page,
-   expanded with <details>, with no further request (06.02). Content that
-   still exists shows its current title and text (D112); deleted content its
-   copy, marked "no longer available" (FR-PRG-06). */}}
+{{/* My progress (S5, D195): the nickname with its form (FR-LRN-07…09),
+   the exercises practised, the latest first (FR-PRG), and the "forget me"
+   link (FR-LRN-10). .Data: a progressData. Every exercise and sentence is
+   on the page, expanded with <details>, with no further request (06.02).
+   Content that still exists shows its current title and text (D112);
+   deleted content its copy, marked "no longer available" (FR-PRG-06). With
+   htmx the nickname form comes back alone (the "nickname-form" block). */}}
 {{define "title"}}{{t "progress.title"}} – {{end}}
 {{define "main"}}
 <div class="narrow">
 <h1>{{t "progress.title"}}</h1>
+{{- template "nickname-form" .}}
 {{- with .Data.Exercises}}
 <ul class="entries progress">
   {{- range $ex := .}}
@@ -23,7 +26,7 @@
       <span class="status status-draft">{{t "progress.unavailable"}}</span>
       {{- end}}
       {{- if .Total}}
-      <span>{{template "score" .Shown}} · {{t "learner.attempted" "done" .Attempted "total" .Total}}</span>
+      <span>{{t "learner.attempted" "done" .Attempted "total" .Total}} {{template "score" .Shown}}</span>
       {{- end}}
       {{- end}}
     </p>
@@ -56,5 +59,30 @@
 <p>{{t "progress.empty"}}</p>
 <p><a class="button" href="/">{{t "summary.back"}}</a></p>
 {{- end}}
+<h2>{{t "forget.title"}}</h2>
+<p>{{t "profile.forget.intro"}}</p>
+<p><a href="/me/forget">{{t "profile.forget.link"}}</a></p>
 </div>
 {{end}}
+
+{{define "nickname-form"}}
+{{- with .Data}}
+<form id="nickname-form" method="post" action="/me/nickname"
+  hx-post="/me/nickname" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button">
+  {{- if .Saved}}
+  <p role="status">{{t "profile.saved"}}</p>
+  {{- end}}
+  <label>
+    {{t "profile.nickname"}}
+    <input name="nickname" value="{{.Nickname}}" maxlength="{{.Max}}" required autocomplete="off" spellcheck="false"
+      aria-describedby="nickname-hint{{if .ErrorKey}} err-nickname{{end}}"
+      {{- if .ErrorKey}} aria-invalid="true"{{end}}>
+    <small id="nickname-hint">{{t "profile.nickname.hint" "min" .Min "max" .Max}}</small>
+    {{- if .ErrorKey}}
+    <small id="err-nickname">{{t .ErrorKey "min" .Min "max" .Max}}</small>
+    {{- end}}
+  </label>
+  <button>{{t "profile.save"}}</button>
+</form>
+{{- end}}
+{{- end}}

@@ -1,6 +1,5 @@
 # Speech Shadowing
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fspeechshadowing.eu&label=speechshadowing.eu)](https://speechshadowing.eu)
 [![CI](https://github.com/duddo/speech-shadowing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/duddo/speech-shadowing/actions/workflows/ci.yml?query=branch%3Amain)
 [![Release](https://img.shields.io/github/v/release/duddo/speech-shadowing)](https://github.com/duddo/speech-shadowing/releases/latest)
 [![Licence](https://img.shields.io/github/license/duddo/speech-shadowing)](LICENSE)

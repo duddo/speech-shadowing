@@ -32,8 +32,8 @@ baseline (D82).
   fragments of `400`, `422`, `429` and `503`, or the learner is stuck on
   "Scoring…" and forms never show their errors.
 - **Setup mode**: until setup is finished, every route except the setup URL,
-  static files and `/health` returns the "setup in progress" page
-  (FR-ACC-15, D143).
+  static files, `/robots.txt` and `/health` returns the "setup in progress"
+  page (FR-ACC-15, D143, D198).
 - In the tables: **L** = needs a learner cookie (without one: a page
   redirects to `/`, an action gets `403`, D192), **A** = needs an author or
   admin session, **AD** = admin only, **—** = public. **L/A**: a learner; on a
@@ -50,8 +50,8 @@ baseline (D82).
 | GET | `/exercises/{id}/segments/{n}` | L/A | Practice view of segment at position `n` (FR-PRA, D84). Without a learner: redirect to the exercise page. |
 | POST | `/exercises/{id}/segments/{n}/attempts` | L/A | Multipart upload, field `audio`. Returns the result fragment: score and word diff (FR-SCO, D106). `422` if too short or silent (FR-PRA-09, D132) or nothing recognised (D38). |
 | GET | `/exercises/{id}/summary` | L/A | Summary: best score per segment (FR-PRA-15). |
-| GET | `/progress` | L | My progress (FR-PRG). Expand and collapse with `<details>`, no extra requests. |
-| GET | `/me` | L | Profile: nickname, "forget me". |
+| GET | `/progress` | — | Old address of My progress: `301` to `/me` (D195). |
+| GET | `/me` | L | My progress (FR-PRG): nickname, progress, "forget me" (D195). Expand and collapse with `<details>`, no extra requests. |
 | POST | `/me/nickname` | L | Change nickname (FR-LRN). Returns the nickname fragment, or errors. |
 | GET | `/me/forget` | L | Confirmation page for "forget me". |
 | POST | `/me/forget` | L | Deletes the learner (FR-LRN-10), clears the cookie, redirects to `/`. |
@@ -60,7 +60,8 @@ baseline (D82).
 | GET | `/about` | — | About page: privacy notes, contacts, author (D86, D157). |
 | GET | `/terms` | — | Author terms (D156). |
 | GET | `/audio/{file}` | — | Reference audio (MP3). Cached forever: file names change when audio changes. |
-| GET | `/static/{path}` | — | CSS, JavaScript, images, embedded in the executable. |
+| GET | `/static/{path}` | — | CSS, JavaScript, images, embedded in the executable. Pages link them as `?v=<hash of the content>`: that URL is cached for a year, any other is revalidated with its ETag (D197). |
+| GET | `/robots.txt` | — | What crawlers may index; no AI training (D198). Also before setup. |
 | GET | `/health` | — | `200 OK` when the app and the database work. For monitoring. |
 
 ## Sign-in

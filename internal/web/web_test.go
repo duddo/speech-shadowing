@@ -14,6 +14,10 @@ import (
 // "author.error.busy" or "voice.en-GB-f".
 var keyLiteral = regexp.MustCompile(`"([a-z_]+(?:\.[a-z0-9_-]+)+)"`)
 
+// staticCall is a template's call of "static" with a file name, e.g.
+// {{static "practice.js"}}: a file, not a message key.
+var staticCall = regexp.MustCompile(`\{\{static "[^"]*"\}\}`)
+
 // TestMessageKeys checks that every message key the app's Go code and its
 // templates name exists in the default language's file. A mistyped key
 // would otherwise fail only when its page, or its branch of a page,
@@ -38,6 +42,7 @@ func TestMessageKeys(t *testing.T) {
 
 	checked := 0
 	check := func(file, text string) {
+		text = staticCall.ReplaceAllString(text, "")
 		for _, m := range keyLiteral.FindAllStringSubmatch(text, -1) {
 			key := m[1]
 			if !prefixes[strings.SplitN(key, ".", 2)[0]] {

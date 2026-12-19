@@ -20,6 +20,7 @@ them. v1 should not make them harder to add later.
 | Exercise versioning | Link scores to the version of a segment they were earned on. | D18 |
 | Hide reference text | Listening-only practice. | D31 |
 | Jump to any segment | Free navigation instead of previous/next. | D24 |
+| Resume an exercise | Pick up where the learner left off: on the exercise page, next to "Start exercise", a "Resume from sentence N" button that opens the sentence after the last one attempted. The stored attempts already tell which sentences were practised (FR-PRG), so no new data is needed. | — |
 | Third-party sign-in | E.g. Google. Rejected for now to avoid lock-in. | D12 |
 | Stricter magic link | B: the link signs in only the browser that requested it. C: the link approves the waiting browser from any device (needs polling and a matching code). | D54 |
 | More than one admin | Grant and revoke the admin role. | D56 |

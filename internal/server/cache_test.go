@@ -54,7 +54,7 @@ func TestCookieFreePaths(t *testing.T) {
 
 	dueForRenewal(t, a.db)
 	before := renewals(t, a.db)
-	for _, path := range []string{"/static/app.css", "/audio/" + audio} {
+	for _, path := range []string{"/static/app.css", "/robots.txt", "/audio/" + audio} {
 		for _, cookies := range [][]*http.Cookie{{session, learner}, unknown} {
 			rec := visit(h, http.MethodGet, path, cookies...)
 			if rec.Code != http.StatusOK || len(rec.Result().Cookies()) > 0 {

@@ -181,7 +181,7 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 		return nil, err
 	}
 	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth",
-		"author", "exercise-new", "exercise", "start", "practice", "summary", "progress", "profile", "forget",
+		"author", "exercise-new", "exercise", "start", "practice", "summary", "progress", "forget",
 		"about", "terms")
 	if err != nil {
 		return nil, err
@@ -229,8 +229,8 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /exercises/{id}/segments/{n}", a.practicePage)
 	mux.HandleFunc(attemptRoute, a.attempt)
 	mux.HandleFunc("GET /exercises/{id}/summary", a.summary)
-	mux.Handle("GET /progress", a.requireLearner(a.progressPage))
-	mux.Handle("GET /me", a.requireLearner(a.profile))
+	mux.HandleFunc("GET /progress", oldProgress)
+	mux.Handle("GET /me", a.requireLearner(a.progressPage))
 	mux.Handle("POST /me/nickname", a.requireLearner(a.setNickname))
 	mux.Handle("GET /me/forget", a.requireLearner(a.forgetPage))
 	mux.Handle("POST /me/forget", a.requireLearner(a.forget))
@@ -240,6 +240,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /theme", a.setTheme)
 	mux.HandleFunc("GET /health", health(a.logger, a.db))
 	mux.Handle("GET /static/", http.StripPrefix("/static", staticFiles()))
+	mux.HandleFunc("GET /robots.txt", robots)
 
 	mux.HandleFunc("GET /setup/{secret}", a.setupPage)
 	mux.HandleFunc("POST /setup/{secret}", a.createAdmin)
@@ -314,21 +315,9 @@ func health(logger *slog.Logger, db *sql.DB) http.HandlerFunc {
 	}
 }
 
-// staticFiles serves the embedded static files, without directory listings.
-func staticFiles() http.Handler {
-	files := http.FileServerFS(web.Static)
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasSuffix(r.URL.Path, "/") {
-			http.NotFound(w, r)
-			return
-		}
-		files.ServeHTTP(w, r)
-	})
-}
-
 // pages holds every page's template, parsed once per UI language, each
-// with that language's template functions: t, date, datetime, decimal, and
-// hasPrefix. A page of contentPages also gets its text in that language,
+// with that language's template functions: t, date, datetime, decimal,
+// hasPrefix and static. A page of contentPages also gets its text in that language,
 // as the "content" template.
 type pages struct {
 	byLang map[string]map[string]*template.Template // language code → page name → template
@@ -349,6 +338,7 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 			"datetime":  lang.DateTime,
 			"decimal":   lang.Decimal,
 			"hasPrefix": strings.HasPrefix,
+			"static":    staticURL,
 		}
 		p.byLang[lang.Code] = map[string]*template.Template{}
 		for _, name := range names {

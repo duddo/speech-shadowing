@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The logo (D196): a sound wave casting its shadow on the floor. The
+       header draws the same shapes inline ("logo" in partials.html), with
+       the theme's colours. Here the colours follow the device's theme, for
+       the browser tab. -->
+  <style>
+    .wave { stroke: #2340b0; }
+    .shadow { stroke: #b9c6e6; }
+    @media (prefers-color-scheme: dark) {
+      .wave { stroke: #8fa8ff; }
+      .shadow { stroke: #3d4b6e; }
+    }
+  </style>
+  <g stroke-width="5" stroke-linecap="round">
+    <g class="shadow" transform="matrix(1 0 -0.55 0.25 18.3 47.5)">
+      <path d="M8 22v8M16 16v20M24 9v34M32 15v22M40 6v40M48 12v28M56 20v12"/>
+    </g>
+    <g class="wave">
+      <path d="M8 22v8M16 16v20M24 9v34M32 15v22M40 6v40M48 12v28M56 20v12"/>
+    </g>
+  </g>
+</svg>

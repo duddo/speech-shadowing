@@ -71,8 +71,8 @@
 <template id="take-no-mic">{{template "take-no-mic" $}}</template>
 <template id="take-unsupported">{{template "take-unsupported" $}}</template>
 {{- end}}
-<script type="module" src="/static/player.js"></script>
-<script type="module" src="/static/practice.js"></script>
+<script type="module" src="{{static "player.js"}}"></script>
+<script type="module" src="{{static "practice.js"}}"></script>
 {{end}}
 
 {{define "record-button"}}<button type="button" data-record>{{template "icon-mic"}}<span>{{t .}}</span></button>{{end}}
