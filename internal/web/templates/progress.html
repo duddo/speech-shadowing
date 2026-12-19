@@ -26,7 +26,7 @@
       <span class="status status-draft">{{t "progress.unavailable"}}</span>
       {{- end}}
       {{- if .Total}}
-      <span>{{template "score" .Shown}} · {{t "learner.attempted" "done" .Attempted "total" .Total}}</span>
+      <span>{{t "learner.attempted" "done" .Attempted "total" .Total}} {{template "score" .Shown}}</span>
       {{- end}}
       {{- end}}
     </p>
