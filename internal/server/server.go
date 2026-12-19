@@ -21,6 +21,7 @@ import (
 
 	"github.com/duddo/speech-shadowing/internal/accounts"
 	"github.com/duddo/speech-shadowing/internal/audio"
+	"github.com/duddo/speech-shadowing/internal/cleanup"
 	"github.com/duddo/speech-shadowing/internal/database"
 	"github.com/duddo/speech-shadowing/internal/email"
 	"github.com/duddo/speech-shadowing/internal/engine"
@@ -100,6 +101,19 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 	defer func() {
 		stopQueue()
 		<-queueDone
+	}()
+
+	// The daily cleanup (05, D113, D202) runs until the server stops.
+	cleanupCtx, stopCleanup := context.WithCancel(context.Background())
+	cleanupDone := make(chan struct{})
+	go func() {
+		job := cleanup.Job{DB: a.db, Settings: a.settings, AudioDir: a.audioDir, TmpDir: a.tmpDir, Logger: a.logger}
+		job.Run(cleanupCtx)
+		close(cleanupDone)
+	}()
+	defer func() {
+		stopCleanup()
+		<-cleanupDone
 	}()
 
 	served := make(chan error, 1)

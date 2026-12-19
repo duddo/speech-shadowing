@@ -473,6 +473,12 @@ nicknames or emails.
 | Container | `podman logs speech-shadowing` |
 | Compose | `podman compose logs app` |
 
+Every night at 03:00, server time, a cleanup deletes learners inactive for
+longer than the parameter (12 months by default), expired sign-in links and
+sessions, temporary files left behind, and reference audio no exercise uses
+any more. Files are deleted only once they are more than a day old. The log
+then shows a `cleanup done` line with how many of each it deleted.
+
 `/health` answers `200 OK` when the app and its database work, `503`
 otherwise. For monitoring:
 
