@@ -240,6 +240,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /theme", a.setTheme)
 	mux.HandleFunc("GET /health", health(a.logger, a.db))
 	mux.Handle("GET /static/", http.StripPrefix("/static", staticFiles()))
+	mux.HandleFunc("GET /robots.txt", robots)
 
 	mux.HandleFunc("GET /setup/{secret}", a.setupPage)
 	mux.HandleFunc("POST /setup/{secret}", a.createAdmin)

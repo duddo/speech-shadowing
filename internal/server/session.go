@@ -21,11 +21,11 @@ func setCookie(w http.ResponseWriter, c *http.Cookie) {
 }
 
 // cookieFree reports whether the response to a request for path must
-// carry no cookie: static files and reference audio, which caches keep
-// and give to anyone. The middleware still finds the account and the
-// learner there, but renews and clears nothing.
+// carry no cookie: static files, robots.txt and reference audio, which
+// caches keep and give to anyone. The middleware still finds the account
+// and the learner there, but renews and clears nothing.
 func cookieFree(path string) bool {
-	return strings.HasPrefix(path, "/static/") || strings.HasPrefix(path, "/audio/")
+	return strings.HasPrefix(path, "/static/") || path == "/robots.txt" || strings.HasPrefix(path, "/audio/")
 }
 
 // sessionCookie holds the account session token (06.02, FR-ACC-09). It is

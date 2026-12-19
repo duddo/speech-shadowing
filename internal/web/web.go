@@ -19,6 +19,11 @@ var messages embed.FS
 //go:embed content
 var content embed.FS
 
+// Robots is the robots.txt file, served at /robots.txt (D198).
+//
+//go:embed robots.txt
+var Robots []byte
+
 // Templates holds the html/template files.
 var Templates = mustSub(templates, "templates")
 

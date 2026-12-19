@@ -24,12 +24,12 @@ func setupPath(secret string) string {
 }
 
 // setupGate shows the "setup in progress" page, S16, on every route but the
-// setup URL, static files and /health until setup is finished (FR-ACC-15,
-// 06.02, D143). The status is 503: the site isn't available yet.
+// setup URL, static files, robots.txt and /health until setup is finished
+// (FR-ACC-15, 06.02, D143). The status is 503: the site isn't available yet.
 func (a *app) setupGate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
-		if a.setupDone.Load() || p == "/health" ||
+		if a.setupDone.Load() || p == "/health" || p == "/robots.txt" ||
 			strings.HasPrefix(p, "/static/") || strings.HasPrefix(p, "/setup/") {
 			next.ServeHTTP(w, r)
 			return

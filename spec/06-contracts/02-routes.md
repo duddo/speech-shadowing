@@ -32,8 +32,8 @@ baseline (D82).
   fragments of `400`, `422`, `429` and `503`, or the learner is stuck on
   "Scoring…" and forms never show their errors.
 - **Setup mode**: until setup is finished, every route except the setup URL,
-  static files and `/health` returns the "setup in progress" page
-  (FR-ACC-15, D143).
+  static files, `/robots.txt` and `/health` returns the "setup in progress"
+  page (FR-ACC-15, D143, D198).
 - In the tables: **L** = needs a learner cookie (without one: a page
   redirects to `/`, an action gets `403`, D192), **A** = needs an author or
   admin session, **AD** = admin only, **—** = public. **L/A**: a learner; on a
@@ -61,6 +61,7 @@ baseline (D82).
 | GET | `/terms` | — | Author terms (D156). |
 | GET | `/audio/{file}` | — | Reference audio (MP3). Cached forever: file names change when audio changes. |
 | GET | `/static/{path}` | — | CSS, JavaScript, images, embedded in the executable. Pages link them as `?v=<hash of the content>`: that URL is cached for a year, any other is revalidated with its ETag (D197). |
+| GET | `/robots.txt` | — | What crawlers may index; no AI training (D198). Also before setup. |
 | GET | `/health` | — | `200 OK` when the app and the database work. For monitoring. |
 
 ## Sign-in

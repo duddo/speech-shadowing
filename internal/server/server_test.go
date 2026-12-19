@@ -83,6 +83,7 @@ func TestRoutes(t *testing.T) {
 		{"/static/logo.svg", http.StatusOK, "image/svg+xml"},
 		{"/static/favicon-32.png", http.StatusOK, "image/png"},
 		{"/static/apple-touch-icon.png", http.StatusOK, "image/png"},
+		{"/robots.txt", http.StatusOK, "text/plain; charset=utf-8"},
 		{"/static/", http.StatusNotFound, ""},
 		{"/missing", http.StatusNotFound, ""},
 	}

@@ -53,6 +53,14 @@ func staticURL(path string) (string, error) {
 	return "/static/" + path + "?v=" + v, nil
 }
 
+// robots serves robots.txt (D198): what crawlers may index, and no AI
+// training. It changes only with a release, so caches keep it a day.
+func robots(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.Write(web.Robots)
+}
+
 // staticFiles serves the embedded static files, without directory
 // listings. The current version's URL is kept for a year; any other URL
 // is checked each time.

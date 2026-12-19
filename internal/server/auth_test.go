@@ -74,7 +74,7 @@ func TestSetup(t *testing.T) {
 			t.Errorf("%s %s before setup: the page has the language switch", req.method, req.path)
 		}
 	}
-	for _, p := range []string{"/health", "/static/app.css"} {
+	for _, p := range []string{"/health", "/static/app.css", "/robots.txt"} {
 		if rec := do(h, "GET", p, "", nil); rec.Code != http.StatusOK {
 			t.Errorf("GET %s before setup: status %d, want 200", p, rec.Code)
 		}
