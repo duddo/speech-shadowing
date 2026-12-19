@@ -373,3 +373,34 @@ func TestLocalPath(t *testing.T) {
 		}
 	}
 }
+
+// TestStaticVersions checks the versioned static URLs (D197): the page
+// links the current version, which is kept for a year; another URL is
+// checked each time, and its ETag gives a 304.
+func TestStaticVersions(t *testing.T) {
+	h := newHandler(t)
+	v := staticVersions["app.css"]
+	url := "/static/app.css?v=" + v
+	if body := visit(h, http.MethodGet, "/").Body.String(); !strings.Contains(body, `href="`+url+`"`) {
+		t.Fatalf("the page doesn't link %s:\n%s", url, body)
+	}
+	for _, tt := range []struct{ path, cache string }{
+		{url, "public, max-age=31536000, immutable"},
+		{"/static/app.css", "no-cache"},
+		{"/static/app.css?v=old", "no-cache"},
+	} {
+		rec := visit(h, http.MethodGet, tt.path)
+		if rec.Code != http.StatusOK || rec.Header().Get("Cache-Control") != tt.cache || rec.Header().Get("ETag") != `"`+v+`"` {
+			t.Errorf("GET %s: status %d, Cache-Control %q, ETag %q; want 200, %q, %q", tt.path, rec.Code,
+				rec.Header().Get("Cache-Control"), rec.Header().Get("ETag"), tt.cache, `"`+v+`"`)
+		}
+	}
+	r := httptest.NewRequest(http.MethodGet, "/static/app.css", nil)
+	r.Header.Set("If-None-Match", `"`+v+`"`)
+	if rec := send(h, r); rec.Code != http.StatusNotModified {
+		t.Errorf("GET with the current ETag: status %d, want 304", rec.Code)
+	}
+	if _, err := staticURL("missing.css"); err == nil {
+		t.Error("static of a missing file: no error")
+	}
+}

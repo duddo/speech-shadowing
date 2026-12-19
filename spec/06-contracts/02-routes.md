@@ -60,7 +60,7 @@ baseline (D82).
 | GET | `/about` | — | About page: privacy notes, contacts, author (D86, D157). |
 | GET | `/terms` | — | Author terms (D156). |
 | GET | `/audio/{file}` | — | Reference audio (MP3). Cached forever: file names change when audio changes. |
-| GET | `/static/{path}` | — | CSS, JavaScript, images, embedded in the executable. |
+| GET | `/static/{path}` | — | CSS, JavaScript, images, embedded in the executable. Pages link them as `?v=<hash of the content>`: that URL is cached for a year, any other is revalidated with its ETag (D197). |
 | GET | `/health` | — | `200 OK` when the app and the database work. For monitoring. |
 
 ## Sign-in

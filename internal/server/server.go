@@ -314,21 +314,9 @@ func health(logger *slog.Logger, db *sql.DB) http.HandlerFunc {
 	}
 }
 
-// staticFiles serves the embedded static files, without directory listings.
-func staticFiles() http.Handler {
-	files := http.FileServerFS(web.Static)
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasSuffix(r.URL.Path, "/") {
-			http.NotFound(w, r)
-			return
-		}
-		files.ServeHTTP(w, r)
-	})
-}
-
 // pages holds every page's template, parsed once per UI language, each
-// with that language's template functions: t, date, datetime, decimal, and
-// hasPrefix. A page of contentPages also gets its text in that language,
+// with that language's template functions: t, date, datetime, decimal,
+// hasPrefix and static. A page of contentPages also gets its text in that language,
 // as the "content" template.
 type pages struct {
 	byLang map[string]map[string]*template.Template // language code → page name → template
@@ -349,6 +337,7 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 			"datetime":  lang.DateTime,
 			"decimal":   lang.Decimal,
 			"hasPrefix": strings.HasPrefix,
+			"static":    staticURL,
 		}
 		p.byLang[lang.Code] = map[string]*template.Template{}
 		for _, name := range names {
