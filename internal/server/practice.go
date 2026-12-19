@@ -237,9 +237,15 @@ func (a *app) practiceSegment(w http.ResponseWriter, r *http.Request, page bool)
 	return ex, s, l, false
 }
 
+// recordingStep rounds the recording limit up, so the learner sees a
+// round number: 10 s, 15 s, 20 s (D199).
+const recordingStep = 5 * time.Second
+
 // recordingMax is the longest a take of a segment may be: a factor of the
-// reference audio's length, but never less than the floor (FR-PRA-08,
-// D33, D133). A segment with no audio yet, in a draft, gets the floor.
+// reference audio's length, but never less than the floor, rounded up to
+// the next multiple of recordingStep (FR-PRA-08, D33, D133, D199). A
+// segment with no audio yet, in a draft, gets the floor, rounded up.
 func recordingMax(s exercises.Segment, factor float64, floor time.Duration) time.Duration {
-	return max(time.Duration(float64(s.Length)*factor), floor)
+	d := max(time.Duration(float64(s.Length)*factor), floor)
+	return (d + recordingStep - 1) / recordingStep * recordingStep
 }

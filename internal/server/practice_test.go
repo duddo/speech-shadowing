@@ -117,7 +117,7 @@ func TestPracticeView(t *testing.T) {
 	for _, want := range []string{
 		"Where is the gate?", "Sentence 1 / 2", `href="` + base + `/segments/2"`, `aria-disabled="true"`,
 		`src="/audio/seg1.mp3"`, "Synthetic voice", `data-action="` + base + `/segments/1/attempts"`,
-		`data-max="6"`, // 3 × 2 s, above the 5 s floor (FR-PRA-08)
+		`data-max="10"`, // 3 × 2 s, above the 5 s floor, rounded up to 10 s (FR-PRA-08, D199)
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("segment 1 lacks %q", want)
@@ -347,6 +347,23 @@ func TestRecordingsDeleted(t *testing.T) {
 		}
 		if left, _ := os.ReadDir(a.tmpDir); len(left) > 0 {
 			t.Errorf("%s: %d files left in tmp", tt.name, len(left))
+		}
+	}
+}
+
+// TestRecordingMax checks the learner recording limit: 3× the reference,
+// at least 5 s, rounded up to a multiple of 5 s (FR-PRA-08, D199).
+func TestRecordingMax(t *testing.T) {
+	for _, tt := range []struct{ length, want time.Duration }{
+		{0, 5 * time.Second},                        // no audio yet: the floor
+		{time.Second, 5 * time.Second},              // 3 s: the floor
+		{2400 * time.Millisecond, 10 * time.Second}, // 7.2 s
+		{5 * time.Second, 15 * time.Second},         // 15 s exactly
+		{5100 * time.Millisecond, 20 * time.Second}, // 15.3 s
+	} {
+		got := recordingMax(exercises.Segment{Length: tt.length}, 3, 5*time.Second)
+		if got != tt.want {
+			t.Errorf("reference %v: limit %v, want %v", tt.length, got, tt.want)
 		}
 	}
 }
