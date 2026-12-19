@@ -61,9 +61,8 @@ online and finish the setup.
 - [Operator guide](docs/operator-guide.md): install, containers, flags,
   putting the app online, upgrades.
 - [How scoring works](docs/scoring.md): for teachers and authors.
-- Tester checklist, in [English](docs/tester-checklist.en.md) and
-  [Italian](docs/tester-checklist.it.md): what to try on each device, and
-  how to report.
+- [Tester checklist](docs/tester-checklist.md): what to try on each
+  device, and how to report.
 - [Specification](spec/00-index.md): requirements, architecture and the
   decision log.
 

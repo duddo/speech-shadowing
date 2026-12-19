@@ -18,8 +18,8 @@ Find a quiet room. Headphones are fine but not needed.
 
 ## 1. Browse
 
-- [ ] Open the app. The home page shows a short introduction and the
-      exercises.
+- [ ] Open the app at <https://speechshadowing.eu>. The home page shows a
+      short introduction and the exercises.
 - [ ] Type in the search box: the list narrows as you type.
 - [ ] Open an exercise: you see its title, description, number of
       sentences and voice. Under "Start exercise" a line mentions a cookie,
@@ -77,7 +77,13 @@ This deletes your progress, so do it at the end.
 
 ## How to report
 
-For each problem, send:
+Open an issue on GitHub, one per problem:
+<https://github.com/duddo/speech-shadowing/issues/new>. You need a free
+GitHub account. Before opening one, look at the
+[open issues](https://github.com/duddo/speech-shadowing/issues): if your
+problem is already there, add what you saw as a comment.
+
+In each issue, write:
 
 1. device, operating system and browser (see above);
 2. what you did, step by step;

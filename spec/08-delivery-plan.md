@@ -212,8 +212,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   languages are rejected.
 - **T19 About, terms and tester checklist**: About page (D86, D91, D97) with
   the two privacy layers (D157) as placeholder text; author terms page
-  `/terms` with placeholder text (D156); `docs/tester-checklist` in Italian
-  and English (D98).
+  `/terms` with placeholder text (D156); `docs/tester-checklist` in English
+  (D98, D194).
   AC: the owner approves the structure and the checklist; the owner
   replaces the placeholders with the final texts (O3).
 
