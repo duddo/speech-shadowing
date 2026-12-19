@@ -7,7 +7,7 @@ text is translated (FR-I18N).
 
 ## Common layout
 
-- **Header**: app name (link to home); "My progress" once a learner exists
+- **Header**: logo and app name (link to home, D196); "My progress" once a learner exists
   (D195); "My exercises" and "Sign out" for a signed-in
   account, plus "Admin" for the admin; "Sign in", for teachers, for anyone
   not signed in (D171, D180); the language switch (IT / EN); the theme switch,

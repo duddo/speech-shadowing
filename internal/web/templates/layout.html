@@ -18,6 +18,9 @@
 {{- /* Each page names itself first (WCAG 2.4.2): its "title" block ends
    with the separator, the home page's is empty. */}}
 <title>{{block "title" .}}{{end}}Speech Shadowing</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/static/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="preload" href="/static/fonts/atkinson-hyperlegible-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/htmx.min.js" defer></script>
@@ -25,7 +28,7 @@
 <body>
 <header class="site-header">
   <div>
-    <a class="brand" href="/">Speech Shadowing</a>
+    <a class="brand" href="/">{{template "logo"}}Speech Shadowing</a>
     {{- if not .SetupMode}}
     {{- /* The same links twice: in a row on a wide screen, in a menu on a
        phone. The stylesheet shows one of them. */}}
