@@ -1,0 +1,140 @@
+{{/* The About page in Italian (S18, D86, D157). Drafted by the owner;
+   a lawyer reviews it before the pilot (O3). .Data: the settings the text
+   quotes (aboutData), so the periods match the app's. */ -}}
+<p class="lead">Speech Shadowing ti aiuta a esercitare la pronuncia
+inglese: ascolti una frase, la ripeti subito e vedi quali parole sono
+arrivate.</p>
+
+<nav aria-label="In questa pagina">
+<ul>
+  <li><a href="#privacy-short">La tua privacy, in breve</a></li>
+  <li><a href="#privacy-notice">Informativa sulla privacy</a></li>
+  <li><a href="#contacts">Contatti</a></li>
+  <li><a href="#accessibility">Accessibilità</a></li>
+  <li><a href="#author">Chi ha fatto questa app</a></li>
+</ul>
+</nav>
+
+<h2 id="privacy-short">La tua privacy, in breve</h2>
+<ul>
+  <li>Non ti servono un account né il tuo vero nome: l'app ti dà un
+    nickname.</li>
+  <li>La tua voce serve solo a dare un punteggio a quello che hai detto,
+    poi viene cancellata subito. Non lascia mai il nostro server.</li>
+  <li>L'app conserva i tuoi punteggi, così vedi i tuoi progressi, su questo
+    browser.</li>
+  <li>Puoi cancellare tutto quando vuoi con "Dimenticami". Se non usi l'app
+    per {{.Data.InactivityMonths}} mesi, viene cancellato tutto
+    automaticamente.</li>
+  <li>Niente pubblicità, e nessuno traccia quello che fai.</li>
+  <li>L'app usa l'intelligenza artificiale per capire la tua voce, quindi
+    se hai meno di 14 anni chiedi a un genitore prima di iniziare.</li>
+</ul>
+
+<h2 id="privacy-notice">Informativa sulla privacy</h2>
+
+<h3>Chi è responsabile dei tuoi dati</h3>
+<p>Davide Totaro, che ha creato e gestisce questa app, è il titolare del
+trattamento. Contatto: <a href="mailto:admin@speechshadowing.eu">admin@speechshadowing.eu</a>.</p>
+
+<h3>Quali dati trattiamo, e perché</h3>
+<ul>
+  <li><strong>Studenti</strong>: un nickname, un codice segreto conservato
+    in un cookie (ne salviamo solo l'impronta, un hash), l'ora dell'ultima
+    visita, e il punteggio di ogni tentativo con una copia del titolo
+    dell'esercizio e della frase. Per mostrarti i tuoi progressi.</li>
+  <li><strong>Registrazioni</strong>: la tua voce viene trasformata in
+    testo per darle un punteggio, poi la registrazione e il testo vengono
+    cancellati. Nessuno dei due viene conservato.</li>
+  <li><strong>Insegnanti e autori</strong>: un indirizzo email, un ruolo,
+    i link di accesso e le sessioni. Per permettere loro di accedere e
+    gestire i propri esercizi.</li>
+  <li><strong>Audio di riferimento</strong>: le registrazioni che gli
+    autori fanno delle loro frasi.</li>
+</ul>
+<p>Trattiamo questi dati sulla base del nostro legittimo interesse
+(art. 6, par. 1, lett. f del GDPR) a offrire uno strumento gratuito per
+esercitare la pronuncia. Conserviamo solo ciò che serve all'app: gli
+studenti non danno né nome né email, e le registrazioni non vengono mai
+conservate.</p>
+
+<h3>Motori vocali</h3>
+<p>Il riconoscimento e la sintesi vocale funzionano su server che
+controlliamo noi. La tua voce non viene mai inviata ad altre aziende.</p>
+
+<h3>Cookie</h3>
+<p>L'app usa solo cookie tecnici, che non richiedono consenso:</p>
+<ul>
+  <li><code>learner</code>: conserva i tuoi progressi su questo browser,
+    da quando premi "Inizia l'esercizio"; {{.Data.LearnerCookieMonths}}
+    mesi, rinnovato a ogni visita.</li>
+  <li><code>session</code>: mantiene l'accesso di un insegnante o autore;
+    {{.Data.SessionDays}} giorni, rinnovato con l'uso.</li>
+  <li><code>lang</code>: la lingua scelta con il selettore;
+    {{.Data.LangCookieMonths}} mesi.</li>
+  <li><code>theme</code>: il tema chiaro o scuro scelto con il selettore;
+    {{.Data.LangCookieMonths}} mesi.</li>
+</ul>
+
+<h3>Chi altro vede i dati</h3>
+<ul>
+  <li>Cloudflare, che trasporta tutto il traffico verso l'app sulla sua
+    rete.</li>
+  <li>OVHcloud (OVH SAS, Francia), che recapita le email di accesso a insegnanti e
+    autori.</li>
+</ul>
+<p>Niente statistiche, tracciamento o pubblicità, e le pagine non caricano
+nulla da altri siti.</p>
+
+<h3>Per quanto tempo conserviamo i dati</h3>
+<table>
+  <thead><tr><th>Dati</th><th>Conservati fino a</th></tr></thead>
+  <tbody>
+    <tr><td>Nickname, codice e punteggi</td><td>"Dimenticami", o
+      {{.Data.InactivityMonths}} mesi senza visite</td></tr>
+    <tr><td>Registrazioni e il loro testo</td><td>Mai conservati: cancellati
+      subito dopo il punteggio</td></tr>
+    <tr><td>Email di insegnanti e autori</td><td>Finché esiste
+      l'account</td></tr>
+    <tr><td>Link di accesso e sessioni</td><td>Fino alla scadenza</td></tr>
+    <tr><td>Audio di riferimento</td><td>Finché esiste la sua frase</td></tr>
+  </tbody>
+</table>
+
+<h3>I tuoi diritti</h3>
+<p>Hai il diritto di vedere i dati che conserviamo su di te, di
+correggerli, di farli cancellare, di limitarne il trattamento o di opporti,
+e di riceverli in un formato comune.</p>
+<ul>
+  <li>Studenti: "I miei progressi" e il tuo profilo mostrano tutto ciò che
+    l'app conserva su di te; lì puoi cambiare il nickname, e "Dimenticami"
+    cancella tutto in una volta. L'app ti riconosce solo dal cookie sul tuo
+    browser, quindi non può trovare i tuoi dati partendo da un'email.</li>
+  <li>Insegnanti e autori: scrivete a <a href="mailto:admin@speechshadowing.eu">admin@speechshadowing.eu</a>.</li>
+</ul>
+<p>Se pensi che i tuoi dati siano trattati in modo illecito, puoi fare
+reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+
+<h3>Minori</h3>
+<p>Il riconoscimento vocale è un sistema di intelligenza artificiale. La
+legge italiana (<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-09-23;132">legge 132/2025</a>, art. 4) richiede il consenso di un genitore o
+di chi ne fa le veci perché chi ha meno di 14 anni usi tecnologie di
+intelligenza artificiale. Se hai meno di 14 anni, chiedi a un genitore
+prima di usare l'app.</p>
+
+<h2 id="contacts">Contatti</h2>
+<ul>
+  <li>Domande e richieste sui tuoi dati: <a href="mailto:admin@speechshadowing.eu">admin@speechshadowing.eu</a>.</li>
+  <li>Per segnalare un esercizio offensivo, sbagliato o che viola il diritto
+    d'autore: <a href="mailto:admin@speechshadowing.eu">admin@speechshadowing.eu</a>.</li>
+</ul>
+
+<h2 id="accessibility">Accessibilità</h2>
+<p>L'app punta a rispettare le linee guida per l'accessibilità dei contenuti
+web (WCAG) 2.1 al livello AA. Non è stata verificata con un audit formale.
+Se qualcosa non funziona per te, scrivici: <a href="mailto:admin@speechshadowing.eu">admin@speechshadowing.eu</a>.</p>
+
+<h2 id="author">Chi ha fatto questa app</h2>
+<p>Speech Shadowing è un progetto open source con licenza MIT: il codice è
+su <a href="https://github.com/duddo/speech-shadowing">GitHub</a>. È realizzata con <span role="img" aria-label="amore">❤️</span> da
+<a href="https://totaro.net">Davide Totaro</a>.</p>

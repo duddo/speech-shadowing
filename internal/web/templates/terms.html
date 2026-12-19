@@ -1,0 +1,9 @@
+{{/* Author terms (S19, D156): the text is the "content" template, from
+   content/terms.<lang>.html. */}}
+{{define "title"}}{{t "terms.title"}} – {{end}}
+{{define "main"}}
+<div class="narrow prose">
+<h1>{{t "terms.title"}}</h1>
+{{template "content" .}}
+</div>
+{{end}}

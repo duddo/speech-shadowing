@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -180,7 +181,8 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 		return nil, err
 	}
 	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth",
-		"author", "exercise-new", "exercise", "start", "practice", "summary", "progress", "profile", "forget")
+		"author", "exercise-new", "exercise", "start", "practice", "summary", "progress", "profile", "forget",
+		"about", "terms")
 	if err != nil {
 		return nil, err
 	}
@@ -232,6 +234,8 @@ func (a *app) routes() http.Handler {
 	mux.Handle("POST /me/nickname", a.requireLearner(a.setNickname))
 	mux.Handle("GET /me/forget", a.requireLearner(a.forgetPage))
 	mux.Handle("POST /me/forget", a.requireLearner(a.forget))
+	mux.HandleFunc("GET /about", a.about)
+	mux.HandleFunc("GET /terms", a.terms)
 	mux.HandleFunc("POST /lang", a.setLang)
 	mux.HandleFunc("POST /theme", a.setTheme)
 	mux.HandleFunc("GET /health", health(a.logger, a.db))
@@ -324,10 +328,17 @@ func staticFiles() http.Handler {
 
 // pages holds every page's template, parsed once per UI language, each
 // with that language's template functions: t, date, datetime, decimal, and
-// hasPrefix.
+// hasPrefix. A page of contentPages also gets its text in that language,
+// as the "content" template.
 type pages struct {
 	byLang map[string]map[string]*template.Template // language code → page name → template
 }
+
+// contentPages are the pages whose text is a file per UI language in
+// web.Content, <page>.<lang>.html: long texts the owner writes, the About
+// page's privacy notes and the author terms (D91, D156, D157). A missing
+// file stops the app at start, as a missing message does.
+var contentPages = map[string]bool{"about": true, "terms": true}
 
 func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 	p := &pages{byLang: map[string]map[string]*template.Template{}}
@@ -344,6 +355,16 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 			t, err := template.New("layout.html").Funcs(funcs).ParseFS(web.Templates, "layout.html", "partials.html", name+".html")
 			if err != nil {
 				return nil, err
+			}
+			if contentPages[name] {
+				file := name + "." + lang.Code + ".html"
+				text, err := fs.ReadFile(web.Content, file)
+				if err != nil {
+					return nil, fmt.Errorf("page text: %w", err)
+				}
+				if _, err := t.New("content").Parse(string(text)); err != nil {
+					return nil, fmt.Errorf("page text %s: %w", file, err)
+				}
 			}
 			p.byLang[lang.Code][name] = t
 		}
