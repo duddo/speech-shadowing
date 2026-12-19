@@ -16,6 +16,9 @@ var static embed.FS
 //go:embed i18n
 var messages embed.FS
 
+//go:embed content
+var content embed.FS
+
 // Templates holds the html/template files.
 var Templates = mustSub(templates, "templates")
 
@@ -24,6 +27,10 @@ var Static = mustSub(static, "static")
 
 // I18n holds the message files, one per UI language (FR-I18N-08).
 var I18n = mustSub(messages, "i18n")
+
+// Content holds the long texts of static pages, one file per page and UI
+// language, e.g. about.it.html (D91).
+var Content = mustSub(content, "content")
 
 func mustSub(fsys fs.FS, dir string) fs.FS {
 	sub, err := fs.Sub(fsys, dir)

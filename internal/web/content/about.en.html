@@ -1,0 +1,120 @@
+{{/* The About page in English (S18, D86, D157). Placeholder text: the
+   owner writes the final version, reviewed by a lawyer (O3). Text in
+   [square brackets] is still to be written. .Data: the settings the text
+   quotes (aboutData), so the periods match the app's. */ -}}
+<p class="lead">Speech Shadowing helps you practise English pronunciation:
+you listen to a sentence, say it again straight away, and see which words
+came through.</p>
+
+<nav aria-label="On this page">
+<ul>
+  <li><a href="#privacy-short">Your privacy, in short</a></li>
+  <li><a href="#privacy-notice">Privacy notice</a></li>
+  <li><a href="#contacts">Contacts</a></li>
+  <li><a href="#accessibility">Accessibility</a></li>
+  <li><a href="#author">Who made this app</a></li>
+</ul>
+</nav>
+
+<h2 id="privacy-short">Your privacy, in short</h2>
+<p><em>[Placeholder: the short version, written for children (D157).]</em></p>
+<ul>
+  <li>You don't need an account or your real name: the app gives you a
+    nickname.</li>
+  <li>Your voice is used only to score what you said, then deleted at once.
+    It never leaves our server.</li>
+  <li>The app keeps your scores, so you can see your progress, on this
+    browser.</li>
+  <li>You can delete everything at any time with "Forget me". If you don't
+    use the app for {{.Data.InactivityMonths}} months, it is deleted for
+    you.</li>
+  <li>No ads, and nobody tracks what you do.</li>
+</ul>
+
+<h2 id="privacy-notice">Privacy notice</h2>
+<p><em>[Placeholder: the full notice (GDPR Art. 13, D157).]</em></p>
+
+<h3>Who is responsible for your data</h3>
+<p>[Owner's name], the data controller. Contact: [email address].</p>
+
+<h3>What we process, and why</h3>
+<ul>
+  <li><strong>Learners</strong>: a nickname, a secret token kept in a cookie
+    (we store only its fingerprint, a hash), the time of the last visit, and
+    the score of each attempt with a copy of the exercise's title and
+    sentence. To show your progress.</li>
+  <li><strong>Recordings</strong>: your voice is turned into text to score
+    it, then the recording and the text are deleted. Neither is stored.</li>
+  <li><strong>Teachers and authors</strong>: an email address, a role,
+    sign-in links and sessions. To let them sign in and manage their
+    exercises.</li>
+  <li><strong>Reference audio</strong>: the recordings authors make of
+    their sentences.</li>
+</ul>
+<p>[Placeholder: the legal basis of each processing.]</p>
+
+<h3>Speech engines</h3>
+<p>Speech-to-text and text-to-speech run on servers we control. Your voice
+is never sent to another company.</p>
+
+<h3>Cookies</h3>
+<p>The app sets only technical cookies, which need no consent:</p>
+<ul>
+  <li><code>learner</code>: keeps your progress on this browser, once you
+    press "Start exercise"; {{.Data.LearnerCookieMonths}} months, renewed on
+    each visit.</li>
+  <li><code>session</code>: keeps a teacher or author signed in;
+    {{.Data.SessionDays}} days, renewed on use.</li>
+  <li><code>lang</code>: the language you chose with the switch;
+    {{.Data.LangCookieMonths}} months.</li>
+  <li><code>theme</code>: the light or dark theme you chose with the
+    switch; {{.Data.LangCookieMonths}} months.</li>
+</ul>
+
+<h3>Who else sees data</h3>
+<ul>
+  <li>Cloudflare, which carries all traffic to the app on its network.</li>
+  <li>[Email provider], which delivers sign-in emails to teachers and
+    authors.</li>
+</ul>
+<p>No analytics, tracking or advertising, and the pages load nothing from
+other sites.</p>
+
+<h3>How long we keep data</h3>
+<table>
+  <thead><tr><th>Data</th><th>Kept until</th></tr></thead>
+  <tbody>
+    <tr><td>Nickname, token and scores</td><td>"Forget me", or
+      {{.Data.InactivityMonths}} months without a visit</td></tr>
+    <tr><td>Recordings and their text</td><td>Never kept: deleted right
+      after scoring</td></tr>
+    <tr><td>Teachers' and authors' emails</td><td>While the account
+      exists</td></tr>
+    <tr><td>Sign-in links and sessions</td><td>Until they expire</td></tr>
+    <tr><td>Reference audio</td><td>While its sentence exists</td></tr>
+  </tbody>
+</table>
+
+<h3>Your rights</h3>
+<p>[Placeholder: access, rectification, erasure ("Forget me" erases
+everything at once), restriction, objection, and complaint to the Garante
+per la protezione dei dati personali; how to exercise them.]</p>
+
+<h3>Children</h3>
+<p>[Placeholder: learners under 14 and the consent of their parents
+(O1).]</p>
+
+<h2 id="contacts">Contacts</h2>
+<ul>
+  <li>Questions and requests about your data: [email address].</li>
+  <li>To report an exercise that is offensive, wrong or breaks copyright:
+    [email address].</li>
+</ul>
+
+<h2 id="accessibility">Accessibility</h2>
+<p>The app aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1
+at level AA. It hasn't been formally audited. If something doesn't work for
+you, please tell us: [email address].</p>
+
+<h2 id="author">Who made this app</h2>
+<p><em>[Placeholder: a short note about the author.]</em></p>

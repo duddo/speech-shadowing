@@ -1,0 +1,9 @@
+{{/* About (S18, D86): the text is the "content" template, from
+   content/about.<lang>.html. .Data: an aboutData. */}}
+{{define "title"}}{{t "about.title"}} – {{end}}
+{{define "main"}}
+<div class="narrow prose">
+<h1>{{t "about.title"}}</h1>
+{{template "content" .}}
+</div>
+{{end}}

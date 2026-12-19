@@ -166,6 +166,6 @@ time, chosen from a menu (D183):
   for children and the full notice (D157); contacts, including where to
   report content; a note about the author; and the accessibility goal
   (WCAG 2.1 AA, not audited, D97). Static content, in Italian and English,
-  part of the app.
+  part of the app (D193).
 - **S19 — Author terms** (D156): static page at `/terms`, in Italian and
   English, part of the app.

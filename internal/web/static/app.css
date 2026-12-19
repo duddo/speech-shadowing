@@ -414,6 +414,17 @@ main { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 /* Text stays readable: no line longer than about 70 characters. */
 main > p, main > form, .narrow { max-width: 40rem; }
 
+/* The footer: the link to About (06.03, D86). */
+.site-footer { border-top: 2px solid var(--frame); background: var(--paper); }
+.site-footer > div { max-width: var(--wide); margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+@media (min-width: 48rem) { .site-footer > div { padding-left: 2rem; padding-right: 2rem; } }
+.site-footer a[aria-current="page"] { font-weight: 700; }
+
+/* Long texts: About and the author terms (S18, S19). */
+.prose h2 { margin-top: 2.5rem; }
+.prose h3 { margin-top: 1.75rem; }
+.prose table { margin-bottom: 1rem; }
+
 /* Squared paper (the notebook): behind the home intro and the segments. */
 .home { padding: 1.5rem; border: 2px solid var(--frame); border-radius: var(--radius); }
 .home > :last-child { margin-bottom: 0; }

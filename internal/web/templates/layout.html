@@ -44,6 +44,11 @@
 {{- end}}
 {{- template "main" .}}
 </main>
+{{- if not .SetupMode}}
+<footer class="site-footer">
+  <div><a href="/about"{{if eq .Path "/about"}} aria-current="page"{{end}}>{{t "footer.about"}}</a></div>
+</footer>
+{{- end}}
 </body>
 </html>
 {{- end}}

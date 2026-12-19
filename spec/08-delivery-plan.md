@@ -19,6 +19,7 @@ internal/migrations/      SQL migrations, embedded (06.01)
 internal/web/templates/   html/template files
 internal/web/static/      htmx, stylesheet, our CSS and JS, embedded
 internal/web/i18n/        message files, one per language (FR-I18N-08)
+internal/web/content/     About and author terms texts, one file per language (D193)
 deploy/                   install.sh, systemd unit, Containerfile, compose example
 .github/workflows/        CI and release (T04, T05)
 docs/                     operator guide, tester checklist, scoring for teachers
@@ -65,7 +66,7 @@ Milestones follow the rollout stages (D1).
 |-----------|---------|---------|--------|
 | M0 Foundations | The skeleton runs and deploys | — | done |
 | M1 Content | The admin can create exercises with TTS | — | done |
-| M2 Practice | Learners can practise and see progress | Testers stage | in progress |
+| M2 Practice | Learners can practise and see progress | Testers stage | done |
 | M3 Authors | The admin invites authors who create content | Pilot (teacher) | to do |
 | M4 Public | Privacy review applied, polish from feedback | Public | to do |
 

@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/duddo/speech-shadowing)](https://github.com/duddo/speech-shadowing/releases/latest)
 [![Licence](https://img.shields.io/github/license/duddo/speech-shadowing)](LICENSE)
 [![Go version](https://img.shields.io/github/go-mod/go-version/duddo/speech-shadowing)](go.mod)
-[![Milestone](https://img.shields.io/github/milestones/progress/duddo/speech-shadowing/3)](https://github.com/duddo/speech-shadowing/milestone/3)
+[![Milestone](https://img.shields.io/github/milestones/progress/duddo/speech-shadowing/4)](https://github.com/duddo/speech-shadowing/milestone/4)
 
 A web app to practise English pronunciation by *shadowing*: listen to a
 native speaker, repeat right away, and see how close you got.
@@ -61,6 +61,9 @@ online and finish the setup.
 - [Operator guide](docs/operator-guide.md): install, containers, flags,
   putting the app online, upgrades.
 - [How scoring works](docs/scoring.md): for teachers and authors.
+- Tester checklist, in [English](docs/tester-checklist.en.md) and
+  [Italian](docs/tester-checklist.it.md): what to try on each device, and
+  how to report.
 - [Specification](spec/00-index.md): requirements, architecture and the
   decision log.
 

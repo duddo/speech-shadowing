@@ -103,6 +103,10 @@
   "nav.sign_in.who": "for teachers",
   "nav.menu": "Menu",
   "nav.label": "Main",
+
+  "footer.about": "About and privacy",
+  "about.title": "About",
+  "terms.title": "Terms for authors",
   "theme.dark": "Dark theme",
   "theme.light": "Light theme",
 
