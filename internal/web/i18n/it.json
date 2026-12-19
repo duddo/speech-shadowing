@@ -74,7 +74,6 @@
   "progress.attempts.one": "1 tentativo",
   "progress.attempts": "{count} tentativi",
 
-  "profile.title": "Profilo",
   "profile.nickname": "Nickname",
   "profile.nickname.hint": "Non usare il tuo vero nome. Da {min} a {max} caratteri: lettere, cifre, spazi, _ e -.",
   "profile.save": "Salva",
@@ -96,7 +95,6 @@
   "forget.cancel": "Annulla",
 
   "nav.progress": "I miei progressi",
-  "nav.profile": "Profilo",
   "nav.admin": "Admin",
   "nav.sign_out": "Esci",
   "nav.sign_in": "Accedi",

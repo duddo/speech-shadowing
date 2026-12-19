@@ -7,13 +7,14 @@ text is translated (FR-I18N).
 
 ## Common layout
 
-- **Header**: app name (link to home); "My progress" and the nickname (link to
-  profile) once a learner exists; "My exercises" and "Sign out" for a signed-in
+- **Header**: app name (link to home); "My progress" once a learner exists
+  (D195); "My exercises" and "Sign out" for a signed-in
   account, plus "Admin" for the admin; "Sign in", for teachers, for anyone
   not signed in (D171, D180); the language switch (IT / EN); the theme switch,
   light or dark (D184). On a phone the links and the theme switch fold into a
   menu; the language switch stays (D180).
-- **Footer**: link to the About page (`/about`, D86).
+- **Footer**: link to the About page (`/about`, D86); links to the GitHub
+  repository and to totaro.net (D195).
 - Mobile first: every screen works at phone width (about 400 px).
 - Style (D179): one stylesheet of our own, the squared school notebook look,
   with the Atkinson Hyperlegible font served by the app. Templates use
@@ -71,15 +72,18 @@ score (FR-CAT-04). Actions: "Practise again", "Back to exercises". In preview
 only stored scores appear, so preview attempts are not shown (D130).
 
 ### S5 — My progress
-List of exercises practised (FR-PRG-01), each with exercise score; expanding
+One page with the learner's own things (D195), in this order:
+- Nickname with an edit form (FR-LRN-07…09) and the hint "Don't use your
+  real name" (D155); errors: too short or long, invalid characters,
+  offensive, already in use.
+- List of exercises practised (FR-PRG-01), each with exercise score; expanding
 shows each segment's text, best score and attempt count; expanding a segment
 shows its attempts (date, score). Labels: "currently unavailable" (FR-PRG-05),
 "no longer available" (FR-PRG-06). States: list · nothing practised yet.
+- "Forget me" link.
 
 ### S6 — Profile
-Nickname with an edit form (FR-LRN-07…09) and the hint "Don't use your real
-name" (D155); errors: too short or long, invalid
-characters, offensive, already in use. "Forget me" link.
+Merged into S5 (D195).
 
 ### S7 — Forget me
 Explains what will be deleted. Actions: "Delete everything" · "Cancel".

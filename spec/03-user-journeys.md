@@ -42,7 +42,7 @@ Status: done
    (D21).
 
 ### L5 — Change nickname
-The learner edits their nickname from their profile. It is checked against
+The learner edits their nickname from My progress (D195). It is checked against
 offensive-word lists in English and Italian (D29).
 
 ### L6 — Forget me

@@ -50,8 +50,8 @@ baseline (D82).
 | GET | `/exercises/{id}/segments/{n}` | L/A | Practice view of segment at position `n` (FR-PRA, D84). Without a learner: redirect to the exercise page. |
 | POST | `/exercises/{id}/segments/{n}/attempts` | L/A | Multipart upload, field `audio`. Returns the result fragment: score and word diff (FR-SCO, D106). `422` if too short or silent (FR-PRA-09, D132) or nothing recognised (D38). |
 | GET | `/exercises/{id}/summary` | L/A | Summary: best score per segment (FR-PRA-15). |
-| GET | `/progress` | L | My progress (FR-PRG). Expand and collapse with `<details>`, no extra requests. |
-| GET | `/me` | L | Profile: nickname, "forget me". |
+| GET | `/progress` | — | Old address of My progress: `301` to `/me` (D195). |
+| GET | `/me` | L | My progress (FR-PRG): nickname, progress, "forget me" (D195). Expand and collapse with `<details>`, no extra requests. |
 | POST | `/me/nickname` | L | Change nickname (FR-LRN). Returns the nickname fragment, or errors. |
 | GET | `/me/forget` | L | Confirmation page for "forget me". |
 | POST | `/me/forget` | L | Deletes the learner (FR-LRN-10), clears the cookie, redirects to `/`. |
