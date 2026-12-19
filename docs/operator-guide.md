@@ -317,6 +317,25 @@ The SMTP password is stored in the database in readable form, since it must
 be sent to the provider. The data directory is readable only by the app's
 user: keep it that way, and in backups too.
 
+## Authors
+
+Authors write exercises; each manages only their own, and the admin manages
+all of them. Invite them in **Admin → Accounts**, once email works:
+
+- **Invite an author**: enter their email. They get an email with a link,
+  valid for 7 days (the invitation parameter). Signing in with it accepts
+  the terms for authors. If the email fails, the page says why: the account
+  is listed, and **Resend invitation** tries again with a new link.
+- **Revoke**: the author is signed out and can't sign in. Their exercises
+  stay as they are, and only the admin manages them. On an invitation not
+  yet used, Revoke cancels it.
+- **Reinstate**: a revoked author is active again and manages their
+  exercises again. They sign in from the **Sign in** page.
+- **Delete**: removes a revoked account, only if it has no exercises.
+
+There is one admin, the account created at setup; it can't be revoked or
+deleted.
+
 ## Admin sign-in from the command line
 
 Authors and the admin sign in with a link sent by email. If the admin can't,

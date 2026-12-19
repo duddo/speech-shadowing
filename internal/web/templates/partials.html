@@ -34,6 +34,19 @@
     </label>
 {{- end}}
 
+{{/* The admin pages' menu: Accounts, then the settings groups (D183,
+   D200). The argument: an adminMenu. */}}
+{{define "admin-menu"}}
+  <nav aria-label="{{t "admin.menu"}}">
+    <ul>
+      <li><a href="/admin/accounts"{{if eq .Current "accounts"}} aria-current="page"{{end}}>{{t "accounts.title"}}</a></li>
+      {{- range .Groups}}
+      <li><a href="/admin/settings?group={{.}}"{{if eq . $.Current}} aria-current="page"{{end}}>{{t (printf "settings.%s" .)}}</a></li>
+      {{- end}}
+    </ul>
+  </nav>
+{{- end}}
+
 {{/* How many sentences an exercise has: learners say "sentences" for
    segments (D181). The argument: the number. */}}
 {{define "sentences"}}{{if eq . 1}}{{t "learner.sentences.one"}}{{else}}{{t "learner.sentences" "count" .}}{{end}}{{end}}

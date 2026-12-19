@@ -136,9 +136,10 @@ Read-only: fields and segments with players. Actions: "Unpublish to edit"
 
 ### S13 — Accounts
 Table: email, role, status, last sign-in. Invite form (email). Per author:
-"Resend invitation" (invited), "Revoke" (active, with confirmation),
-"Reinstate" and "Delete" (revoked; Delete only without exercises, with
-confirmation).
+"Resend invitation" (invited), "Revoke" (invited or active, with
+confirmation, D200), "Reinstate" and "Delete" (revoked; Delete only without
+exercises, with confirmation). The admin pages share one menu: "Accounts",
+then the settings groups (D200).
 
 ### S14 — Settings
 One form per group (D65), each with Save. The page shows one group at a

@@ -5,13 +5,7 @@
 {{- $d := .Data}}
 <h1>{{t "settings.title"}}</h1>
 <div class="settings">
-  <nav aria-label="{{t "settings.groups"}}">
-    <ul>
-      {{- range $d.Groups}}
-      <li><a href="/admin/settings?group={{.}}"{{if eq . $d.Group}} aria-current="page"{{end}}>{{t (printf "settings.%s" .)}}</a></li>
-      {{- end}}
-    </ul>
-  </nav>
+  {{- template "admin-menu" $d.Menu}}
   <div>
 {{- if eq $d.Group "general"}}
 <section id="general">

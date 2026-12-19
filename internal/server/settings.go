@@ -35,8 +35,8 @@ var paramGroups = map[string]string{
 
 // settingsData is what the settings page shows.
 type settingsData struct {
-	Group  string   // the group shown
-	Groups []string // every group, for the menu
+	Group string    // the group shown
+	Menu  adminMenu // the admin pages' menu
 	// Values holds every field's value, by form field name. Secrets are
 	// never sent back (S14): their fields stay empty.
 	Values map[string]string
@@ -126,7 +126,7 @@ func (a *app) newSettingsData(r *http.Request, group string, values map[string]s
 	}
 	d := settingsData{
 		Group:    group,
-		Groups:   settingsGroups,
+		Menu:     newAdminMenu(group),
 		VoiceSet: map[string]bool{},
 		Values:   values,
 		Errors:   errs,

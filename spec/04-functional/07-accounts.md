@@ -57,7 +57,8 @@ configurable; defaults in appendix A (D50).
   reinstate a revoked author: the account becomes `active` again and manages
   its exercises again, signing in with a magic link as usual (D122). The
   admin can delete a revoked account that has no exercises, with its
-  sessions and links (D128).
+  sessions and links (D128). Revoking an invited author cancels the
+  invitation (D200).
 - **FR-ACC-14**: There is exactly one admin (D56). The admin role can't be
   granted or revoked from the UI.
 
