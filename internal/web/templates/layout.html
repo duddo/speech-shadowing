@@ -61,12 +61,15 @@
 {{- end}}
 
 {{/* The header's links (06.03, Common layout). A learner's come once the
-   learner exists: My progress, with the nickname (D195). "Sign in" says
-   who it is for, so learners don't look for an account (D180). */}}
+   learner exists: My progress, shown as a medal icon and the nickname; the
+   words "My progress" are hidden in the header row, shown in the menu
+   (D201). "Sign in" says who it is for, so learners don't look for an
+   account (D180). */}}
 {{define "nav-links"}}
 <ul class="nav-list">
   {{- with .Learner}}
-  <li><a href="/me"{{if or (eq $.Path "/me") (hasPrefix $.Path "/me/")}} aria-current="page"{{end}}>{{t "nav.progress"}}</a></li>
+  <li><a class="nav-progress" href="/me" title="{{t "nav.progress"}}"{{if or (eq $.Path "/me") (hasPrefix $.Path "/me/")}} aria-current="page"{{end}}>
+    <span>{{template "icon-progress"}}{{.Nickname}}</span> <small>{{t "nav.progress"}}</small></a></li>
   {{- end}}
   {{- with .Account}}
   <li><a href="/author"{{if hasPrefix $.Path "/author"}} aria-current="page"{{end}}>{{t "nav.my_exercises"}}</a></li>

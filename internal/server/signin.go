@@ -121,20 +121,23 @@ func (a *app) sendInBackground(s *settings.Settings, msg email.Message, kind str
 // linkData is what the link page shows.
 type linkData struct {
 	Valid bool // the link works: show the "Sign in" button
+	// Invited: the account is invited, so signing in accepts the author
+	// terms; the page links to them (FR-ACC-07, D156).
+	Invited bool
 }
 
 // linkPage shows the "Sign in" button of a link that works, or the error
 // with "Send a new link" (S9). It doesn't use the link (FR-ACC-07, D54).
 func (a *app) linkPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store") // the URL holds the token
-	_, err := accounts.CheckLink(r.Context(), a.db, r.PathValue("token"), time.Now())
+	link, err := accounts.CheckLink(r.Context(), a.db, r.PathValue("token"), time.Now())
 	switch {
 	case errors.Is(err, accounts.ErrInvalidLink):
 		a.render(w, r, http.StatusNotFound, "auth", linkData{})
 	case err != nil:
 		a.serverError(w, r, err)
 	default:
-		a.render(w, r, http.StatusOK, "auth", linkData{Valid: true})
+		a.render(w, r, http.StatusOK, "auth", linkData{Valid: true, Invited: link.Status == accounts.StatusInvited})
 	}
 }
 

@@ -69,7 +69,10 @@ This deletes your progress, so do it at the end.
 
 ## 7. Authoring (only if you have an author account)
 
-- [ ] Sign in with **Sign in** at the top: you get an email with a link.
+- [ ] Open the invitation email: its link opens a page with a **Sign in**
+      button and a link to the terms for authors. Press **Sign in**.
+- [ ] Sign out, then sign in again with **Sign in** at the top: you get an
+      email with a link.
 - [ ] Create an exercise, add a few sentences, and wait for their audio.
 - [ ] Record your own voice for one sentence instead of the generated one.
 - [ ] Try the exercise in preview, then publish it: it appears on the home

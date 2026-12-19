@@ -368,6 +368,12 @@ details.confirm[open] > summary { margin-bottom: 0.25rem; }
 }
 .nav-wide .theme-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* My progress (D201): a medal icon and the nickname. The words "My
+ * progress" are for screen readers in the header row, shown in the menu. */
+.nav-progress > span { display: inline-flex; align-items: baseline; gap: 0.4rem; }
+.nav-progress svg { position: relative; top: 0.12em; }
+.nav-wide .nav-progress small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* On a phone the links fold into a menu under the header; the wide list is
  * hidden. Both come from the same template. */
 .nav-menu { display: none; flex: none; }
@@ -480,6 +486,11 @@ main > p, main > form, .narrow { max-width: 40rem; }
 .status-published { border: 1.5px solid var(--frame); }
 /* Content a learner practised that no longer exists (FR-PRG-06). */
 .status-gone { border: 1.5px dashed var(--pencil); color: var(--pencil); }
+/* Accounts (S13): invited stands out like a draft, revoked fades like
+ * what is gone. */
+.status-invited { background: var(--highlight); color: var(--on-highlight); }
+.status-active { border: 1.5px solid var(--frame); }
+.status-revoked { border: 1.5px dashed var(--pencil); color: var(--pencil); }
 
 /* ---- Tables ------------------------------------------------------------ */
 
@@ -715,6 +726,15 @@ td a { font-weight: 700; }
 .settings > nav a[aria-current="page"] { background: var(--selected); color: var(--on-selected); font-weight: 700; }
 .settings > div { flex: 999 1 30rem; min-width: 0; }
 .settings > div > form, .settings section > form, .settings section > p { max-width: 40rem; }
+/* An account's actions (S13): small words in a row; an open confirmation
+ * takes a line of its own. */
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: -0.4rem 0; } /* on the line of the row's text */
+.row-actions details[open] { flex-basis: 100%; }
+.row-actions > form { display: contents; }
+.row-actions details.confirm > summary { min-height: 2.25rem; }
+.accounts td.when { white-space: nowrap; }
+.row-actions p { margin: 0 0 0.75rem; color: var(--ink); }
+.settings table + section { margin-top: 2.5rem; }
 .settings section + section { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--frame); }
 
 @media (max-width: 47.99rem) {

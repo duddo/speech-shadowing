@@ -182,7 +182,7 @@ func newApp(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir string
 	}
 	pages, err := parsePages(catalog, "home", "error", "setup", "setup-progress", "settings", "sign-in", "auth",
 		"author", "exercise-new", "exercise", "start", "practice", "summary", "progress", "forget",
-		"about", "terms")
+		"about", "terms", "accounts")
 	if err != nil {
 		return nil, err
 	}
@@ -249,6 +249,12 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /auth/{token}", a.linkPage)
 	mux.HandleFunc("POST /auth/{token}", a.useLink)
 	mux.Handle("POST /sign-out", a.requireAccount(a.signOut))
+	mux.Handle("GET /admin/accounts", a.requireAdmin(a.accountsPage))
+	mux.Handle("POST /admin/accounts", a.requireAdmin(a.invite))
+	mux.Handle("POST /admin/accounts/{aid}/resend", a.requireAdmin(a.resend))
+	mux.Handle("POST /admin/accounts/{aid}/revoke", a.requireAdmin(a.revoke))
+	mux.Handle("POST /admin/accounts/{aid}/reinstate", a.requireAdmin(a.reinstate))
+	mux.Handle("POST /admin/accounts/{aid}/delete", a.requireAdmin(a.deleteAccount))
 	mux.Handle("GET /admin/settings", a.requireAdmin(a.settingsPage))
 	mux.Handle("POST /admin/settings/{group}", a.requireAdmin(a.saveSettings))
 	mux.Handle("POST /admin/settings/smtp/test", a.requireAdmin(a.testEmail))

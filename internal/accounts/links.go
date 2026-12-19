@@ -94,8 +94,8 @@ func newLink(ctx context.Context, tx *sql.Tx, accountID int64, purpose string, n
 // Link is a link that works: what its page needs to know.
 type Link struct {
 	Purpose string
-	// Status is the account's status: invited or active. T20 uses it for
-	// the author terms on an invitation's page (FR-ACC-07).
+	// Status is the account's status: invited or active. An invited
+	// account's page links to the author terms (FR-ACC-07).
 	Status string
 }
 

@@ -7,8 +7,8 @@ text is translated (FR-I18N).
 
 ## Common layout
 
-- **Header**: logo and app name (link to home, D196); "My progress" once a learner exists
-  (D195); "My exercises" and "Sign out" for a signed-in
+- **Header**: logo and app name (link to home, D196); "My progress" once a learner exists,
+  shown as a medal icon and the learner's nickname (D195, D201); "My exercises" and "Sign out" for a signed-in
   account, plus "Admin" for the admin; "Sign in", for teachers, for anyone
   not signed in (D171, D180); the language switch (IT / EN); the theme switch,
   light or dark (D184). On a phone the links and the theme switch fold into a
@@ -136,9 +136,10 @@ Read-only: fields and segments with players. Actions: "Unpublish to edit"
 
 ### S13 — Accounts
 Table: email, role, status, last sign-in. Invite form (email). Per author:
-"Resend invitation" (invited), "Revoke" (active, with confirmation),
-"Reinstate" and "Delete" (revoked; Delete only without exercises, with
-confirmation).
+"Resend invitation" (invited), "Revoke" (invited or active, with
+confirmation, D200), "Reinstate" and "Delete" (revoked; Delete only without
+exercises, with confirmation). The admin pages share one menu: "Accounts",
+then the settings groups (D200).
 
 ### S14 — Settings
 One form per group (D65), each with Save. The page shows one group at a

@@ -1,0 +1,100 @@
+{{/* The accounts page (S13, FR-ACC-11…14): the accounts, the invite form,
+   and per author the actions its status allows (D200). .Data: an
+   accountsData. */}}
+{{define "title"}}{{t "accounts.title"}} – {{end}}
+{{define "main"}}
+{{- $d := .Data}}
+<h1>{{t "accounts.title"}}</h1>
+<div class="settings">
+  {{- template "admin-menu" $d.Menu}}
+  <div>
+{{- with $d.Done}}
+<p role="status">{{t (printf "accounts.done.%s" .)}}</p>
+{{- end}}
+{{- with $d.SendError}}
+<p role="alert">{{t "accounts.send_failed" "error" .}}</p>
+{{- end}}
+<table class="stack accounts">
+  <thead>
+    <tr>
+      <th>{{t "accounts.col.email"}}</th>
+      <th>{{t "accounts.col.role"}}</th>
+      <th>{{t "accounts.col.status"}}</th>
+      <th>{{t "accounts.col.last_sign_in"}}</th>
+      <th><span class="visually-hidden">{{t "accounts.col.actions"}}</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {{- range $d.Accounts}}
+    <tr>
+      <td>{{.Email}}</td>
+      <td data-label="{{t "accounts.col.role"}}">{{t (printf "accounts.role.%s" .Role)}}</td>
+      <td><span class="status status-{{.Status}}">{{t (printf "accounts.status.%s" .Status)}}</span></td>
+      <td class="when" data-label="{{t "accounts.col.last_sign_in"}}">{{if .LastSignIn.IsZero}}{{t "accounts.never"}}{{else}}{{datetime .LastSignIn}}{{end}}</td>
+      <td>
+        {{- if eq .Role "author"}}
+        {{- template "account-actions" .}}
+        {{- end}}
+      </td>
+    </tr>
+    {{- end}}
+  </tbody>
+</table>
+
+<section>
+  <h2>{{t "accounts.invite.title"}}</h2>
+  {{- if not $d.Available}}
+  <p>{{t "accounts.unavailable"}}</p>
+  {{- else}}
+  <p>{{t "accounts.invite.intro"}}</p>
+  <form method="post" action="/admin/accounts">
+    <label>
+      {{t "accounts.col.email"}}
+      <input type="email" name="email" value="{{$d.Email}}" required maxlength="254" autocomplete="off"
+        {{- if $d.ErrorKey}} aria-invalid="true" aria-describedby="err-email"{{end}}>
+      {{- with $d.ErrorKey}}
+      <small id="err-email">{{t .}}</small>
+      {{- end}}
+    </label>
+    <button>{{t "accounts.invite.submit"}}</button>
+  </form>
+  {{- end}}
+</section>
+  </div>
+</div>
+{{- end}}
+
+{{/* An author's actions (S13, D200): Resend while invited; Revoke while
+   invited or active; Reinstate, and Delete without exercises, once
+   revoked. Revoke and Delete ask first. The argument: an accounts.Listed. */}}
+{{define "account-actions"}}
+<div class="row-actions">
+  {{- if eq .Status "invited"}}
+  <form method="post" action="/admin/accounts/{{.ID}}/resend">
+    <button class="quiet">{{t "accounts.resend"}}</button>
+  </form>
+  {{- end}}
+  {{- if ne .Status "revoked"}}
+  <details class="confirm">
+    <summary class="quiet danger">{{t "accounts.revoke"}}</summary>
+    <p>{{if eq .Status "invited"}}{{t "accounts.revoke.confirm_invited" "email" .Email}}{{else}}{{t "accounts.revoke.confirm" "email" .Email}}{{end}}</p>
+    <form method="post" action="/admin/accounts/{{.ID}}/revoke">
+      <button class="danger">{{t "accounts.revoke.yes"}}</button>
+    </form>
+  </details>
+  {{- else}}
+  <form method="post" action="/admin/accounts/{{.ID}}/reinstate">
+    <button class="quiet">{{t "accounts.reinstate"}}</button>
+  </form>
+  {{- if eq .Exercises 0}}
+  <details class="confirm">
+    <summary class="quiet danger">{{t "accounts.delete"}}</summary>
+    <p>{{t "accounts.delete.confirm" "email" .Email}}</p>
+    <form method="post" action="/admin/accounts/{{.ID}}/delete">
+      <button class="danger">{{t "accounts.delete.yes"}}</button>
+    </form>
+  </details>
+  {{- end}}
+  {{- end}}
+</div>
+{{- end}}

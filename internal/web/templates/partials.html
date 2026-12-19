@@ -34,6 +34,19 @@
     </label>
 {{- end}}
 
+{{/* The admin pages' menu: Accounts, then the settings groups (D183,
+   D200). The argument: an adminMenu. */}}
+{{define "admin-menu"}}
+  <nav aria-label="{{t "admin.menu"}}">
+    <ul>
+      <li><a href="/admin/accounts"{{if eq .Current "accounts"}} aria-current="page"{{end}}>{{t "accounts.title"}}</a></li>
+      {{- range .Groups}}
+      <li><a href="/admin/settings?group={{.}}"{{if eq . $.Current}} aria-current="page"{{end}}>{{t (printf "settings.%s" .)}}</a></li>
+      {{- end}}
+    </ul>
+  </nav>
+{{- end}}
+
 {{/* How many sentences an exercise has: learners say "sentences" for
    segments (D181). The argument: the number. */}}
 {{define "sentences"}}{{if eq . 1}}{{t "learner.sentences.one"}}{{else}}{{t "learner.sentences" "count" .}}{{end}}{{end}}
@@ -44,6 +57,7 @@
 
 {{/* Icons: inline, drawn with the text colour, hidden from screen readers
    (the button or link around them has the words). */}}
+{{define "icon-progress"}}<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 10 6 3h4l2 5M15.5 10 18 3h-4l-2 5"/></svg>{{end}}
 {{define "icon-menu"}}<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{{end}}
 {{define "icon-back"}}<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>{{end}}
 {{define "icon-up"}}<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>{{end}}
