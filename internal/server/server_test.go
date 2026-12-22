@@ -311,6 +311,13 @@ func TestLanguageSwitch(t *testing.T) {
 	if rec.Code != http.StatusBadRequest || rec.Header().Get("Set-Cookie") != "" {
 		t.Errorf("unknown language: status %d, Set-Cookie %q; want 400 and no cookie", rec.Code, rec.Header().Get("Set-Cookie"))
 	}
+
+	// On every page twice: in the header row, and in the phone menu (D203).
+	body := do(h, http.MethodGet, "/", "", nil).Body.String()
+	menu := body[strings.Index(body, `class="nav-menu"`):]
+	if strings.Count(body, `action="/lang"`) != 2 || !strings.Contains(menu, `action="/lang"`) {
+		t.Error("the language switch should be in the header row and in the phone menu")
+	}
 }
 
 func TestThemeSwitch(t *testing.T) {

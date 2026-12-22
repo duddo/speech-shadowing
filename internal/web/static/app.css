@@ -303,6 +303,9 @@ button.danger:not(.quiet) { background: var(--red); border-color: var(--red); co
 
 svg.icon { width: 1.1em; height: 1.1em; flex: none; }
 
+/* A word longer than the screen wraps instead of scrolling the page. */
+h1, h2, h3, p, td, li { overflow-wrap: break-word; }
+
 /* A confirmation step under a <summary>, e.g. "Delete". */
 details > summary { cursor: pointer; }
 details.confirm > summary { list-style: none; display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
@@ -406,13 +409,14 @@ details.confirm[open] > summary { margin-bottom: 0.25rem; }
 .nav-menu .nav-list small { font-weight: 400; }
 .nav-menu .nav-list button { min-height: 0; padding: 0; border: 0; background: none; font-weight: 700; }
 .nav-menu .nav-list button:hover { background: none; text-decoration: underline; }
+/* The language switch, last in the menu (D203). */
+.menu-lang { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1rem; border-top: 1px solid var(--rule); font-weight: 700; }
 
 @media (max-width: 47.99rem) {
-  .nav-wide { display: none; }
+  .nav-wide, .site-header > div > .lang-switch { display: none; }
   .nav-menu { display: block; }
   .site-header > div { gap: 0.5rem; }
   .brand { font-size: 1.05rem; }
-  .lang-switch button { padding: 0 0.5rem; }
 }
 /* A narrow phone: the menu button keeps only its icon (the word stays for
  * screen readers). */
@@ -547,6 +551,13 @@ td a { font-weight: 700; }
 .practice-title a:hover { text-decoration: underline; }
 .practice-nav { display: flex; align-items: center; gap: 0.5rem; }
 .practice-nav .button { min-height: 2.5rem; padding: 0 0.8rem; }
+/* A narrow phone: the position on a line of its own, the two buttons
+ * sharing the line under it. */
+@media (max-width: 29.99rem) {
+  .practice-nav { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .practice-nav .position { grid-row: 1; grid-column: 1 / -1; min-width: 0; text-align: left; }
+  .practice-nav .button { grid-row: 2; justify-content: center; }
+}
 .button[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
 .position { min-width: 7rem; text-align: center; font-weight: 700; color: var(--pencil); white-space: nowrap; }
 
