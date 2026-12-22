@@ -41,8 +41,9 @@ When asked to "implement Tnn" (e.g. "implement T02"):
    spec references and any open points. The PR description contains
    `Closes #<issue>`. Remove the `in progress` label from the issue.
 7. With the same permission, publish a test build (D169): tag the PR's last
-   commit `v<version>-tNN.<build>` and push the tag, e.g. `v0.1.0-t15.1`
-   (version: the current milestone's, now `v0.1.0`, D178; build: from 1).
+   commit `v<version>-tNN.<build>` and push the tag, e.g. `v1.0.0-t22.1`
+   (version: the current milestone's, now `v1.0.0` for M4, D178; build:
+   from 1).
    The release workflow publishes a prerelease with the binaries and the
    image. When it has succeeded, add the install command to the PR
    description:
