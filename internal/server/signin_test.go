@@ -79,8 +79,13 @@ func TestSignIn(t *testing.T) {
 	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/sign-in?sent=1" || len(m.sent) != 0 {
 		t.Fatalf("unknown email: status %d, Location %q, %d emails", rec.Code, rec.Header().Get("Location"), len(m.sent))
 	}
-	if body := do(h, "GET", "/sign-in?sent=1", "", nil).Body.String(); !strings.Contains(body, "we&#39;ve sent a link") {
+	body := do(h, "GET", "/sign-in?sent=1", "", nil).Body.String()
+	if !strings.Contains(body, "we&#39;ve sent a link") {
 		t.Error("the sign-in page doesn't say the link was sent")
+	}
+	// No form after sending: a password manager would submit it again.
+	if strings.Contains(body, `action="/sign-in"`) || !strings.Contains(body, `href="/sign-in"`) {
+		t.Error("after sending, the sign-in page should show no form and a link to a new request")
 	}
 
 	rec = requestLink(a, h, "Admin@Example.org", "192.0.2.1", "it")
@@ -150,9 +155,13 @@ func TestSignInRateLimit(t *testing.T) {
 			t.Fatalf("request %d: status %d", i+1, rec.Code)
 		}
 	}
-	if rec := requestLink(a, h, "ADMIN@example.org", "198.51.100.1", "en"); rec.Code != http.StatusTooManyRequests ||
-		!strings.Contains(rec.Body.String(), "Too many requests") {
+	rec := requestLink(a, h, "ADMIN@example.org", "198.51.100.1", "en")
+	if rec.Code != http.StatusTooManyRequests || !strings.Contains(rec.Body.String(), "Too many requests") {
 		t.Errorf("6th request for the email: status %d, want 429", rec.Code)
+	}
+	// No form: a password manager would submit it again.
+	if body := rec.Body.String(); strings.Contains(body, `action="/sign-in"`) || !strings.Contains(body, `href="/sign-in"`) {
+		t.Error("when limited, the sign-in page should show no form and a link to a new request")
 	}
 	// Per IP address, for any email.
 	for i := range 5 {
