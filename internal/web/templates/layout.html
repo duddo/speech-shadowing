@@ -31,12 +31,15 @@
     <a class="brand" href="/">{{template "logo"}}Speech Shadowing</a>
     {{- if not .SetupMode}}
     {{- /* The same links twice: in a row on a wide screen, in a menu on a
-       phone. The stylesheet shows one of them. */}}
+       phone. The stylesheet shows one of them. The language switch too: in
+       the header row on a wide screen, in the menu on a phone (D203). */}}
     <nav class="nav-wide" aria-label="{{t "nav.label"}}">{{template "nav-links" .}}</nav>
     {{template "lang-switch" .}}
     <details class="nav-menu">
       <summary>{{template "icon-menu"}}<span>{{t "nav.menu"}}</span></summary>
-      <nav aria-label="{{t "nav.label"}}">{{template "nav-links" .}}</nav>
+      <nav aria-label="{{t "nav.label"}}">{{template "nav-links" .}}
+        <div class="menu-lang"><span>{{t "nav.language"}}</span>{{template "lang-switch" .}}</div>
+      </nav>
     </details>
     {{- end}}
   </div>
