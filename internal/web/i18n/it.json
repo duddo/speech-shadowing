@@ -123,6 +123,7 @@
   "sign_in.email_invalid": "Inserisci un indirizzo email valido, ad esempio nome@example.org.",
   "sign_in.submit": "Invia link",
   "sign_in.sent": "Se questa email appartiene a un account, ti abbiamo inviato un link.",
+  "sign_in.other_email": "Usa un'altra email",
   "sign_in.limited": "Troppe richieste, riprova più tardi.",
   "sign_in.unavailable": "L'accesso via email non è ancora disponibile.",
 

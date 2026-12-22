@@ -93,6 +93,8 @@ Explains what will be deleted. Actions: "Delete everything" · "Cancel".
 ### S8 — Sign in
 Email field, "Send link". After sending: "If this email belongs to an account,
 we've sent a link" (FR-ACC-03). Rate limit: "Too many requests, try later".
+Either message comes with "Use a different email", which shows the form again;
+the form itself is hidden.
 When email isn't configured: "Sign-in by email is not available yet"
 (FR-ACC-19).
 

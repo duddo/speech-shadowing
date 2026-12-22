@@ -6,11 +6,15 @@
 {{- if not $d.Available}}
 <p>{{t "sign_in.unavailable"}}</p>
 {{- else}}
+{{- if or $d.Sent $d.Limited}}
+{{- /* No form here: a password manager would fill it in and submit it again, in a loop. */}}
 {{- if $d.Sent}}
 <p role="status">{{t "sign_in.sent"}}</p>
-{{- else if $d.Limited}}
+{{- else}}
 <p role="alert">{{t "sign_in.limited"}}</p>
 {{- end}}
+<p><a class="button secondary" href="/sign-in">{{t "sign_in.other_email"}}</a></p>
+{{- else}}
 <p>{{t "sign_in.intro"}}</p>
 <form method="post" action="/sign-in">
   <label>
@@ -23,6 +27,7 @@
   </label>
   <button>{{t "sign_in.submit"}}</button>
 </form>
+{{- end}}
 {{- end}}
 </div>
 {{end}}
