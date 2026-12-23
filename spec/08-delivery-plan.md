@@ -237,6 +237,12 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **T22 Privacy review**: move TLS off Cloudflare and make the client IP
   source match the new edge (D152, D125); apply the outcome of O1, if any.
 - **T23 Feedback fixes**: from the testers and pilot stages.
+- **T24 Clearer result**: the word diff with what was heard under each
+  mistake, the fix cards (06.03 S3, FR-PRA-12, D204); "OK", "Mr", "Mrs",
+  "Dr" and "St" equal to their long forms (FR-SCO-06, D205).
+  AC: unit tests for the card rules and for the new equal forms; on a phone,
+  a long sentence with several mistakes reads without scrolling sideways, in
+  both themes.
 
 ## Testing (D95)
 

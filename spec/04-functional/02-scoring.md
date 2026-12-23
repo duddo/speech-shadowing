@@ -28,7 +28,9 @@ Applied to both the reference text and the transcript before comparing.
   - numbers: "5" = "five", "1990" = "nineteen ninety";
   - contractions: "don't" = "do not", "I'm" = "I am";
   - British and US spelling: "colour" = "color";
-  - hyphens: "well-known" = "well known".
+  - hyphens: "well-known" = "well known";
+  - short forms: "OK" = "okay", "Mr" = "mister", "Mrs" = "missus",
+    "Dr" = "doctor", "St" = "saint" or "street" (D205).
 
   An ambiguous contraction matches any of its expansions: "he's" = "he is"
   or "he has", "I'd" = "I would" or "I had" (D108).
