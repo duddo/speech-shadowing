@@ -21,7 +21,7 @@ internal/web/static/      htmx, stylesheet, our CSS and JS, embedded
 internal/web/i18n/        message files, one per language (FR-I18N-08)
 internal/web/content/     About and author terms texts, one file per language (D193)
 deploy/                   install.sh, systemd unit, Containerfile, compose example
-.github/workflows/        CI, nightly tests and release (T04, T05, T25)
+.github/workflows/        CI, nightly tests and release (T04, T05, T25, T26)
 docs/                     operator guide, tester checklist, scoring for teachers
 spec/                     this spec
 ```
@@ -254,6 +254,16 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   instead of being skipped; a scheduled run on an unchanged `main` stops
   before installing anything, and runs again if the last nightly failed; a
   run started by hand always runs everything.
+- **T26 Real-engine test**: one test of the whole practice loop, with the
+  real executable, ffmpeg and the engines of `deploy/engines/compose.yaml`:
+  setup, an exercise with a generated voice, and that voice sent back as the
+  learner's recording. It has the build tag `engines` and its own job in the
+  nightly workflow, which also runs on Sundays when `main` hasn't changed
+  (D210). The browser side stays out (D98).
+  AC: the attempt is stored with a high score, not exactly 100 %, as the
+  transcript may vary; no recording is left on disk; the server stops
+  cleanly; the job fits GitHub's standard runner, in 20 minutes; its failure
+  doesn't hide the results of the other tests.
 
 ## Testing (D95)
 
@@ -265,5 +275,9 @@ Each task lists scope (spec references) and acceptance criteria (AC).
 - **Integration**: the tests that need a real external program or service,
   with the build tag `integration`: `go test -tags integration ./...`. They
   run every night (D209).
+- **Engines**: the practice loop with the real speech engines, with the build
+  tag `engines`: `go test -tags engines ./cmd/speech-shadowing`, with the
+  engines of `deploy/engines/compose.yaml` running. It runs every night too
+  (D210).
 - **Manual**: the tester checklist (D98) before each release.
 - No coverage targets.

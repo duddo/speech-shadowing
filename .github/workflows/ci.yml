@@ -1,6 +1,6 @@
 # CI: build, vet and test on every pull request and on pushes to main
-# (D101, D160, T04). The integration tests, which need ffmpeg, run every
-# night instead: see nightly.yml (D209).
+# (D101, D160, T04). The tests that need ffmpeg or the speech engines run
+# every night instead: see nightly.yml (D209, D210).
 name: CI
 
 on:
@@ -23,6 +23,6 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go build ./...
-      # With the tag, vet also compiles the integration tests, not run here.
-      - run: go vet -tags integration ./...
+      # With the tags, vet also compiles the nightly tests, not run here.
+      - run: go vet -tags integration,engines ./...
       - run: go test ./...
