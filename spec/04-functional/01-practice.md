@@ -50,8 +50,9 @@ Covers journey L3.
   "scoring" state. The learner cannot start another recording until it
   finishes.
 - **FR-PRA-12**: The result must show the score and the reference text with
-  the word diff: what was heard next to wrong words, and extra words in place
-  (D24, D106). The transcript is not shown separately. Details in SCO.
+  the word diff: what was heard under each wrong word, and extra words in
+  place (D24, D106, D204). The transcript is not shown separately. Below, the
+  result says what to fix (06.03 S3). Details of the diff in SCO.
 - **FR-PRA-13**: The learner may play back their own recording during the
   current view. It lives only in the browser and is gone when they leave the
   segment (D3).

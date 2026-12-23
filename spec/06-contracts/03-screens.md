@@ -54,17 +54,45 @@ Bottom: the recording area, with these states:
 | No microphone | "No microphone found" (D186) | Record |
 | Recording | Elapsed time and the limit (D33) | Stop |
 | Scoring | Spinner, "Scoring…" (FR-PRA-11) | — |
-| Result | Score % in its colour; "Perfect" at 100 % (D37); the reference text with the word diff; own recording player (FR-PRA-13) | Retry (a new take, D186) · Next |
+| Result | Score % in its colour; "Perfect" at 100 % (D37); the reference text with the word diff; the fix cards (D204); own recording player (FR-PRA-13) | Retry (a new take, D186) · Next |
 | Too short / silent | "Too short, try again" (FR-PRA-09) | Record |
 | Nothing recognised | "Nothing recognised, try again" (D38) | Record |
 | Busy | "The server is busy, try again in a moment" (`503`) | Retry (same take, D144) · Record |
 | Error | Short error message (FR-PRA-16) | Retry (same take, D144) · Record |
 
-**Word diff** (FR-SCO-10, D87): the reference text, word by word.
-- Matched: plain.
-- Wrong: underlined in red; what was heard shown next to it, smaller.
-- Missed: struck through in grey.
-- Extra words heard: shown in place, in italics, smaller.
+**Word diff** (FR-SCO-10, D87, D204): the reference text, word by word,
+wrapping as needed, under the line "Under each mistake: what we heard".
+- Matched: the word alone.
+- Wrong: under the word, what was heard, in a filled box; "different".
+- Missed: under the word, "?" in a dashed box; "missing".
+- Extra words heard: in their place, "+" with the word heard under it in an
+  outlined box; "added".
+
+Each mistake also has a number, the same as its card's. A mistake is never
+shown by colour alone (NFR-ACC-03), and screen readers hear what it is.
+
+**Fix cards** (D204): one per mistake, in the order of the text.
+
+| Mistake | Title | Detail |
+|---------|-------|--------|
+| Wrong | Say "X" | We heard "Y". |
+| Missed | Don't skip "X" | It goes before "N". |
+| Extra | No "X" before "N" | We heard an extra word. |
+| Extra, the same word as a neighbour | Say "X" only once | We heard it twice. |
+
+- N is the next word of the reference text. At the end of the text, it is
+  the previous one, and "before" becomes "after".
+- Words are quoted without the punctuation around them, in the exercise's
+  language. "The same word" ignores case and that punctuation.
+- Missed words in a row share one card and one number: Don't skip "on Sunday".
+- Wrong words for which something was heard only once (e.g. "1990" for
+  "nineteen eighty", D185) share one card and one number.
+- When N is the same word as the missed one, "It goes before N" is left out:
+  the number shows the place.
+- When what was heard has digits and the reference words have none, "We heard"
+  is left out of the card. The word diff still shows it.
+- When the score shown is 0–33 % (red), there are no cards: "Listen again and
+  retry". At 100 % there are none either.
 
 ### S4 — Summary
 Each segment with its best score, or "not attempted" (FR-PRA-15). Exercise
