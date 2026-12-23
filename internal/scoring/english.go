@@ -19,6 +19,12 @@ const maxReadings = 16
 // apostrophes are written the typewriter way: ’ (typographic) → '.
 var apostrophes = strings.NewReplacer("’", "'", "‘", "'", "ʼ", "'")
 
+// SameWord reports whether two written words differ only in case, accents
+// or the kind of apostrophe.
+func SameWord(a, b string) bool {
+	return apostrophes.Replace(fold.String(a)) == apostrophes.Replace(fold.String(b))
+}
+
 // englishReadings returns the ways of reading one written word, each a list
 // of normalised words, the usual reading first. A word with no letters or
 // digits, e.g. "–", has none.
@@ -119,7 +125,8 @@ var shortForms = map[string][][]string{
 }
 
 // contractionReadings expands a contraction, e.g. "don't" → "do not", into
-// each of its readings (D108). Any other word is read as it is.
+// each of its readings (D108), and a short form before it into its long
+// ones, e.g. "Dr's" → "doctor's" (D205). Any other word is read as it is.
 func contractionReadings(w string) [][]string {
 	if r, ok := irregular[w]; ok {
 		return clone(r)
@@ -129,12 +136,18 @@ func contractionReadings(w string) [][]string {
 		if !ok || base == "" {
 			continue
 		}
+		bases, ok := shortForms[base]
+		if !ok {
+			bases = [][]string{{base}}
+		}
 		var readings [][]string
 		for _, x := range s.words {
-			if x == "" {
-				readings = append(readings, []string{w})
-			} else {
-				readings = append(readings, []string{base, x})
+			for _, b := range bases {
+				if x == "" {
+					readings = append(readings, []string{b[0] + s.suffix})
+				} else {
+					readings = append(readings, []string{b[0], x})
+				}
 			}
 		}
 		return readings

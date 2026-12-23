@@ -78,15 +78,22 @@ shown by colour alone (NFR-ACC-03), and screen readers hear what it is.
 | Wrong | Say "X" | You said "Y". |
 | Missed | Don't skip "X" | It goes before "N". |
 | Extra | No "X" before "N" | You said an extra word. |
-| Extra, the same word as a neighbour | Say "X" only once | You said it twice. |
+| Extra, the same word as a neighbour | Say "X" only once | You said it multiple times. |
+| The same, where the text itself repeats the word | Say "X X" | You said it multiple times. |
 
 - N is the next word of the reference text. At the end of the text, it is
   the previous one, and "before" becomes "after".
 - Words are quoted without the punctuation around them, in the exercise's
-  language. "The same word" ignores case and that punctuation.
+  language. "The same word" ignores case, accents, the kind of
+  apostrophe and that punctuation.
+- All the extra repeats of a word share one card and one number (D206).
+- An extra word that is the same as a wrong word next to it shares its card
+  and number: for "can" heard as "can can't", Say "can", You said "can can't"
+  (D206).
 - Missed words in a row share one card and one number: Don't skip "on Sunday".
 - Wrong words for which something was heard only once (e.g. "1990" for
-  "nineteen eighty", D185) share one card and one number.
+  "nineteen eighty", D185) share one card and one number. The card also quotes the words between
+  them (D206).
 - When N is the same word as the missed one, "It goes before N" is left out:
   the number shows the place.
 - When what was heard has digits and the reference words have none, "You said"

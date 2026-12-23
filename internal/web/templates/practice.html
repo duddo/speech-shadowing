@@ -138,8 +138,8 @@
         <strong>{{if .After}}{{quote "practice.fix.extra_after" $lang "word" .Word "next" .Next}}{{else}}{{quote "practice.fix.extra_before" $lang "word" .Word "next" .Next}}{{end}}</strong>
         <span>{{t "practice.fix.extra_heard"}}</span>
         {{- else}}
-        <strong>{{quote "practice.fix.twice" $lang "word" .Word}}</strong>
-        <span>{{t "practice.fix.twice_heard"}}</span>
+        <strong>{{if eq .Kind "once"}}{{quote "practice.fix.once" $lang "word" .Word}}{{else}}{{quote "practice.fix.wrong" $lang "word" .Word}}{{end}}</strong>
+        <span>{{t "practice.fix.repeat_heard"}}</span>
         {{- end}}
       </div>
     </li>

@@ -40,6 +40,9 @@ func TestScore(t *testing.T) {
 			"OK, Mr. and Mrs. Hill saw Dr. Fox."},
 		{"saint and street", "St. Paul is in Baker St.", "Saint Paul is in Baker Street", 1,
 			"St. Paul is in Baker St."},
+		{"short form with a suffix", "The Dr's car is red.", "the doctor's car is red", 1, "The Dr's car is red."},
+		{"short form with is", "Mr. Hill said the Dr's here.", "mister hill said the doctor is here", 1, "Mr. Hill said the Dr's here."},
+		{"saint's", "St.'s day", "saint's day", 1, "St.'s day"},
 		// Normalisation (FR-SCO-05): case, punctuation, spaces.
 		{"same words", "Hello, how are you?", "hello   how are you", 1, "Hello, how are you?"},
 		{"quotes and dashes", `She said "wait" – then left.`, "she said wait then left", 1, `She said "wait" – then left.`},
