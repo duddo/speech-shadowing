@@ -55,16 +55,18 @@ sentence and averages them. A sentence not tried yet counts as 0 %.
 
 ## What the learner sees
 
-After each attempt the learner sees their score and the sentence, with each
-word marked:
+After each attempt the learner sees their score and the sentence, word by
+word. Under each mistake there is what the app heard, a number and a word:
 
-- right: plain;
-- said differently: underlined in red, with what the app heard next to it,
-  smaller;
-- left out: struck through, in grey;
-- added: shown where it was said, in italics, smaller.
+- said differently: "different", with what the app heard in a filled box;
+- left out: "missing", with "?" in a dashed box;
+- added: "added", shown where it was said, with "+" above it.
 
-Colour is never the only sign: every mark also has its own style.
+Below the sentence, a card for each number says what to fix, e.g. "Don't
+skip 'the'. It goes before 'river'." When the score is in the red band (0 to
+33 %), there are no cards: the learner is asked to listen again and retry.
+
+Colour is never the only sign: every mark also has its own box and word.
 
 ## What doesn't count as a mistake
 
@@ -83,6 +85,8 @@ text was written:
   "favorite", "centre" = "center", "organise" = "organize", "travelled" =
   "traveled".
 - **Hyphens**: "well-known" = "well known".
+- **A few other forms**: "OK" = "okay", "Mr" = "mister", "Mrs" =
+  "missus", "Dr" = "doctor", "St" = "saint" or "street".
 - **Accents**: "café" = "cafe".
 
 ## Limits
@@ -96,8 +100,8 @@ text was written:
 - **Words that sound the same**, e.g. "there" and "their", or "two" and
   "too": the engine picks one spelling from the context, and if it picks
   the other one, the word counts as wrong.
-- **Some forms are not treated as the same yet**: "OK" and "okay", "every
-  day" and "everyday", "&" and "and".
+- **Some forms are not treated as the same yet**: "every day" and
+  "everyday", "&" and "and".
 - If the app recognises nothing, the attempt doesn't count: the learner is
   asked to try again.
 

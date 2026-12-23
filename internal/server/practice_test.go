@@ -148,8 +148,8 @@ func TestAttempt(t *testing.T) {
 	rec := send(h, takeRequest(path, "take", learner))
 	body := rec.Body.String()
 	if rec.Code != http.StatusOK || strings.Contains(body, "<html") ||
-		!strings.Contains(body, "83 %") || !strings.Contains(body, `<span class="diff-wrong">`) ||
-		!strings.Contains(body, "rain</small>") || !strings.Contains(body, fmt.Sprintf(`href="/exercises/%d/segments/2"`, id)) {
+		!strings.Contains(body, "83 %") || !strings.Contains(body, `<span class="diff-word diff-wrong">`) ||
+		!strings.Contains(body, `Say “<span lang="en">rainy</span>”`) || !strings.Contains(body, fmt.Sprintf(`href="/exercises/%d/segments/2"`, id)) {
 		t.Fatalf("a take: status %d, want 200 with the result fragment:\n%s", rec.Code, body)
 	}
 	var title, text string

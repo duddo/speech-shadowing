@@ -98,23 +98,54 @@
 </div>
 {{- end}}
 
-{{/* The result (FR-PRA-12…14): the score and the reference text with the
-   word diff (FR-SCO-10, D87, D106). Marks are never colour alone: each
-   has its own style, and a hidden word for screen readers. */}}
+{{/* The result (FR-PRA-12…14): the score, the reference text with the word
+   diff (FR-SCO-10, D87, D204) and a card per mistake. Marks are never
+   colour alone: each has its own box and a word. */}}
 {{define "take-result"}}
 {{- with .Data}}
+{{- $lang := .Language}}
 <div class="take take-result" data-announce="{{if .Perfect}}{{t "practice.perfect"}}{{else}}{{t "practice.score_announce" "percent" .Shown.Value}}{{end}}">
   <p class="result-score">{{template "score" .Shown}}{{if .Perfect}} <strong>{{t "practice.perfect"}}</strong>{{end}}</p>
-  <p class="diff" lang="{{.Language}}">
+  {{- if not .Perfect}}
+  <p class="hint">{{t "practice.diff.title"}}</p>
+  {{- end}}
+  <p class="diff">
     {{- range .Words}}
-    {{- if eq .Mark "matched"}} <span>{{.Text}}</span>
-    {{- else if eq .Mark "wrong"}} <span class="diff-wrong"><span class="visually-hidden">{{t "practice.diff.wrong"}}: </span>{{.Text}}</span>
-      {{- with .Heard}} <small class="diff-heard"><span class="visually-hidden">{{t "practice.diff.heard"}}: </span>{{.}}</small>{{end}}
-    {{- else if eq .Mark "missed"}} <del class="diff-missed"><span class="visually-hidden">{{t "practice.diff.missed"}}: </span>{{.Text}}</del>
-    {{- else}} <ins class="diff-extra"><span class="visually-hidden">{{t "practice.diff.extra"}}: </span>{{.Text}}</ins>
-    {{- end}}
+    <span class="diff-word diff-{{.Mark}}">
+      {{- if eq .Mark "extra"}}<span class="diff-ref" aria-hidden="true">+</span>
+      {{- else}}<span class="diff-ref" lang="{{$lang}}">{{.Text}}</span>{{end}}
+      {{- if eq .Mark "missed"}}<span class="diff-box" aria-hidden="true">?</span>
+      {{- else if eq .Mark "extra"}}<span class="diff-box" lang="{{$lang}}">{{.Text}}</span>
+      {{- else if .Heard}}<span class="visually-hidden">{{t "practice.diff.heard"}}: </span><span class="diff-box" lang="{{$lang}}">{{.Heard}}</span>{{end}}
+      {{- if .Number}}<span class="diff-tag"><b class="mistake-number">{{.Number}}</b> {{if eq .Mark "wrong"}}{{t "practice.diff.wrong"}}{{else if eq .Mark "missed"}}{{t "practice.diff.missed"}}{{else}}{{t "practice.diff.extra"}}{{end}}</span>{{end -}}
+    </span>
     {{- end}}
   </p>
+  {{- if .Retry}}
+  <p class="take-problem">{{t "practice.fix.retry"}}</p>
+  {{- else if .Fixes}}
+  <ol class="fixes">
+    {{- range .Fixes}}
+    <li><b class="mistake-number">{{.Number}}</b>
+      <div>
+        {{- if eq .Kind "wrong"}}
+        <strong>{{quote "practice.fix.wrong" $lang "word" .Word}}</strong>
+        {{- with .Heard}}<span>{{quote "practice.fix.wrong_heard" $lang "heard" .}}</span>{{end}}
+        {{- else if eq .Kind "missed"}}
+        <strong>{{quote "practice.fix.missed" $lang "word" .Word}}</strong>
+        {{- if .Next}}<span>{{if .After}}{{quote "practice.fix.missed_after" $lang "next" .Next}}{{else}}{{quote "practice.fix.missed_before" $lang "next" .Next}}{{end}}</span>{{end}}
+        {{- else if eq .Kind "extra"}}
+        <strong>{{if .After}}{{quote "practice.fix.extra_after" $lang "word" .Word "next" .Next}}{{else}}{{quote "practice.fix.extra_before" $lang "word" .Word "next" .Next}}{{end}}</strong>
+        <span>{{t "practice.fix.extra_heard"}}</span>
+        {{- else}}
+        <strong>{{if eq .Kind "once"}}{{quote "practice.fix.once" $lang "word" .Word}}{{else}}{{quote "practice.fix.wrong" $lang "word" .Word}}{{end}}</strong>
+        <span>{{t "practice.fix.repeat_heard"}}</span>
+        {{- end}}
+      </div>
+    </li>
+    {{- end}}
+  </ol>
+  {{- end}}
   <div class="own" data-own hidden><span>{{t "practice.your_recording"}}</span></div>
   <div class="take-actions">
     {{- template "record-button" "practice.retry"}}

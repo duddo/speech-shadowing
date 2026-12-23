@@ -68,7 +68,7 @@ Milestones follow the rollout stages (D1).
 | M1 Content | The admin can create exercises with TTS | — | done |
 | M2 Practice | Learners can practise and see progress | Testers stage | done |
 | M3 Authors | The admin invites authors who create content | Pilot (teacher) | done |
-| M4 Public | Privacy review applied, polish from feedback | Public | to do |
+| M4 Public | Privacy review applied, polish from feedback | Public | in progress |
 
 Owner prerequisites, not agent tasks:
 

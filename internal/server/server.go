@@ -343,6 +343,31 @@ type pages struct {
 	byLang map[string]map[string]*template.Template // language code → page name → template
 }
 
+// quoteWords returns the template function "quote": a message, as "t", with
+// each value marked as words of wordsLang, so that a screen reader says
+// them in it.
+func quoteWords(lang *i18n.Lang) func(key, wordsLang string, args ...string) (template.HTML, error) {
+	return func(key, wordsLang string, args ...string) (template.HTML, error) {
+		// Each value is put between two private-use characters, which
+		// escaping leaves alone, and which then become the mark.
+		const open, shut = "\ue000", "\ue001"
+		values := make([]any, len(args))
+		for i, v := range args {
+			if i%2 == 1 {
+				v = open + v + shut
+			}
+			values[i] = v
+		}
+		text, err := lang.T(key, values...)
+		if err != nil {
+			return "", err
+		}
+		return template.HTML(strings.NewReplacer(
+			open, `<span lang="`+template.HTMLEscapeString(wordsLang)+`">`, shut, "</span>",
+		).Replace(template.HTMLEscapeString(text))), nil
+	}
+}
+
 // contentPages are the pages whose text is a file per UI language in
 // web.Content, <page>.<lang>.html: long texts the owner writes, the About
 // page's privacy notes and the author terms (D91, D156, D157). A missing
@@ -354,6 +379,7 @@ func parsePages(catalog *i18n.Catalog, names ...string) (*pages, error) {
 	for _, lang := range catalog.Languages() {
 		funcs := template.FuncMap{
 			"t":         lang.T,
+			"quote":     quoteWords(lang),
 			"date":      lang.Date,
 			"datetime":  lang.DateTime,
 			"decimal":   lang.Decimal,
