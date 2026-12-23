@@ -53,7 +53,9 @@ type resultData struct {
 	Language string // the reference text's
 	Shown    percent
 	Perfect  bool // 100 %: "Perfect" (D37, D109)
-	Words    []scoring.Word
+	Words    []wordView
+	Fixes    []fixCard // none in the red band: the learner tries again (D204)
+	Retry    bool      // the score is in the red band
 	Next     string
 }
 
@@ -167,8 +169,14 @@ func (a *app) attempt(w http.ResponseWriter, r *http.Request) {
 		next = fmt.Sprintf("/exercises/%d/summary", ex.ID)
 	}
 	shown := a.percent(result.Score)
+	words, fixes := feedback(result.Words)
+	retry := shown.Colour == "red"
+	if retry {
+		fixes = nil
+	}
 	a.renderFragment(w, r, http.StatusOK, "practice", "take-result", resultData{
-		Language: ex.Language, Shown: shown, Perfect: shown.Value == 100, Words: result.Words, Next: next,
+		Language: ex.Language, Shown: shown, Perfect: shown.Value == 100,
+		Words: words, Fixes: fixes, Retry: retry, Next: next,
 	})
 }
 

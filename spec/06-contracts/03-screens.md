@@ -61,7 +61,7 @@ Bottom: the recording area, with these states:
 | Error | Short error message (FR-PRA-16) | Retry (same take, D144) · Record |
 
 **Word diff** (FR-SCO-10, D87, D204): the reference text, word by word,
-wrapping as needed, under the line "Under each mistake: what we heard".
+wrapping as needed, under the line "Under each mistake: what you said".
 - Matched: the word alone.
 - Wrong: under the word, what was heard, in a filled box; "different".
 - Missed: under the word, "?" in a dashed box; "missing".
@@ -75,10 +75,10 @@ shown by colour alone (NFR-ACC-03), and screen readers hear what it is.
 
 | Mistake | Title | Detail |
 |---------|-------|--------|
-| Wrong | Say "X" | We heard "Y". |
+| Wrong | Say "X" | You said "Y". |
 | Missed | Don't skip "X" | It goes before "N". |
-| Extra | No "X" before "N" | We heard an extra word. |
-| Extra, the same word as a neighbour | Say "X" only once | We heard it twice. |
+| Extra | No "X" before "N" | You said an extra word. |
+| Extra, the same word as a neighbour | Say "X" only once | You said it twice. |
 
 - N is the next word of the reference text. At the end of the text, it is
   the previous one, and "before" becomes "after".
@@ -89,7 +89,7 @@ shown by colour alone (NFR-ACC-03), and screen readers hear what it is.
   "nineteen eighty", D185) share one card and one number.
 - When N is the same word as the missed one, "It goes before N" is left out:
   the number shows the place.
-- When what was heard has digits and the reference words have none, "We heard"
+- When what was heard has digits and the reference words have none, "You said"
   is left out of the card. The word diff still shows it.
 - When the score shown is 0–33 % (red), there are no cards: "Listen again and
   retry". At 100 % there are none either.

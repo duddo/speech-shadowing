@@ -68,7 +68,11 @@ func partReadings(part string) [][]string {
 	if part == "" {
 		return nil
 	}
-	readings := contractionReadings(part)
+	readings, ok := shortForms[part]
+	if ok {
+		return clone(readings)
+	}
+	readings = contractionReadings(part)
 	for _, r := range readings {
 		for i, w := range r {
 			r[i] = usSpelling(strings.ReplaceAll(w, "'", ""))
@@ -102,6 +106,16 @@ var suffixes = []struct {
 	{"'ll", []string{"will", "shall"}},
 	{"'d", []string{"would", "had"}},
 	{"'s", []string{"is", "has", ""}},
+}
+
+// shortForms are the other ways of writing a word that speech-to-text may
+// use (D205). "St" is a saint or a street.
+var shortForms = map[string][][]string{
+	"ok":  {{"okay"}},
+	"mr":  {{"mister"}},
+	"mrs": {{"missus"}},
+	"dr":  {{"doctor"}},
+	"st":  {{"saint"}, {"street"}},
 }
 
 // contractionReadings expands a contraction, e.g. "don't" → "do not", into

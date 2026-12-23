@@ -35,6 +35,11 @@ func TestScore(t *testing.T) {
 		score                       float64
 		diff                        string
 	}{
+		// Short forms (D205).
+		{"ok and titles", "OK, Mr. and Mrs. Hill saw Dr. Fox.", "okay mister and missus hill saw doctor fox", 1,
+			"OK, Mr. and Mrs. Hill saw Dr. Fox."},
+		{"saint and street", "St. Paul is in Baker St.", "Saint Paul is in Baker Street", 1,
+			"St. Paul is in Baker St."},
 		// Normalisation (FR-SCO-05): case, punctuation, spaces.
 		{"same words", "Hello, how are you?", "hello   how are you", 1, "Hello, how are you?"},
 		{"quotes and dashes", `She said "wait" – then left.`, "she said wait then left", 1, `She said "wait" – then left.`},
