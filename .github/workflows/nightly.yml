@@ -1,6 +1,10 @@
-# Nightly: all the tests, with the integration tests that need the real
-# ffmpeg (D209, T25). A scheduled run stops at the first step if main hasn't
-# changed since the last successful run; one started by hand always goes on.
+# Nightly: the tests that need real external programs, too slow or too heavy
+# for pull requests. Two jobs, so that one failing doesn't hide the other:
+#   test     every test, with the integration tests, which run ffmpeg (D209)
+#   engines  the practice loop with the real speech engines (D210)
+# A scheduled run does nothing if main hasn't changed since the last run and
+# that run passed; on Sundays it still runs the engines, whose images change
+# without a commit here. A run started by hand does everything.
 name: Nightly
 
 on:
@@ -10,44 +14,102 @@ on:
 
 permissions:
   contents: read
-  actions: read # to find the last successful run
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # to find the last run
+    outputs:
+      test: ${{ steps.check.outputs.test }}
+      engines: ${{ steps.check.outputs.engines }}
+    steps:
+      # The last run counts only if it passed: after a failure, the same
+      # commit is tested again the next night.
+      - name: Check what to run
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test=true engines=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            last=$(gh run list --workflow nightly.yml --branch main --status completed \
+              --limit 1 --json headSha,conclusion --jq '.[0] | "\(.headSha) \(.conclusion)"')
+            if [ "$last" = "$GITHUB_SHA success" ]; then
+              test=false
+              [ "$(date -u +%u)" = 7 ] || engines=false
+            fi
+          fi
+          echo "test=$test" >> "$GITHUB_OUTPUT"
+          echo "engines=$engines" >> "$GITHUB_OUTPUT"
+          echo "To run: test=$test, engines=$engines" | tee -a "$GITHUB_STEP_SUMMARY"
+
   test:
+    needs: check
+    if: needs.check.outputs.test == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       # Same as the release build: no CGO (ADR 002).
       CGO_ENABLED: "0"
     steps:
-      # Only a successful run counts: after a failure, the same commit is
-      # tested again the next night.
-      - name: Check if main has changed
-        id: check
-        if: github.event_name == 'schedule'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          last=$(gh run list --workflow nightly.yml --branch main --status success \
-            --limit 1 --json headSha --jq '.[0].headSha // ""')
-          if [ "$last" = "$GITHUB_SHA" ]; then
-            echo "$GITHUB_SHA already passed: nothing to do" | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "unchanged=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.check.outputs.unchanged != 'true'
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        if: steps.check.outputs.unchanged != 'true'
         with:
           go-version-file: go.mod
       - name: Install ffmpeg
-        if: steps.check.outputs.unchanged != 'true'
         timeout-minutes: 10
         run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
-      - name: Vet and test
-        if: steps.check.outputs.unchanged != 'true'
+      - run: go vet -tags integration ./...
+      - run: go test -tags integration ./...
+
+  engines:
+    needs: check
+    if: needs.check.outputs.engines == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CGO_ENABLED: "0"
+      COMPOSE_FILE: deploy/engines/compose.yaml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install ffmpeg
+        timeout-minutes: 10
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
+
+      # The speech-to-text model, ~500 MB. The volume of the compose file is
+      # made here, on a folder that the cache can keep; if it is empty, the
+      # container downloads the model into it, as in an install.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: stt-models
+          key: whisper-small.en
+      - name: Start the engines
         run: |
-          go vet -tags integration ./...
-          go test -tags integration ./...
+          mkdir -p stt-models
+          docker volume create --driver local --opt type=none --opt o=bind \
+            --opt device="$PWD/stt-models" speech-shadowing-engines_stt-models
+          docker compose up -d --quiet-pull
+          # Which builds are tested: whisper.cpp's tag moves every day.
+          docker compose config --images | xargs docker image inspect --format '{{index .RepoDigests 0}}' \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          df -h /
+      - name: Wait for the engines
+        timeout-minutes: 8
+        run: |
+          for url in http://127.0.0.1:8000/v1/audio/health http://127.0.0.1:9000/health; do
+            until curl -fs --max-time 5 "$url"; do sleep 2; done
+            echo " $url"
+          done
+      - run: go test -tags engines -run TestPracticeWithEngines -v ./cmd/speech-shadowing
+      - name: Show the engines' logs
+        if: failure() || cancelled()
+        run: |
+          docker compose ps --all
+          docker compose logs --tail 200
+          df -h /
