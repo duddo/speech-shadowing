@@ -9,9 +9,10 @@ import (
 
 // TestStaticPages checks About and the author terms in each language (S18,
 // S19), the periods About quotes from the settings, and the footer link
-// to About (D86).
+// to About (D86) and version (D208).
 func TestStaticPages(t *testing.T) {
-	_, h, admin := newAdminApp(t)
+	a, h, admin := newAdminApp(t)
+	a.version = "v1.2.3-t24.1"
 	if rec := do(h, "POST", "/admin/settings/parameters", admin, paramsForm("learner_inactivity_months", "7")); rec.Code != http.StatusSeeOther {
 		t.Fatalf("saving the parameters: status %d", rec.Code)
 	}
@@ -33,7 +34,7 @@ func TestStaticPages(t *testing.T) {
 		if rec.Code != http.StatusOK {
 			t.Errorf("GET %s in %s: status %d", tt.path, tt.lang, rec.Code)
 		}
-		for _, want := range append(tt.want, `<footer class="site-footer">`, `href="/about"`) {
+		for _, want := range append(tt.want, `<footer class="site-footer">`, `href="/about"`, ">v1.2.3-t24.1</span>") {
 			if !strings.Contains(body, want) {
 				t.Errorf("GET %s in %s lacks %q", tt.path, tt.lang, want)
 			}

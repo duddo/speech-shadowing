@@ -56,6 +56,9 @@
     <a href="/about"{{if eq .Path "/about"}} aria-current="page"{{end}}>{{t "footer.about"}}</a>
     <a href="https://github.com/duddo/speech-shadowing">GitHub</a>
     <a href="https://totaro.net">totaro.net</a>
+    {{- with .Version}}
+    <span class="site-version">{{.}}</span>
+    {{- end}}
   </div>
 </footer>
 {{- end}}

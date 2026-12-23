@@ -79,6 +79,7 @@ func Run(ctx context.Context, cfg Config, logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	a.version = cfg.Version
 	ln, err := net.Listen("tcp", cfg.Addr)
 	if err != nil {
 		return err
@@ -148,6 +149,7 @@ func Handler(ctx context.Context, logger *slog.Logger, db *sql.DB, dataDir strin
 
 // app holds what the handlers share.
 type app struct {
+	version  string // the running version, for the footer (D208)
 	logger   *slog.Logger
 	db       *sql.DB
 	catalog  *i18n.Catalog
@@ -424,7 +426,8 @@ type view struct {
 	// EmailBanner: an admin page, while email features are disabled
 	// (FR-ACC-19, S14).
 	EmailBanner bool
-	Data        any // the page's own data
+	Version     string // the running version, for the footer (D208)
+	Data        any    // the page's own data
 }
 
 // render writes a full page in the request's language, with the given
@@ -450,6 +453,7 @@ func (a *app) execute(w http.ResponseWriter, r *http.Request, status int, name, 
 		Path:      r.URL.Path,
 		Theme:     requestTheme(r),
 		SetupMode: !a.setupDone.Load(),
+		Version:   a.version,
 		Data:      data,
 	}
 	if l, ok := currentLearner(r); ok {

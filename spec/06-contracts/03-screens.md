@@ -14,7 +14,8 @@ text is translated (FR-I18N).
   light or dark (D184). On a phone the links, the theme switch and the
   language switch fold into a menu (D180, D203).
 - **Footer**: link to the About page (`/about`, D86); links to the GitHub
-  repository and to totaro.net (D195).
+  repository and to totaro.net (D195); the running version, e.g. `v0.2.1`
+  (D208).
 - Mobile first: every screen works at phone width (about 400 px).
 - Style (D179): one stylesheet of our own, the squared school notebook look,
   with the Atkinson Hyperlegible font served by the app. Templates use

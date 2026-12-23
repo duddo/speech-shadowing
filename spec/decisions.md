@@ -214,6 +214,7 @@ with real alternatives have a full write-up in `adr/`, linked from the row.
 | D205 | 2026-12-23 | Also equal in scoring: "OK" and "okay", "Mr" and "mister", "Mrs" and "missus", "Dr" and "doctor", and "St" with "saint" or "street": either is accepted, as for an ambiguous contraction (D108). Left out: compounds ("note book"), sound-alike words ("there", "their") and "&". Scores already stored don't change. | Speech-to-text writes either form for the same speech, so the learner lost points for words said correctly. |
 | D206 | 2026-12-23 | Fix cards (06.03 S3): a word said too many times gets one card, with "You said it multiple times" whatever the number. If the text itself repeats the word ("very, very"), the title quotes it as in the text, without "only once". An extra word that is the same as a wrong word next to it shares its card. Wrong words that share a card are quoted with the words between them. Refines D204. | The cards gave wrong counts, the same card several times, or advice that can't be followed (No "can" before "can"). |
 | D207 | 2026-12-23 | A test build's tag is the last version tag plus `-tNN.<build>`, e.g. `v0.2.1-t24.1` for T24 after `v0.2.1`. The last version tag is the latest one without a `-`. Revises D169 and D178, which used the current milestone's version. | Owner's preference. |
+| D208 | 2026-12-23 | The footer shows the running version, e.g. `v0.2.1`, or `v0.2.1-t24.1` for a test build, as plain text after the links. | The owner sees at once which build a site runs. |
 
 ## Open issues
 
