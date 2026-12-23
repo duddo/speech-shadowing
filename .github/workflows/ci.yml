@@ -1,5 +1,6 @@
 # CI: build, vet and test on every pull request and on pushes to main
-# (D101, D160, T04).
+# (D101, D160, T04). The integration tests, which need ffmpeg, run every
+# night instead: see nightly.yml (D209).
 name: CI
 
 on:
@@ -21,8 +22,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      # The audio tests run ffmpeg (T13), which may not be on the runner.
-      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
       - run: go build ./...
-      - run: go vet ./...
+      # With the tag, vet also compiles the integration tests, not run here.
+      - run: go vet -tags integration ./...
       - run: go test ./...

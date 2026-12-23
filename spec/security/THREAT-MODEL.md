@@ -104,7 +104,8 @@ through an SMTP provider. Does not ship: `*_test.go`, `spec/`, `docs/`. Not in t
 - V4 A finding that depends on the edge, the proxy or the operator's set-up says so as a
   condition. It does not guess what Cloudflare adds or removes.
 - V5 The project's tests are `go test ./...`; the permission tests are in `internal/server/`
-  (`auth_test.go`, `author_test.go`, NFR-MNT-02). The audio tests need ffmpeg.
+  (`auth_test.go`, `author_test.go`, NFR-MNT-02). The audio tests need ffmpeg and a build tag:
+  `go test -tags integration ./...` (D209).
 
 ## Surfaces
 ### S1 Public pages and practice
