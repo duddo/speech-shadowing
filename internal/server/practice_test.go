@@ -10,15 +10,11 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"os/exec"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/duddo/speech-shadowing/internal/audio"
 	"github.com/duddo/speech-shadowing/internal/exercises"
 	"github.com/duddo/speech-shadowing/internal/web"
 )
@@ -305,48 +301,6 @@ func TestSummary(t *testing.T) {
 	for _, want := range []string{"58 %", "2 / 3 attempted", "75 %", "100 %", "not attempted", `href="` + base + `/segments/1"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("summary lacks %q:\n%s", want, body)
-		}
-	}
-}
-
-// TestRecordingsDeleted follows T17's acceptance criteria with the real
-// ffmpeg: no recording is left on disk after an attempt, also on errors.
-func TestRecordingsDeleted(t *testing.T) {
-	if _, err := exec.LookPath("ffmpeg"); err != nil {
-		t.Skip("ffmpeg isn't installed")
-	}
-	a, h, stt, _ := newPracticeApp(t)
-	a.audio = audio.New(a.settings, a.tmpDir)
-	id := practiceExercise(t, a.db, true, "Hello there.")
-	path := fmt.Sprintf("/exercises/%d/segments/1/attempts", id)
-	learner := startLearner(t, h, id)
-
-	// A WebM take as Chrome sends it: a tone standing in for speech.
-	take := filepath.Join(t.TempDir(), "take.webm")
-	if out, err := exec.Command("ffmpeg", "-v", "error", "-f", "lavfi",
-		"-i", "aevalsrc='if(between(t,0.3,1.8),0.1*sin(2*PI*440*t),0)':s=48000:d=2", "-c:a", "libopus", take).CombinedOutput(); err != nil {
-		t.Fatalf("ffmpeg: %v: %s", err, out)
-	}
-	webm, err := os.ReadFile(take)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, tt := range []struct {
-		name   string
-		take   []byte
-		err    error
-		status int
-	}{
-		{"scored", webm, nil, http.StatusOK},
-		{"speech-to-text fails", webm, errors.New("down"), http.StatusInternalServerError},
-		{"not audio", []byte("not audio"), nil, http.StatusInternalServerError},
-	} {
-		stt.text, stt.err = "hello there", tt.err
-		if rec := send(h, takeRequest(path, string(tt.take), learner)); rec.Code != tt.status {
-			t.Errorf("%s: status %d, want %d", tt.name, rec.Code, tt.status)
-		}
-		if left, _ := os.ReadDir(a.tmpDir); len(left) > 0 {
-			t.Errorf("%s: %d files left in tmp", tt.name, len(left))
 		}
 	}
 }

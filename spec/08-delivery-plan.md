@@ -21,7 +21,7 @@ internal/web/static/      htmx, stylesheet, our CSS and JS, embedded
 internal/web/i18n/        message files, one per language (FR-I18N-08)
 internal/web/content/     About and author terms texts, one file per language (D193)
 deploy/                   install.sh, systemd unit, Containerfile, compose example
-.github/workflows/        CI and release (T04, T05)
+.github/workflows/        CI, nightly tests and release (T04, T05, T25)
 docs/                     operator guide, tester checklist, scoring for teachers
 spec/                     this spec
 ```
@@ -52,6 +52,8 @@ embeds their contents (D136).
 ## Definition of done (every task)
 
 - CI passes (T04): build, `go vet`, `go test ./...`.
+- If the task touches what the integration tests cover (D209), they pass
+  locally: `go test -tags integration ./...`.
 - The acceptance criteria of the task are met and checked by hand where
   needed.
 - UI texts exist in Italian and English.
@@ -100,7 +102,8 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   AC: the home page renders in both languages; the switch keeps the current
   page; no cookie without a switch.
 - **T04 CI**: GitHub Actions on every pull request and on pushes to `main`:
-  build, `go vet`, `go test ./...` (D101, D160).
+  build, `go vet`, `go test ./...` (D101, D160). The integration tests run
+  every night instead (T25, D209).
   AC: a failing test marks the PR red.
 - **T05 Release and packaging**: on a version tag, GitHub Actions builds the
   executable without CGO for Linux amd64 and arm64, publishes a GitHub
@@ -243,12 +246,24 @@ Each task lists scope (spec references) and acceptance criteria (AC).
   AC: unit tests for the card rules and for the new equal forms; on a phone,
   a long sentence with several mistakes reads without scrolling sideways, in
   both themes.
+- **T25 Nightly integration tests**: the tests that need a real external
+  program or service (for now, ffmpeg) get the build tag `integration`, in
+  `*_integration_test.go` files. They leave CI, which only compiles them, and
+  run in a nightly workflow that can also be started by hand (D209).
+  AC: no integration test runs on a pull request; without ffmpeg, they fail
+  instead of being skipped; a scheduled run on an unchanged `main` stops
+  before installing anything, and runs again if the last nightly failed; a
+  run started by hand always runs everything.
 
 ## Testing (D95)
 
 - **Unit**: normalisation, alignment and scoring (T16) — the most valuable
   tests; nickname checks; permission checks.
-- **Integration**: a few HTTP tests with a temporary database: the attempt
-  flow with a fake STT, sign-in, ownership.
+- **HTTP**: a few tests with a temporary database: the attempt flow with a
+  fake STT, sign-in, ownership. They run with the unit tests, on every pull
+  request.
+- **Integration**: the tests that need a real external program or service,
+  with the build tag `integration`: `go test -tags integration ./...`. They
+  run every night (D209).
 - **Manual**: the tester checklist (D98) before each release.
 - No coverage targets.
